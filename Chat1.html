@@ -11,12 +11,10 @@
   input, button { padding: 12px; border-radius: 6px; }
   input { border: 1px solid #ccc; width: 100%; box-sizing: border-box; }
   button { background: #0066ff; color: white; border: none; cursor: pointer; }
-  /* LISTA */
   .usuario { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #eee; }
   .usuario b { font-size: 14px; display: block; word-break: break-all; }
   .usuario small { color: #888; }
   .btn-conversar { background: #28a745; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
-  /* CHAT */
   #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 8px; background: #e5ddd5; }
   .msg { max-width: 80%; padding: 8px 12px; border-radius: 12px; background: white; font-size: 14px; }
   .msg.minha { background: #dcf8c6; align-self: flex-end; }
@@ -24,6 +22,18 @@
   .enviar { display: flex; padding: 10px; gap: 8px; background: white; }
   .enviar input { flex: 1; border-radius: 20px; }
   .enviar button { border-radius: 50%; font-size: 20px; padding: 0 16px; }
+  /* CHAMADA */
+  .btn-ligar { background: rgba(255,255,255,0.2); padding: 6px 10px; font-size: 18px; border-radius: 50%; }
+  #tela-chamada { position: fixed; inset: 0; background: #111; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; color: white; }
+  #video-remoto { width: 100%; height: 100%; object-fit: cover; background: #000; }
+  #video-local { position: absolute; top: 15px; right: 15px; width: 110px; height: 150px; object-fit: cover; border-radius: 12px; border: 2px solid white; background: #333; }
+  #info-chamada { position: absolute; top: 20px; left: 0; right: 0; text-align: center; font-size: 18px; }
+  #botoes-chamada { position: absolute; bottom: 30px; display: flex; gap: 15px; }
+  #botoes-chamada button { width: 65px; height: 65px; border-radius: 50%; font-size: 26px; }
+  #btn-encerrar { background: #ff3b30 !important; }
+  #btn-mudo, #btn-camera { background: #444 !important; }
+  #aviso-chamada { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200; display: none; align-items: center; justify-content: center; }
+  #aviso-chamada div { background: white; color: #111; padding: 25px; border-radius: 15px; text-align: center; width: 85%; max-width: 320px; }
 </style>
 </head>
 <body>
@@ -49,11 +59,13 @@
 
 <!-- 3. CHAT PRIVADO -->
 <div id="tela-chat" class="caixa" style="display:none;">
-  <h1>estive aqui</h1>
   <div class="topo" style="display:flex; justify-content:space-between; align-items:center;">
     <span id="btn-voltar" style="cursor:pointer;">← Voltar</span>
     <b id="nome-conversa" style="font-size:14px;">Conversando...</b>
-    <span></span>
+    <span style="display:flex; gap:5px;">
+      <button class="btn-ligar" id="btn-voz" title="Ligar voz">📞</button>
+      <button class="btn-ligar" id="btn-video" title="Ligar vídeo">🎥</button>
+    </span>
   </div>
   <div id="chat"></div>
   <div class="enviar">
@@ -62,10 +74,32 @@
   </div>
 </div>
 
+<!-- 4. TELA DA CHAMADA -->
+<div id="tela-chamada">
+  <video id="video-remoto" autoplay playsinline></video>
+  <video id="video-local" autoplay playsinline muted></video>
+  <div id="info-chamada">Chamando...</div>
+  <div id="botoes-chamada">
+    <button id="btn-mudo">🎤</button>
+    <button id="btn-camera">📷</button>
+    <button id="btn-encerrar">📞</button>
+  </div>
+</div>
+
+<!-- 5. AVISO DE CHAMADA CHEGANDO -->
+<div id="aviso-chamada">
+  <div>
+    <h3 id="quem-liga">Alguém está ligando...</h3>
+    <p id="tipo-liga">Chamada de vídeo</p><br>
+    <button id="btn-aceitar" style="background:#28a745; width:100%; margin-bottom:10px;">✅ Aceitar</button>
+    <button id="btn-recusar" style="background:#ff3b30; width:100%;">❌ Recusar</button>
+  </div>
+</div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, getDocs, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, query, orderBy, onSnapshot, serverTimestamp, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBG56QSXGiSmQa__JVk-lY8ZUtKIB7IuBE",
@@ -81,7 +115,18 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 let idConversaAtual = null;
-let pararOuvir = null; // pra parar de ouvir a conversa antiga
+let outroUidAtual = null;
+let outroEmailAtual = "";
+let pararOuvir = null;
+let pararOuvirChamada = null;
+
+// ===== VARIÁVEIS DA CHAMADA =====
+let pc = null;
+let streamLocal = null;
+let souQuemLiga = false;
+let tipoChamadaAtual = 'video';
+
+const servidores = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
 // LOGIN
 document.getElementById('btn-entrar').onclick = async () => {
@@ -92,22 +137,15 @@ document.getElementById('btn-entrar').onclick = async () => {
 };
 document.getElementById('btn-sair').onclick = () => signOut(auth);
 
-// QUANDO LOGAR
 onAuthStateChanged(auth, async (user) => {
   if (user) {
     document.getElementById('tela-login').style.display = 'none';
     document.getElementById('tela-lista').style.display = 'flex';
     document.getElementById('tela-chat').style.display = 'none';
     document.getElementById('meu-email').textContent = user.email;
-
-    // 1. SALVA O USUÁRIO NA LISTA (pra aparecer pros outros)
-    await setDoc(doc(db, "usuarios", user.uid), {
-      email: user.email,
-      uid: user.uid
-    });
-
-    // 2. CARREGA A LISTA
+    await setDoc(doc(db, "usuarios", user.uid), { email: user.email, uid: user.uid });
     carregarUsuarios();
+    ouvirChamadasRecebidas();
   } else {
     document.getElementById('tela-login').style.display = 'block';
     document.getElementById('tela-lista').style.display = 'none';
@@ -115,15 +153,13 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
-// MOSTRA A LISTA COM BOTÃO CONVERSAR
 async function carregarUsuarios() {
   const snap = await getDocs(collection(db, "usuarios"));
   const lista = document.getElementById('lista-usuarios');
   lista.innerHTML = "";
   snap.forEach(d => {
     const u = d.data();
-    if (u.uid === auth.currentUser.uid) return; // não mostra ele mesmo
-
+    if (u.uid === auth.currentUser.uid) return;
     const div = document.createElement('div');
     div.className = 'usuario';
     div.innerHTML = `<div><b>${u.email}</b><small>Online</small></div>`;
@@ -137,19 +173,15 @@ async function carregarUsuarios() {
   if (lista.innerHTML === "") lista.innerHTML = "<p style='padding:15px'>Nenhum outro aluno logou ainda. Peça pra outro aluno entrar.</p>";
 }
 
-// ABRE A CONVERSA PRIVADA
 function abrirConversa(outroUid, outroEmail) {
+  outroUidAtual = outroUid;
+  outroEmailAtual = outroEmail;
   document.getElementById('tela-lista').style.display = 'none';
   document.getElementById('tela-chat').style.display = 'flex';
   document.getElementById('nome-conversa').textContent = outroEmail;
-
-  // Cria o código da salinha - sempre igual pros 2
   let ids = [auth.currentUser.uid, outroUid].sort();
   idConversaAtual = ids[0] + "_" + ids[1];
-
-  // Para de ouvir a conversa antiga
   if (pararOuvir) pararOuvir();
-
   const q = query(collection(db, "conversas", idConversaAtual, "mensagens"), orderBy("data", "asc"));
   const chatDiv = document.getElementById('chat');
   pararOuvir = onSnapshot(q, (snap) => {
@@ -166,29 +198,186 @@ function abrirConversa(outroUid, outroEmail) {
   });
 }
 
-// VOLTAR PRA LISTA
 document.getElementById('btn-voltar').onclick = () => {
   document.getElementById('tela-chat').style.display = 'none';
   document.getElementById('tela-lista').style.display = 'flex';
   if (pararOuvir) pararOuvir();
-  carregarUsuarios(); // atualiza a lista
+  carregarUsuarios();
 };
 
-// ENVIAR
 async function enviar() {
   const input = document.getElementById('campo-msg');
   const texto = input.value.trim();
   if (!texto || !idConversaAtual) return;
   input.value = "";
   await addDoc(collection(db, "conversas", idConversaAtual, "mensagens"), {
-    texto: texto,
-    enviadoPor: auth.currentUser.email,
-    enviadoPorUid: auth.currentUser.uid,
-    data: serverTimestamp()
+    texto: texto, enviadoPor: auth.currentUser.email, enviadoPorUid: auth.currentUser.uid, data: serverTimestamp()
   });
 }
 document.getElementById('btn-enviar').onclick = enviar;
 document.getElementById('campo-msg').addEventListener('keydown', e => { if(e.key === 'Enter') enviar(); });
+
+// ===== LÓGICA DA CHAMADA =====
+
+function criarPeer() {
+  pc = new RTCPeerConnection(servidores);
+  pc.onicecandidate = async (e) => {
+    if (e.candidate) {
+      const campo = souQuemLiga ? 'candidatosQuemLiga' : 'candidatosQuemRecebe';
+      await addDoc(collection(db, "chamadas", idConversaAtual, campo), e.candidate.toJSON());
+    }
+  };
+  pc.ontrack = (e) => {
+    document.getElementById('video-remoto').srcObject = e.streams[0];
+    document.getElementById('info-chamada').textContent = 'Em chamada com ' + outroEmailAtual;
+  };
+  return pc;
+}
+
+async function iniciarChamada(tipo) {
+  if (!idConversaAtual) return alert('Abra uma conversa primeiro!');
+  tipoChamadaAtual = tipo;
+  souQuemLiga = true;
+  document.getElementById('tela-chamada').style.display = 'flex';
+  document.getElementById('info-chamada').textContent = 'Chamando ' + outroEmailAtual + '...';
+  if (tipo === 'voz') document.getElementById('video-local').style.display = 'none';
+  else document.getElementById('video-local').style.display = 'block';
+
+  streamLocal = await navigator.mediaDevices.getUserMedia({ audio: true, video: tipo === 'video' });
+  document.getElementById('video-local').srcObject = streamLocal;
+
+  criarPeer();
+  streamLocal.getTracks().forEach(t => pc.addTrack(t, streamLocal));
+
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+
+  // Salva o convite no Firebase
+  await setDoc(doc(db, "chamadas", idConversaAtual), {
+    offer: { type: offer.type, sdp: offer.sdp },
+    de: auth.currentUser.email,
+    deUid: auth.currentUser.uid,
+    paraUid: outroUidAtual,
+    tipo: tipo,
+    status: 'chamando'
+  });
+
+  // Espera a resposta
+  if (pararOuvirChamada) pararOuvirChamada();
+  pararOuvirChamada = onSnapshot(doc(db, "chamadas", idConversaAtual), async (snap) => {
+    const dados = snap.data();
+    if (!dados) return;
+    if (dados.answer && !pc.currentRemoteDescription) {
+      await pc.setRemoteDescription(new RTCSessionDescription(dados.answer));
+    }
+    if (dados.status === 'recusada') { alert('Chamada recusada'); encerrarChamada(); }
+    if (dados.status === 'encerrada') { encerrarChamada(); }
+  });
+  // Ouve candidatos de quem recebe
+  onSnapshot(collection(db, "chamadas", idConversaAtual, "candidatosQuemRecebe"), (snap) => {
+    snap.docChanges().forEach(c => { if (c.type === 'added') pc.addIceCandidate(new RTCIceCandidate(c.doc.data())); });
+  });
+}
+
+function ouvirChamadasRecebidas() {
+  // Ouve qualquer documento de chamada onde eu sou o destino
+  onSnapshot(collection(db, "chamadas"), (snap) => {
+    snap.docChanges().forEach(async (change) => {
+      if (change.type !== 'added' && change.type !== 'modified') return;
+      const dados = change.doc.data();
+      const idDoc = change.doc.id;
+      // Só me interessa se sou o destinatário e ainda não estou em chamada
+      if (dados.paraUid !== auth.currentUser.uid) return;
+      if (dados.status !== 'chamando') return;
+      if (pc) return; // já estou em chamada
+
+      // Guarda pra aceitar depois
+      window.chamadaPendente = { id: idDoc, dados };
+      document.getElementById('quem-liga').textContent = dados.de + ' está ligando...';
+      document.getElementById('tipo-liga').textContent = dados.tipo === 'video' ? 'Chamada de vídeo' : 'Chamada de voz';
+      document.getElementById('aviso-chamada').style.display = 'flex';
+    });
+  });
+}
+
+document.getElementById('btn-aceitar').onclick = async () => {
+  const pendente = window.chamadaPendente;
+  if (!pendente) return;
+  document.getElementById('aviso-chamada').style.display = 'none';
+  souQuemLiga = false;
+  tipoChamadaAtual = pendente.dados.tipo;
+  // Descobre quem ligou pra montar o id da conversa
+  let ids = [auth.currentUser.uid, pendente.dados.deUid].sort();
+  idConversaAtual = ids[0] + "_" + ids[1];
+  outroEmailAtual = pendente.dados.de;
+  outroUidAtual = pendente.dados.deUid;
+
+  document.getElementById('tela-chamada').style.display = 'flex';
+  document.getElementById('info-chamada').textContent = 'Conectando...';
+  if (tipoChamadaAtual === 'voz') document.getElementById('video-local').style.display = 'none';
+  else document.getElementById('video-local').style.display = 'block';
+
+  streamLocal = await navigator.mediaDevices.getUserMedia({ audio: true, video: tipoChamadaAtual === 'video' });
+  document.getElementById('video-local').srcObject = streamLocal;
+
+  criarPeer();
+  streamLocal.getTracks().forEach(t => pc.addTrack(t, streamLocal));
+  await pc.setRemoteDescription(new RTCSessionDescription(pendente.dados.offer));
+  const answer = await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+  await updateDoc(doc(db, "chamadas", idConversaAtual), { answer: { type: answer.type, sdp: answer.sdp }, status: 'em-chamada' });
+
+  onSnapshot(collection(db, "chamadas", idConversaAtual, "candidatosQuemLiga"), (snap) => {
+    snap.docChanges().forEach(c => { if (c.type === 'added') pc.addIceCandidate(new RTCIceCandidate(c.doc.data())); });
+  });
+  // Se quem ligou encerrar
+  onSnapshot(doc(db, "chamadas", idConversaAtual), (snap) => {
+    if (snap.data() && snap.data().status === 'encerrada') encerrarChamada();
+  });
+};
+
+document.getElementById('btn-recusar').onclick = async () => {
+  document.getElementById('aviso-chamada').style.display = 'none';
+  if (window.chamadaPendente) {
+    await updateDoc(doc(db, "chamadas", window.chamadaPendente.id), { status: 'recusada' });
+    window.chamadaPendente = null;
+  }
+};
+
+async function encerrarChamada() {
+  if (pararOuvirChamada) pararOuvirChamada();
+  if (idConversaAtual) {
+    try { await updateDoc(doc(db, "chamadas", idConversaAtual), { status: 'encerrada' }); } catch(e){}
+    // Apaga depois de 2 seg pra limpar
+    setTimeout(async () => { try { await deleteDoc(doc(db, "chamadas", idConversaAtual)); } catch(e){} }, 2000);
+  }
+  if (streamLocal) streamLocal.getTracks().forEach(t => t.stop());
+  if (pc) pc.close();
+  pc = null; streamLocal = null;
+  document.getElementById('tela-chamada').style.display = 'none';
+  document.getElementById('video-local').srcObject = null;
+  document.getElementById('video-remoto').srcObject = null;
+  window.chamadaPendente = null;
+}
+
+document.getElementById('btn-voz').onclick = () => iniciarChamada('voz');
+document.getElementById('btn-video').onclick = () => iniciarChamada('video');
+document.getElementById('btn-encerrar').onclick = encerrarChamada;
+
+let mudo = false;
+document.getElementById('btn-mudo').onclick = () => {
+  if (!streamLocal) return;
+  mudo = !mudo;
+  streamLocal.getAudioTracks().forEach(t => t.enabled = !mudo);
+  document.getElementById('btn-mudo').textContent = mudo ? '🔇' : '🎤';
+};
+let cameraOff = false;
+document.getElementById('btn-camera').onclick = () => {
+  if (!streamLocal) return;
+  cameraOff = !cameraOff;
+  streamLocal.getVideoTracks().forEach(t => t.enabled = !cameraOff);
+  document.getElementById('btn-camera').textContent = cameraOff ? '🚫' : '📷';
+};
 </script>
 </body>
 </html>
