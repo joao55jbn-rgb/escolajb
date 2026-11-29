@@ -1,24 +1,5 @@
-{
-  "name": "Banco - Minha Escola",
-  "short_name": "Banco",
-  "description": "Envio de notas e chat da escola",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "white",
-  "theme_color": "white",
-  "orientation": "portrait",
-  "icons": [
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
-}
+- index.html
+- manifest.json  <- esse aqui
+- sw.js
+- icon-192.png
+- icon-512.png
