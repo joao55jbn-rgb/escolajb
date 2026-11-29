@@ -1,7 +1,7 @@
 {
-  "name": "Banco - Minha Escola",
-  "short_name": "Banco",
-  "description": "Envio de notas e chat da escola",
+  "name": "BatePapo",
+  "short_name": "BatePapo",
+  "description": "envio",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "white",
