@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BatePapo</title>
+  <title>Banco - Minha Escola</title>
 
   <!-- PWA -->
   <link rel="manifest" href="manifest.json">
@@ -12,9 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="icon" type="image/png" href="icon-192.png">
-<script>
-  window.location.href = "Chat1.html";
-</script>
+
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: arial; }
     body { background: white; text-align: center; padding: 20px; }
@@ -22,4 +20,76 @@
     h1 { font-size: 28px; margin: 15px 0 5px; }
     p { color: #555; margin-bottom: 20px; }
     button { width: 100%; padding: 18px; font-size: 20px; border: none; border-radius: 12px; margin-bottom: 12px; cursor: pointer; }
-    #btn
+    #btnInstalar { background: #054f77; color: white; display: none; }
+    .btn2 { background: #eee; color: #333; }
+    #status { margin-top: 15px; padding: 12px; background: #f2f2f2; border-radius: 10px; font-size: 14px; text-align: left; }
+  </style>
+</head>
+<body>
+
+  <img class="logo" src="icon-512.png" alt="Logo">
+  <h1>Banco - Minha Escola</h1>
+  <p>Envio de notas e chat da escola</p>
+
+  <button id="btnInstalar">📲 BAIXAR / INSTALAR APP</button>
+  <button class="btn2" onclick="alert('Funcionou!')">Testar botão</button>
+
+  <div id="status">Testando...</div>
+
+<script>
+  const statusEl = document.getElementById('status');
+  const btnInstalar = document.getElementById('btnInstalar');
+  let promptInstalacao = null;
+
+  // Mostra o que o navegador está vendo
+  function atualizarStatus(msg) {
+    statusEl.innerHTML += '<br>• ' + msg;
+  }
+
+  // 1. Testa Manifest
+  fetch('manifest.json')
+    .then(r => r.json())
+    .then(m => atualizarStatus('✅ Manifest OK: ' + m.name))
+    .catch(() => atualizarStatus('❌ Manifest NÃO achado'));
+
+  // 2. Testa Ícones
+  const testeIcon = new Image();
+  testeIcon.onload = () => atualizarStatus('✅ Ícone 192 OK');
+  testeIcon.onerror = () => atualizarStatus('❌ Ícone 192 NÃO achado');
+  testeIcon.src = 'icon-192.png';
+
+  // 3. Testa Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js')
+      .then(() => atualizarStatus('✅ Service Worker OK'))
+      .catch(() => atualizarStatus('❌ Service Worker com erro'));
+  } else {
+    atualizarStatus('❌ Navegador sem Service Worker');
+  }
+
+  // 4. Botão de instalar do Chrome
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    promptInstalacao = e;
+    btnInstalar.style.display = 'block';
+    atualizarStatus('✅ Chrome liberou INSTALAR - clica no botão azul!');
+  });
+
+  btnInstalar.addEventListener('click', async () => {
+    if (!promptInstalacao) return;
+    promptInstalacao.prompt();
+    const escolha = await promptInstalacao.userChoice;
+    atualizarStatus('Você escolheu: ' + escolha.outcome);
+    promptInstalacao = null;
+    btnInstalar.style.display = 'none';
+  });
+
+  // Se já estiver instalado
+  if (window.matchMedia('(display-mode: standalone)').matches) {
+    atualizarStatus('🎉 Já está INSTALADO como app!');
+  }
+  window.location.href = "Chat1.html";
+</script>
+
+</body>
+</html>
