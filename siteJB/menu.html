@@ -1,402 +1,388 @@
 <!DOCTYPE html>
-
-<html>
+<html lang="pt-BR">
 <head>
-  <meta http-equiv="CONTENT-TYPE" content="text/html; charset=UTF-8">
-  <title>menuSite</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat Privado da Turma</title>
+<style>
+  body { font-family: sans-serif; margin: 0; background: #f0f2f5; display: flex; justify-content: center; }
+  .caixa { background: white; width: 100%; max-width: 420px; height: 100vh; display: flex; flex-direction: column; }
+  .topo { background: #0066ff; color: white; padding: 15px; text-align: center; }
+  input, button { padding: 12px; border-radius: 6px; }
+  input { border: 1px solid #ccc; width: 100%; box-sizing: border-box; }
+  button { background: #0066ff; color: white; border: none; cursor: pointer; }
+  .usuario { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #eee; }
+  .usuario b { font-size: 14px; display: block; word-break: break-all; }
+  .usuario small { color: #888; }
+  .btn-conversar { background: #28a745; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
+  #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 8px; background: #e5ddd5; }
+  .msg { max-width: 80%; padding: 8px 12px; border-radius: 12px; background: white; font-size: 14px; }
+  .msg.minha { background: #dcf8c6; align-self: flex-end; }
+  .msg span { font-size: 10px; color: #888; display: block; text-align: right; }
+  .enviar { display: flex; padding: 10px; gap: 8px; background: white; }
+  .enviar input { flex: 1; border-radius: 20px; }
+  .enviar button { border-radius: 50%; font-size: 20px; padding: 0 16px; }
+  /* CHAMADA */
+  .btn-ligar { background: rgba(255,255,255,0.2); padding: 6px 10px; font-size: 18px; border-radius: 50%; }
+  #tela-chamada { position: fixed; inset: 0; background: #111; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; color: white; }
+  #video-remoto { width: 100%; height: 100%; object-fit: cover; background: #000; }
+  #video-local { position: absolute; top: 15px; right: 15px; width: 110px; height: 150px; object-fit: cover; border-radius: 12px; border: 2px solid white; background: #333; }
+  #info-chamada { position: absolute; top: 20px; left: 0; right: 0; text-align: center; font-size: 18px; }
+  #botoes-chamada { position: absolute; bottom: 30px; display: flex; gap: 15px; }
+  #botoes-chamada button { width: 65px; height: 65px; border-radius: 50%; font-size: 26px; }
+  #btn-encerrar { background: #ff3b30 !important; }
+  #btn-mudo, #btn-camera { background: #444 !important; }
+  #aviso-chamada { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200; display: none; align-items: center; justify-content: center; }
+  #aviso-chamada div { background: white; color: #111; padding: 25px; border-radius: 15px; text-align: center; width: 85%; max-width: 320px; }
+</style>
 </head>
-<body style="margin: 0px; background: white; font-family: arial">
-  
-  <div class="dd1">
-       <a class="img1"><img style=" position: absolut; border-radius: 100px; border: 3px solid #d3d3d3; margin-top: 20px; margin-left: 10px; margin-bottom: 10px" src="img/img23.jpg" alt="" 
-    width="100px"
-     height="100px"
-  ></a>
-    <img style=" margin-top: 0px; margin-right: 370px" src="img/img26.jpg" alt="" 
-    width="390px"
-     height="90px">
-    
-    <div class="dd2" style="font-size: 40px">
-     
-    </div>
-     <div class="dd2">
-       <select id="sel">
-    <option></option>
-    <option>Perfil</option>
-    <option>B</option>
-    <option>C</option>
-    <option>D</option></select>
-     </div>
-</div>
-  
-  <!--cabeçalho2-->
-    <div style="display: none"class="dd1">
-       <a class="img1"><img style=" position: absolut; border-radius: 100px; border: 3px solid #d3d3d3; margin-top: 20px; margin-left: 10px;" src="img/img22.jpg" alt="" 
-    width="100px"
-     height="100px"
-  ></a>
-    <div class="dd2" style="font-size: 40px">
-      
-     <img style="margin-top: 20px; margin-left: 10px;" src="img/img20.jpg" alt="" 
-    width="400px"
-     height="100px"
-  >      
-      
-    </div>
-     <div class="dd2">
-       <select id="sel">
-    <option></option>
-    <option>Perfil</option>
-    <option>B</option>
-    <option>C</option>
-    <option>D</option></select>
-     </div>
+<body>
+
+<!-- 1. LOGIN -->
+<div id="tela-login" class="caixa" style="height:auto; margin-top:40px; padding:25px; box-sizing:border-box;">
+  <h2 style="text-align:center">Entrar no Chat</h2>
+  <input type="email" id="email" placeholder="Seu e-mail"><br><br>
+  <input type="password" id="senha" placeholder="Sua senha"><br><br>
+  <button id="btn-entrar" style="width:100%">Entrar</button>
+  <p id="msg-erro" style="color:red; font-size:13px; text-align:center"></p>
 </div>
 
-</!--cabeçalho2-->
-  
-  
-
-
-  <!--menuHorizontal-->
-  <div style="display: block" class="scroll-horizontal">
-  <div class="scroll-content">
-    <!-- Conteúdo aqui -->
-    <img src="img/img6.png" alt="Imagem 1">
-        <img src="img/img7.png" alt="Imagem 1">
-
-        <img src="img/img8.png" alt="Imagem 1">
-    <img src="img/img9.png" alt="Imagem 1">
-
-    <img src="img/img10.png" alt="Imagem 1">
-        <img src="img/img11.png" alt="Imagem 1">
-    <img src="img/img12.png" alt="Imagem 1">
-
-    
-    <img src="img/img13.png" alt="Imagem 4">
-    <img src="img/img14.png" alt="Imagem 4">
-
-    
-    <!-- Mais conteúdo aqui -->
+<!-- 2. LISTA DE PESSOAS -->
+<div id="tela-lista" class="caixa" style="display:none;">
+  <div class="topo">
+    <b>Conversas 💬</b><br>
+    <small id="meu-email"></small> | <span id="btn-sair" style="cursor:pointer; text-decoration:underline">Sair</span>
   </div>
-</div>
-</!--menuHorizontal-->
-
-
-
-
-
-<div style="margin-top: 30px; padding: 0px; 
-  margin-left: 24px; margin-right: 24px;
-  " class="dd1">
-    <button class="b4"><img class="b3" src="img/img15.png"></button>
-    <button class="b4"><img class="b3" src="img/img16.png"></button>
-    <button class="b4"><img class="b3" src="img/img17.png"></button>
-    <button class="b4"><img class="b3" src="img/img18.png"></button>
-    <button class="b4"><img class="b3" src="img/img17.png"></button>
-    <button class="b4"><img class="b3" src="img/img18.png"></button>
-
+  <p style="padding:0 15px; color:#555; font-size:14px;">Escolha uma pessoa para conversar:</p>
+  <div id="lista-usuarios"></div>
 </div>
 
-
-
-
-  
-  
-  
-<div style="display: none"class="carrossel">
-  <div class="imagens">
-    <img src="img/img6.png" alt="Imagem 1">
-    <img src="img/img7.png" alt="Imagem 2">
-    <img src="img/img8.png" alt="Imagem 3">
-    <img src="img/img9.png" alt="Imagem 4">
-    <img src="img/img10.png" alt="Imagem 1">
-    <img src="img/img11.png" alt="Imagem 2">
-    <img src="img/img12.png" alt="Imagem 3">
-    <img src="img/img13.png" alt="Imagem 4">
-    <img src="img/img14.png" alt="Imagem 4">
-
-    
+<!-- 3. CHAT PRIVADO -->
+<div id="tela-chat" class="caixa" style="display:none;">
+  <div class="topo" style="display:flex; justify-content:space-between; align-items:center;">
+    <span id="btn-voltar" style="cursor:pointer;">← Voltar</span>
+    <b id="nome-conversa" style="font-size:14px;">Conversando...</b>
+    <span style="display:flex; gap:5px;">
+      <button class="btn-ligar" id="btn-voz" title="Ligar voz">📞</button>
+      <button class="btn-ligar" id="btn-video" title="Ligar vídeo">🎥</button>
+    </span>
   </div>
-  <div class="botoes">
-    <button style="padding-left: 10px; padding-right: 10px;" class="anterior"><a class="img1"><img style="background: transparent" src="img/img5.png" width="60px" height="200px"></a></button>
-    <button style="padding-left: 10px; padding-right: 10px;" class="proximo"><a class="img1"><img style="background: transparent" src="img/img4.png" width="60px" height="200px"></a></button>
-
-  </div>
-  <div class="indicadores">
-    <span class="indicador ativo"></span>
-    <span class="indicador"></span>
-    <span class="indicador"></span>
-    <span class="indicador"></span>
+  <div id="chat"></div>
+  <div class="enviar">
+    <input type="text" id="campo-msg" placeholder="Digite...">
+    <button id="btn-enviar">➤</button>
   </div>
 </div>
 
-  <!-- <div style="margin-top: 30px; padding: 0px" class="dd1">
-    <button class="b2">vídeos</button>
-    <button class="b2">imagens</button>
-    <button class="b2">pendências</button>
-    <button class="b2">avaliações</button>
+<!-- 4. TELA DA CHAMADA -->
+<div id="tela-chamada">
+  <video id="video-remoto" autoplay playsinline></video>
+  <video id="video-local" autoplay playsinline muted></video>
+  <div id="info-chamada">Chamando...</div>
+  <div id="botoes-chamada">
+    <button id="btn-mudo">🎤</button>
+    <button id="btn-camera">📷</button>
+    <button id="btn-encerrar">📞</button>
   </div>
--->
-   
+</div>
 
-  
-  <button class="btprova">TRABALHO</button>
-  
-  <iframe width="97%" height="500" src="https://www.youtube.com/embed/jIeqG5ZSONg?si=wnojGjlMSWnugrUp" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-  <iframe width="97%" height="500" src="https://www.youtube.com/embed/AgPusPkE1bM?si=B2Le8Ni5AEyQqDNe" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-  <iframe width="97%" height="500" src="https://www.youtube.com/embed/jYdE1f_bK38?si=FE7-ffhp-dLvy2KA" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<!-- 5. AVISO DE CHAMADA CHEGANDO -->
+<div id="aviso-chamada">
+  <div>
+    <h3 id="quem-liga">Alguém está ligando...</h3>
+    <p id="tipo-liga">Chamada de vídeo</p><br>
+    <button id="btn-aceitar" style="background:#28a745; width:100%; margin-bottom:10px;">✅ Aceitar</button>
+    <button id="btn-recusar" style="background:#ff3b30; width:100%;">❌ Recusar</button>
+  </div>
+</div>
 
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, query, orderBy, onSnapshot, serverTimestamp, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  <div class="r1"></div>
-    
-  
+const firebaseConfig = {
+  apiKey: "AIzaSyBG56QSXGiSmQa__JVk-lY8ZUtKIB7IuBE",
+  authDomain: "banco1-1e33c.firebaseapp.com",
+  projectId: "banco1-1e33c",
+  storageBucket: "banco1-1e33c.firebasestorage.app",
+  messagingSenderId: "680346350396",
+  appId: "1:680346350396:web:a276be7266aec99c8aa439"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let idConversaAtual = null;
+let outroUidAtual = null;
+let outroEmailAtual = "";
+let pararOuvir = null;
+let pararOuvirChamada = null;
+
+// ===== VARIÁVEIS DA CHAMADA =====
+let pc = null;
+let streamLocal = null;
+let souQuemLiga = false;
+let tipoChamadaAtual = 'video';
+
+const servidores = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+// LOGIN
+document.getElementById('btn-entrar').onclick = async () => {
+  const email = document.getElementById('email').value.trim();
+  const senha = document.getElementById('senha').value;
+  try { await signInWithEmailAndPassword(auth, email, senha); }
+  catch(e){ document.getElementById('msg-erro').textContent = "Erro: " + e.code; }
+};
+document.getElementById('btn-sair').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    document.getElementById('tela-login').style.display = 'none';
+    document.getElementById('tela-lista').style.display = 'flex';
+    document.getElementById('tela-chat').style.display = 'none';
+    document.getElementById('meu-email').textContent = user.email;
+    await setDoc(doc(db, "usuarios", user.uid), { email: user.email, uid: user.uid });
+    carregarUsuarios();
+    ouvirChamadasRecebidas();
+  } else {
+    document.getElementById('tela-login').style.display = 'block';
+    document.getElementById('tela-lista').style.display = 'none';
+    document.getElementById('tela-chat').style.display = 'none';
+  }
+});
+
+async function carregarUsuarios() {
+  const snap = await getDocs(collection(db, "usuarios"));
+  const lista = document.getElementById('lista-usuarios');
+  lista.innerHTML = "";
+  snap.forEach(d => {
+    const u = d.data();
+    if (u.uid === auth.currentUser.uid) return;
+    const div = document.createElement('div');
+    div.className = 'usuario';
+    div.innerHTML = `<div><b>${u.email}</b><small>Online</small></div>`;
+    const btn = document.createElement('button');
+    btn.className = 'btn-conversar';
+    btn.textContent = 'Conversar';
+    btn.onclick = () => abrirConversa(u.uid, u.email);
+    div.appendChild(btn);
+    lista.appendChild(div);
+  });
+  if (lista.innerHTML === "") lista.innerHTML = "<p style='padding:15px'>Nenhum outro aluno logou ainda. Peça pra outro aluno entrar.</p>";
+}
+
+function abrirConversa(outroUid, outroEmail) {
+  outroUidAtual = outroUid;
+  outroEmailAtual = outroEmail;
+  document.getElementById('tela-lista').style.display = 'none';
+  document.getElementById('tela-chat').style.display = 'flex';
+  document.getElementById('nome-conversa').textContent = outroEmail;
+  let ids = [auth.currentUser.uid, outroUid].sort();
+  idConversaAtual = ids[0] + "_" + ids[1];
+  if (pararOuvir) pararOuvir();
+  const q = query(collection(db, "conversas", idConversaAtual, "mensagens"), orderBy("data", "asc"));
+  const chatDiv = document.getElementById('chat');
+  pararOuvir = onSnapshot(q, (snap) => {
+    chatDiv.innerHTML = "";
+    snap.forEach(doc => {
+      const d = doc.data();
+      const div = document.createElement('div');
+      div.className = 'msg' + (d.enviadoPor === auth.currentUser.email ? ' minha' : '');
+      const hora = d.data ? d.data.toDate().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}) : '';
+      div.innerHTML = `${d.texto}<span>${hora}</span>`;
+      chatDiv.appendChild(div);
+    });
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+  });
+}
+
+document.getElementById('btn-voltar').onclick = () => {
+  document.getElementById('tela-chat').style.display = 'none';
+  document.getElementById('tela-lista').style.display = 'flex';
+  if (pararOuvir) pararOuvir();
+  carregarUsuarios();
+};
+
+async function enviar() {
+  const input = document.getElementById('campo-msg');
+  const texto = input.value.trim();
+  if (!texto || !idConversaAtual) return;
+  input.value = "";
+  await addDoc(collection(db, "conversas", idConversaAtual, "mensagens"), {
+    texto: texto, enviadoPor: auth.currentUser.email, enviadoPorUid: auth.currentUser.uid, data: serverTimestamp()
+  });
+}
+document.getElementById('btn-enviar').onclick = enviar;
+document.getElementById('campo-msg').addEventListener('keydown', e => { if(e.key === 'Enter') enviar(); });
+
+// ===== LÓGICA DA CHAMADA =====
+
+function criarPeer() {
+  pc = new RTCPeerConnection(servidores);
+  pc.onicecandidate = async (e) => {
+    if (e.candidate) {
+      const campo = souQuemLiga ? 'candidatosQuemLiga' : 'candidatosQuemRecebe';
+      await addDoc(collection(db, "chamadas", idConversaAtual, campo), e.candidate.toJSON());
+    }
+  };
+  pc.ontrack = (e) => {
+    document.getElementById('video-remoto').srcObject = e.streams[0];
+    document.getElementById('info-chamada').textContent = 'Em chamada com ' + outroEmailAtual;
+  };
+  return pc;
+}
+
+async function iniciarChamada(tipo) {
+  if (!idConversaAtual) return alert('Abra uma conversa primeiro!');
+  tipoChamadaAtual = tipo;
+  souQuemLiga = true;
+  document.getElementById('tela-chamada').style.display = 'flex';
+  document.getElementById('info-chamada').textContent = 'Chamando ' + outroEmailAtual + '...';
+  if (tipo === 'voz') document.getElementById('video-local').style.display = 'none';
+  else document.getElementById('video-local').style.display = 'block';
+
+  streamLocal = await navigator.mediaDevices.getUserMedia({ audio: true, video: tipo === 'video' });
+  document.getElementById('video-local').srcObject = streamLocal;
+
+  criarPeer();
+  streamLocal.getTracks().forEach(t => pc.addTrack(t, streamLocal));
+
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+
+  // Salva o convite no Firebase
+  await setDoc(doc(db, "chamadas", idConversaAtual), {
+    offer: { type: offer.type, sdp: offer.sdp },
+    de: auth.currentUser.email,
+    deUid: auth.currentUser.uid,
+    paraUid: outroUidAtual,
+    tipo: tipo,
+    status: 'chamando'
+  });
+
+  // Espera a resposta
+  if (pararOuvirChamada) pararOuvirChamada();
+  pararOuvirChamada = onSnapshot(doc(db, "chamadas", idConversaAtual), async (snap) => {
+    const dados = snap.data();
+    if (!dados) return;
+    if (dados.answer && !pc.currentRemoteDescription) {
+      await pc.setRemoteDescription(new RTCSessionDescription(dados.answer));
+    }
+    if (dados.status === 'recusada') { alert('Chamada recusada'); encerrarChamada(); }
+    if (dados.status === 'encerrada') { encerrarChamada(); }
+  });
+  // Ouve candidatos de quem recebe
+  onSnapshot(collection(db, "chamadas", idConversaAtual, "candidatosQuemRecebe"), (snap) => {
+    snap.docChanges().forEach(c => { if (c.type === 'added') pc.addIceCandidate(new RTCIceCandidate(c.doc.data())); });
+  });
+}
+
+function ouvirChamadasRecebidas() {
+  // Ouve qualquer documento de chamada onde eu sou o destino
+  onSnapshot(collection(db, "chamadas"), (snap) => {
+    snap.docChanges().forEach(async (change) => {
+      if (change.type !== 'added' && change.type !== 'modified') return;
+      const dados = change.doc.data();
+      const idDoc = change.doc.id;
+      // Só me interessa se sou o destinatário e ainda não estou em chamada
+      if (dados.paraUid !== auth.currentUser.uid) return;
+      if (dados.status !== 'chamando') return;
+      if (pc) return; // já estou em chamada
+
+      // Guarda pra aceitar depois
+      window.chamadaPendente = { id: idDoc, dados };
+      document.getElementById('quem-liga').textContent = dados.de + ' está ligando...';
+      document.getElementById('tipo-liga').textContent = dados.tipo === 'video' ? 'Chamada de vídeo' : 'Chamada de voz';
+      document.getElementById('aviso-chamada').style.display = 'flex';
+      document.getElementById('som-toque').play().catch(()=>{});      
+    });
+  });
+}
+
+  document.getElementById('btn-aceitar').onclick = async () => {
+  document.getElementById('som-toque').pause();
+  document.getElementById('som-toque').currentTime = 0;
+  const pendente = window.chamadaPendente;
+  if (!pendente) return;
+  document.getElementById('aviso-chamada').style.display = 'none';
+  souQuemLiga = false;
+  tipoChamadaAtual = pendente.dados.tipo;
+  // Descobre quem ligou pra montar o id da conversa
+  let ids = [auth.currentUser.uid, pendente.dados.deUid].sort();
+  idConversaAtual = ids[0] + "_" + ids[1];
+  outroEmailAtual = pendente.dados.de;
+  outroUidAtual = pendente.dados.deUid;
+
+  document.getElementById('tela-chamada').style.display = 'flex';
+  document.getElementById('info-chamada').textContent = 'Conectando...';
+  if (tipoChamadaAtual === 'voz') document.getElementById('video-local').style.display = 'none';
+  else document.getElementById('video-local').style.display = 'block';
+
+  streamLocal = await navigator.mediaDevices.getUserMedia({ audio: true, video: tipoChamadaAtual === 'video' });
+  document.getElementById('video-local').srcObject = streamLocal;
+
+  criarPeer();
+  streamLocal.getTracks().forEach(t => pc.addTrack(t, streamLocal));
+  await pc.setRemoteDescription(new RTCSessionDescription(pendente.dados.offer));
+  const answer = await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+  await updateDoc(doc(db, "chamadas", idConversaAtual), { answer: { type: answer.type, sdp: answer.sdp }, status: 'em-chamada' });
+
+  onSnapshot(collection(db, "chamadas", idConversaAtual, "candidatosQuemLiga"), (snap) => {
+    snap.docChanges().forEach(c => { if (c.type === 'added') pc.addIceCandidate(new RTCIceCandidate(c.doc.data())); });
+  });
+  // Se quem ligou encerrar
+  onSnapshot(doc(db, "chamadas", idConversaAtual), (snap) => {
+    if (snap.data() && snap.data().status === 'encerrada') encerrarChamada();
+  });
+};
+
+document.getElementById('btn-recusar').onclick = async () => {
+  document.getElementById('som-toque').pause();
+  document.getElementById('som-toque').currentTime = 0;
+  document.getElementById('aviso-chamada').style.display = 'none';
+  if (window.chamadaPendente) {
+    await updateDoc(doc(db, "chamadas", window.chamadaPendente.id), { status: 'recusada' });
+    window.chamadaPendente = null;
+  }
+};
+
+async function encerrarChamada() {
+  if (pararOuvirChamada) pararOuvirChamada();
+  if (idConversaAtual) {
+    try { await updateDoc(doc(db, "chamadas", idConversaAtual), { status: 'encerrada' }); } catch(e){}
+    // Apaga depois de 2 seg pra limpar
+    setTimeout(async () => { try { await deleteDoc(doc(db, "chamadas", idConversaAtual)); } catch(e){} }, 2000);
+  }
+  if (streamLocal) streamLocal.getTracks().forEach(t => t.stop());
+  if (pc) pc.close();
+  pc = null; streamLocal = null;
+  document.getElementById('tela-chamada').style.display = 'none';
+  document.getElementById('video-local').srcObject = null;
+  document.getElementById('video-remoto').srcObject = null;
+  window.chamadaPendente = null;
+}
+
+document.getElementById('btn-voz').onclick = () => iniciarChamada('voz');
+document.getElementById('btn-video').onclick = () => iniciarChamada('video');
+document.getElementById('btn-encerrar').onclick = encerrarChamada;
+
+let mudo = false;
+document.getElementById('btn-mudo').onclick = () => {
+  if (!streamLocal) return;
+  mudo = !mudo;
+  streamLocal.getAudioTracks().forEach(t => t.enabled = !mudo);
+  document.getElementById('btn-mudo').textContent = mudo ? '🔇' : '🎤';
+};
+let cameraOff = false;
+document.getElementById('btn-camera').onclick = () => {
+  if (!streamLocal) return;
+  cameraOff = !cameraOff;
+  streamLocal.getVideoTracks().forEach(t => t.enabled = !cameraOff);
+  document.getElementById('btn-camera').textContent = cameraOff ? '🚫' : '📷';
+};
+</script>
 </body>
 </html>
-<script>
-const carrossel = document.querySelector('.carrossel');
-const imagens = document.querySelector('.imagens');
-const botoes = document.querySelector('.botoes');
-const indicadores = document.querySelector('.indicadores');
-
-let indiceAtual = 0;
-const totalImagens = imagens.children.length;
-
-function atualizarCarrossel() {
-  imagens.style.transform = `translateX(-${indiceAtual * 100}%)`;
-  indicadores.children[indiceAtual].classList.add('ativo');
-  indicadores.children.forEach((indicador, i) => {
-    if (i !== indiceAtual) {
-      indicador.classList.remove('ativo');
-    }
-  });
-}
-
-botoes.children[0].addEventListener('click', () => {
-  indiceAtual = (indiceAtual - 1 + totalImagens) % totalImagens;
-  atualizarCarrossel();
-});
-
-botoes.children[1].addEventListener('click', () => {
-  indiceAtual = (indiceAtual + 1) % totalImagens;
-  atualizarCarrossel();
-});
-
-indicadores.children.forEach((indicador, i) => {
-  indicador.addEventListener('click', () => {
-    indiceAtual = i;
-    atualizarCarrossel();
-  });
-});
-</script>
-<style>
-button:active {
-    color: black;
-    background-color: white; /* Azul ainda mais escuro */
-    transform: translateY(2px); /* Efeito sutil de pressionar */
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* Sombra para profundidade */
-}
-
-.b4{
-  background: none;
-  border: none;
-}
-iframe{
-  margin-bottom: 40px;
-  margin-left: 15px;
-  margin-right: 14px;
-  
-}
-.btprova{
-  margin-top: 30px;
-  margin-left: 16px;
-  margin-bottom: 70px;
-  padding-top: 20px;
-  padding-bottom: 20px;
-   justify-content: space-between;
-  font-size: 45px;
-  width: 97%;
- /* border-radius: 40px;
-  border: 8px solid #808080; */
-  background: #054f77;
-  color: white;
-}
-.b3{
-  width: 90px;
-  font-size: 40px;
-  border: none;
-  margin: 0px;
-  border: 3px solid black;
-  border-radius: 10px;
-  padding: 10px;
-}
-
-.b2{
-  width: 220px;
-  font-size: 40px;
-  border: none;
-  margin: 0px;
-}
-.carrossel {
-  /*border: 5px solid black;*/
-  margin-top: 20px;
-  margin-right: 0px;
-
-  position: relative;
-  width: 100%;
-  height: 500px;
-  overflow: hidden;
-  
-  
-}
-
-.imagens {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  transition: transform 0.5s;
-  
-  
-}
-
-.imagens img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  
-}
-
-.botoes {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: space-between;
-  
-  
-}
-
-.botoes button {
-  background-color: #d3d3d3;
-  border: none;
-  padding: 10px 20px;
-  font-size: 18px;
-  cursor: pointer;
-}
-
-.indicadores {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 10px;
-  
-}
-
-.indicador {
-  width: 10px;
-  height: 10px;
-  background-color: #ccc;
-  border-radius: 50%;
-  cursor: pointer;
-  
-}
-
-.indicador.ativo {
-  background-color: #333;
-}
-
-
-
-
-
-
-
-select{
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 10 10"><rect x="1" y="3" width="8" height="1" rx="1"/><rect x="1" y="5" width="8" height="1" rx="1"/><rect x="1" y="7" width="8" height="1" rx="1"/></svg>');
-  background-color: transparent;
-
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  padding-right: 30px;
-  border: none;
-  padding: 10px;
-  font-size: 16px;
-  width: 100px;
-  height: 100px;
-}
-
-
-.dd2{
-  /*background: blue;*/
-  
-}
-.dd1{
-  display: flex;
-   align-items: center; 
-  justify-content: space-between;
-  background: white;
-  margin: 0px;
-  background: white;
-}
-img3{
-  display: flex;
-  /* justify-content: center;  Horizontal */
-  align-items: center;    /* Vertical */
-       /* Opcional: Altura total da tela */
-}
-}
-.r1{
-  background-image: url("/storage/emulated/0/A1app/arqPHP/img/img1.png");
-  
-}
-.img1{
-  
-  display: flex;
-  justify-content: center; /* Horizontal */
-  align-items: center;    /* Vertical */
-       /* Opcional: Altura total da tela */
-}
-
-  
-}
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-.scroll-horizontal {
-  padding-left: 20px;
-  padding-right: 20px;
-  padding-top: 10px;
-  padding-bottom: 10px;
-  background: transparent;
-  border-top: 5px solid #808080;
-  border-bottom: 5px solid #808080;
-  width: 96%;
-    height: 600px;
-  overflow-x: auto;
-  white-space: nowrap;
-}
-
-.scroll-content {
-  display: inline-block;
-}
-
-.scroll-content img {
-  width: 40%;
-  height: 100%;
-  margin-right: 10px;
-}
-
-</style>
