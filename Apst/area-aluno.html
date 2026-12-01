@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Área do Aluno - AprovaJá</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,Arial,sans-serif}
+  body{background:#f8fafc;color:#1e293b}
+  header{background:linear-gradient(135deg,#172554,#1e3a8a);color:#fff;padding:2rem 1.2rem;text-align:center}
+  .container{max-width:800px;margin:0 auto;padding:1.5rem 1.2rem}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:1.5rem;margin-bottom:1rem;box-shadow:0 10px 25px rgba(0,0,0,.05)}
+  .card h3{margin-bottom:.3rem}
+  .card p{color:#64748b;font-size:.9rem;margin-bottom:1rem}
+  .btn{display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:.8rem 1.2rem;border-radius:10px;text-decoration:none;border:none;cursor:pointer}
+  .btn-sair{background:rgba(255,255,255,.2);color:#fff;border:1px solid #fff;padding:.6rem 1.2rem;border-radius:50px;font-weight:700;cursor:pointer;margin-top:1rem}
+  input{width:100%;padding:.85rem;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;margin-bottom:.6rem}
+  label{display:block;font-size:.85rem;font-weight:700;color:#334155;margin-bottom:.3rem}
+  .msg-erro{display:none;color:#dc2626;font-size:.85rem;font-weight:600;margin-bottom:.8rem}
+  .login-box{max-width:430px;margin:3rem auto;padding:1.8rem}
+  .voltar{display:inline-block;margin-top:1rem;color:#1e3a8a;font-size:.9rem;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- TELA 1: LOGIN - aparece se não estiver logado -->
+<div id="telaLogin" class="container" style="display:none">
+  <div class="card login-box">
+    <h3>🎓 Área do Aluno</h3>
+    <p>Entre com os mesmos dados que você criou na compra.</p>
+    <label>Usuário - seu E-mail</label>
+    <input type="email" id="loginUsuario" placeholder="exemplo@gmail.com">
+    <label>Senha - seu WhatsApp</label>
+    <input type="tel" id="loginSenha" placeholder="(98) 99999-9999" maxlength="15">
+    <div class="msg-erro" id="msgErroLogin">❌ Usuário ou senha incorretos.</div>
+    <button class="btn" style="width:100%" onclick="fazerLogin()">Entrar para Estudar</button>
+    <a class="voltar" href="index.html">← Voltar para a loja</a>
+  </div>
+</div>
+
+<!-- TELA 2: CONTEÚDO - aparece se estiver logado, na MESMA página -->
+<div id="telaConteudo" style="display:none">
+  <header>
+    <h2>🎓 Área do Aluno</h2>
+    <p id="nomeAluno">Bem-vindo!</p>
+    <p style="font-size:.85rem;opacity:.8">🔒 Logado neste aparelho. Se entrar em outro, este será desconectado.</p>
+    <button class="btn-sair" onclick="sair()">Sair da conta</button>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h3>📘 <span id="produtoAluno">Sua Apostila</span></h3>
+      <p>Seu acesso está ativo. Baixe abaixo:</p>
+      <div id="listaPdfs"></div>
+    </div>
+    <div class="card">
+      <h3>💬 Precisa de ajuda?</h3>
+      <p>Chama no WhatsApp que a gente resolve.</p>
+      <a class="btn" href="https://wa.me/5598999999999?text=Olá!%20Preciso%20de%20ajuda%20com%20minha%20apostila" target="_blank">Chamar no WhatsApp</a>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, query, where, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyOD3G6fQcsaBmzQUXjJYwFD19pvDHkGg",
+  authDomain: "sistemajb-851ed.firebaseapp.com",
+  projectId: "sistemajb-851ed",
+  storageBucket: "sistemajb-851ed.firebasestorage.app",
+  messagingSenderId: "451561597613",
+  appId: "1:451561597613:web:10fbda857bd9c2ab33b424",
+  measurementId: "G-9Q7883MJQT"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const pdfsPorProduto = {
+  'Agente Administrativo': [{ nome: '📄 Apostila Completa - Agente Administrativo', link: 'https://SEU-LINK-DO-PDF-AQUI.pdf' }],
+  'Combo Básico Concursos': [{ nome: '📄 Combo Completo - Português + RLM + Informática', link: 'https://SEU-LINK-DO-PDF-AQUI.pdf' }],
+  'Técnico de Enfermagem': [{ nome: '📄 Apostila Completa - Técnico de Enfermagem', link: 'https://SEU-LINK-DO-PDF-AQUI.pdf' }]
+};
+
+function mostrarConteudo(dados) {
+  document.getElementById('telaLogin').style.display = 'none';
+  document.getElementById('telaConteudo').style.display = 'block';
+  document.getElementById('nomeAluno').innerText = 'Bem-vindo, ' + dados.usuario;
+  document.getElementById('produtoAluno').innerText = dados.produto || 'Sua Apostila';
+  const lista = pdfsPorProduto[dados.produto] || [{ nome: '📄 Sua Apostila', link: '#' }];
+  document.getElementById('listaPdfs').innerHTML = lista.map(p => `<a class="btn" href="${p.link}" target="_blank" style="margin-bottom:.5rem;display:inline-block">${p.nome}</a><br>`).join('');
+}
+
+async function verificarSessao() {
+  const sessao = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null');
+  if (!sessao || !sessao.usuario || !sessao.senha || !sessao.token_aparelho) {
+    document.getElementById('telaLogin').style.display = 'block';
+    document.getElementById('telaConteudo').style.display = 'none';
+    return;
+  }
+  const q = query(collection(db, "alunos_aprovaja"), where("usuario", "==", sessao.usuario), where("senha", "==", sessao.senha));
+  const snap = await getDocs(q);
+  if (snap.empty) {
+    localStorage.removeItem('sessao_aprovaja');
+    document.getElementById('telaLogin').style.display = 'block';
+    return;
+  }
+  const dados = snap.docs[0].data();
+  if (dados.sessao_ativa && dados.sessao_ativa !== sessao.token_aparelho) {
+    localStorage.removeItem('sessao_aprovaja');
+    alert('⚠️ Você entrou em outro aparelho.\n\nEste aparelho foi desconectado.');
+    document.getElementById('telaLogin').style.display = 'block';
+    document.getElementById('telaConteudo').style.display = 'none';
+    return;
+  }
+  mostrarConteudo(dados);
+
+  // Fica vigiando se logar em outro aparelho
+  setInterval(async () => {
+    const q2 = query(collection(db, "alunos_aprovaja"), where("usuario", "==", sessao.usuario));
+    const snap2 = await getDocs(q2);
+    if (!snap2.empty) {
+      const atuais = snap2.docs[0].data();
+      if (atuais.sessao_ativa && atuais.sessao_ativa !== sessao.token_aparelho) {
+        localStorage.removeItem('sessao_aprovaja');
+        alert('⚠️ Você entrou em outro aparelho.\n\nEste aparelho foi desconectado.');
+        location.reload();
+      }
+    }
+  }, 5000);
+}
+
+window.fazerLogin = async function() {
+  const usuario = document.getElementById('loginUsuario').value.trim().toLowerCase();
+  const senha = document.getElementById('loginSenha').value;
+  document.getElementById('msgErroLogin').style.display = 'none';
+  if (!usuario || !senha) { document.getElementById('msgErroLogin').innerText = '❌ Preencha e-mail e WhatsApp.'; document.getElementById('msgErroLogin').style.display = 'block'; return; }
+
+  const q = query(collection(db, "alunos_aprovaja"), where("usuario", "==", usuario), where("senha", "==", senha));
+  const snap = await getDocs(q);
+  if (snap.empty) { document.getElementById('msgErroLogin').innerText = '❌ Usuário ou senha incorretos.'; document.getElementById('msgErroLogin').style.display = 'block'; return; }
+
+  const docAluno = snap.docs[0];
+  const dados = docAluno.data();
+  const token_aparelho = 'aparelho_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
+  await updateDoc(doc(db, "alunos_aprovaja", docAluno.id), { sessao_ativa: token_aparelho });
+
+  const sessao = { ...dados, token_aparelho };
+  localStorage.setItem('sessao_aprovaja', JSON.stringify(sessao));
+  mostrarConteudo(dados);
+  verificarSessao();
+}
+
+window.sair = async function(){
+  try {
+    const sess = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null');
+    if (sess) {
+      const q = query(collection(db, "alunos_aprovaja"), where("usuario", "==", sess.usuario));
+      const snap = await getDocs(q);
+      if (!snap.empty) await updateDoc(doc(db, "alunos_aprovaja", snap.docs[0].id), { sessao_ativa: "" });
+    }
+  } catch(e){}
+  localStorage.removeItem('sessao_aprovaja');
+  location.reload();
+}
+
+document.getElementById('loginSenha').addEventListener('input', function(){ let v = this.value.replace(/\D/g,''); if(v.length>11) v=v.slice(0,11); if(v.length>10) v=v.replace(/^(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3'); else if(v.length>6) v=v.replace(/^(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3'); else if(v.length>2) v=v.replace(/^(\d{2})(\d*)/,'($1) $2'); this.value=v; });
+
+verificarSessao();
+</script>
+</body>
+</html>
