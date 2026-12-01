@@ -132,6 +132,8 @@
   document.getElementById('campoEmail').addEventListener('input', verificarEmail);
   document.getElementById('campoEmailConfirm').addEventListener('input', verificarEmail);
   document.getElementById('loginSenha').addEventListener('input', function(){ let v = this.value.replace(/\D/g,''); if(v.length>11) v=v.slice(0,11); if(v.length>10) v=v.replace(/^(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3'); else if(v.length>6) v=v.replace(/^(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3'); else if(v.length>2) v=v.replace(/^(\d{2})(\d*)/,'($1) $2'); this.value=v; });
+
+  // CORRIGIDO: abre o link ANTES de salvar, pra não ser bloqueado
   window.confirmarCompra = async function() {
     const em = document.getElementById('campoEmail').value.trim().toLowerCase();
     const emc = document.getElementById('campoEmailConfirm').value.trim().toLowerCase();
@@ -141,15 +143,18 @@
     if (em !== emc) { alert('Os e-mails não conferem!'); return; }
     if (w.replace(/\D/g,'').length < 10) { alert('Digite um WhatsApp válido'); return; }
     if (w !== wc) { alert('Os WhatsApps não conferem!'); return; }
+
+    // 1 - Abre o pagamento na hora (não espera o Firebase)
+    window.location.href = linkPagamentoAtual;
+
+    // 2 - Salva em segundo plano
     try {
       const docRef = await addDoc(collection(db, "pendentes_aprovaja"), { usuario: em, senha: w, produto: produtoAtual, data: new Date().toLocaleString('pt-BR') });
       localStorage.setItem('pendente_id_aprovaja', docRef.id);
       localStorage.setItem('pendente_aprovaja', JSON.stringify({ usuario: em, senha: w, produto: produtoAtual }));
-      window.open(linkPagamentoAtual, '_blank');
-      fecharModal();
-      alert('Agora finalize o pagamento. ✅\nSua conta só será criada depois que o pagamento for confirmado.\n\nUsuário: ' + em + '\nSenha: ' + w);
-    } catch (err) { alert('Erro ao salvar: ' + err.message); }
+    } catch (err) { console.log('Erro ao salvar: ' + err.message); }
   }
+
   window.fazerLogin = async function() {
     const usuario = document.getElementById('loginUsuario').value.trim().toLowerCase();
     const senha = document.getElementById('loginSenha').value;
