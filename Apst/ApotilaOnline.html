@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apostila Online - Área de Estudo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #f1f5f9; color: #1e293b; }
+
+    /* Barra Superior Fixa */
+    .topbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+
+    /* Botão que abre o menu */
+    .btn-menu {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-menu:hover { background: #334155; }
+
+    .titulo-topo {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    /* Fundo escuro quando o menu abre */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 199;
+    }
+    .overlay.ativo { display: block; }
+
+    /* Menu Lateral Gaveta (Drawer) */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -300px; /* Escondido fora da tela */
+      width: 280px;
+      height: 100vh;
+      background: #0f172a;
+      color: #fff;
+      padding: 1.5rem 1rem;
+      z-index: 200;
+      transition: left 0.3s ease;
+      overflow-y: auto;
+    }
+
+    .sidebar.aberto {
+      left: 0; /* Desliza para dentro da tela */
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid #334155;
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.05rem;
+      color: #38bdf8;
+    }
+
+    .btn-fechar {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .menu-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.4rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+
+    .menu-item:hover, .menu-item.ativo {
+      background: #1e293b;
+      color: #fff;
+      font-weight: 600;
+      border-left: 4px solid #38bdf8;
+    }
+
+    /* Área de Leitura da Apostila */
+    .conteudo {
+      max-width: 800px;
+      background: #fff;
+      margin: 1.2rem auto;
+      padding: 1.8rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .capitulo { display: none; }
+    .capitulo.visivel { display: block; }
+    .capitulo h1 { color: #0f172a; margin-bottom: 1rem; font-size: 1.5rem; }
+    .capitulo p { line-height: 1.75; margin-bottom: 1rem; color: #334155; }
+
+    @media (max-width: 600px) {
+      .conteudo { margin: 0.8rem; padding: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR COM O BOTÃO DO MENU -->
+  <header class="topbar">
+    <button class="btn-menu" onclick="alternarMenu()">☰ Disciplinas</button>
+    <span class="titulo-topo"></span>
+    <img style="border-radius: 10px;"
+       src="apst46.jpg" alt="" 
+       width="30%"
+       height="auto">
+  </header>
+
+  <!-- FUNDO ESCURO AO ABRIR MENU -->
+  <div class="overlay" id="overlay" onclick="alternarMenu()"></div>
+
+  <!-- MENU GAVETA ESCONDIDO -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2>📖 Capítulos</h2>
+      <button class="btn-fechar" onclick="alternarMenu()">✕</button>
+    </div>
+    <button class="menu-item ativo" onclick="abrirCapitulo('cap1', this)">1. Língua Portuguesa</button>
+    <button class="menu-item" onclick="abrirCapitulo('cap2', this)">2. Raciocínio Lógico</button>
+    <button class="menu-item" onclick="abrirCapitulo('cap3', this)">3. Noções de Informática</button>
+    <button class="menu-item" onclick="abrirCapitulo('cap4', this)">4. Questões Comentadas</button>
+  </nav>
+
+  <!-- CONTEÚDO DOS CAPÍTULOS -->
+  <main class="conteudo">
+    <div id="cap1" class="capitulo visivel">
+      <h1>1. Língua Portuguesa</h1>
+      <p>Aqui entra todo o conteúdo teórico de interpretação de texto, gramática, crase e pontuação...</p>
+    </div>
+
+    <div id="cap2" class="capitulo">
+      <h1>2. Raciocínio Lógico</h1>
+      <p>Aqui entram as tabelas-verdade, proposições lógicas, conjuntos e porcentagem...</p>
+    </div>
+
+    <div id="cap3" class="capitulo">
+      <h1>3. Noções de Informática</h1>
+      <p>Aqui entram conceitos de sistemas operacionais, redes, segurança da informação e navegadores...</p>
+    </div>
+
+    <div id="cap4" class="capitulo">
+      <h1>4. Questões Comentadas</h1>
+      <p>Aqui entram os exercícios da banca com gabarito e explicação passo a passo...</p>
+    </div>
+  </main>
+
+  <script>
+    function alternarMenu() {
+      document.getElementById('sidebar').classList.toggle('aberto');
+      document.getElementById('overlay').classList.toggle('ativo');
+    }
+
+    function abrirCapitulo(idCapitulo, botaoClicado) {
+      document.querySelectorAll('.capitulo').forEach(el => el.classList.remove('visivel'));
+      document.querySelectorAll('.menu-item').forEach(btn => btn.classList.remove('ativo'));
+
+      document.getElementById(idCapitulo).classList.add('visivel');
+      botaoClicado.classList.add('ativo');
+
+      // Fecha o menu automaticamente após escolher o capítulo
+      alternarMenu();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apostilas AprovaJá | Materiais Focadas no Edital</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-dark: #172554;
+      --accent: #16a34a;
+      --accent-hover: #15803d;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Cabeçalho */
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 2.5rem 1.2rem 3.5rem;
+      text-align: center;
+    }
+
+    .badge-top {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 0.35rem 0.9rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      letter-spacing: 0.5px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      max-width: 700px;
+      margin: 0 auto 0.8rem;
+      line-height: 1.2;
+    }
+
+    header p {
+      max-width: 600px;
+      margin: 0 auto;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+    }
+
+    /* Container Principal */
+    .container {
+      max-width: 1050px;
+      margin: -2rem auto 3rem;
+      padding: 0 1.2rem;
+    }
+
+    /* Grid de Apostilas */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease;
+      border: 1px solid #e2e8f0;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-banner {
+      background: var(--primary);
+      color: #fff;
+      padding: 1.5rem;
+      position: relative;
+    }
+
+    .card-banner.destaque {
+      background: linear-gradient(135deg, #0f172a, #1e40af);
+    }
+
+    .tag-edital {
+      background: #facc15;
+      color: #0f172a;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      display: inline-block;
+      margin-bottom: 0.6rem;
+    }
+
+    .card-banner h2 {
+      font-size: 1.3rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .card-banner span {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lista-beneficios {
+      list-style: none;
+      margin-bottom: 1.5rem;
+      flex: 1;
+    }
+
+    .lista-beneficios li {
+      padding: 0.4rem 0;
+      font-size: 0.95rem;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lista-beneficios li::before {
+      content: "✔";
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    .preco-box {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .preco-antigo {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .preco-atual {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .preco-atual small {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .btn-comprar {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 0.95rem;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-comprar:hover {
+      background: var(--accent-hover);
+    }
+
+    .seguranca {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.6rem;
+    }
+
+    /* Seção de Garantias */
+    .garantias {
+      margin-top: 3rem;
+      background: #fff;
+      padding: 2rem;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      text-align: center;
+    }
+
+    .garantia-item h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.4rem;
+      color: var(--primary);
+    }
+
+    .garantia-item p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Modal de Identificação (CPF) antes do Mercado Pago */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 999;
+    }
+
+    .modal {
+      background: #fff;
+      padding: 1.8rem;
+      border-radius: 16px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal h3 {
+      margin-bottom: 0.5rem;
+      color: var(--primary-dark);
+    }
+
+    .modal p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .modal input {
+      width: 100%;
+      padding: 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .btn-cancelar {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 0.85rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .cont7 {
+      display: flex;
+      justify-content: center; /* Alinha no sentido horizontal */
+      padding: 0;
+      background: white;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cont7" style="align-items: center; "><img
+       src="apst46.jpg" alt="" 
+       width="50%"
+       height="auto"></div>
+  <header>
+    <div class="badge-top">📚 ATUALIZADO PÓS-EDITAL 2026</div>
+    <h1>Estude exatamente o que cai na prova e conquiste sua aprovação</h1>
+    <p>Apostilas completas em PDF, esquematizadas, com teoria direta ao ponto e questões comentadas da banca.</p>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+
+      <!-- APOSTILA 1 -->
+      <div class="card">
+        <div class="card-banner">
+          <span class="tag-edital">Nível Médio</span>
+          <h2>Agente Administrativo</h2>
+          <span>Prefeituras e Câmaras Municipais</span>
+        </div>
+        <div class="card-body">
+          <ul class="lista-beneficios">
+            <li>Língua Portuguesa e Redação Oficial</li>
+            <li>Matemática e Raciocínio Lógico</li>
+            <li>Noções de Informática</li>
+            <li>Direito Administrativo e Constitucional</li>
+            <li>+250 Questões Comentadas</li>
+          </ul>
+          <div class="preco-box">
+            <div class="preco-antigo">De R$ 59,90 por</div>
+            <div class="preco-atual">R$ 29,90 <small>à vista no Pix</small></div>
+          </div>
+          <button class="btn-comprar" onclick="iniciarCompra('Agente Administrativo', 'https://mpago.la')">
+            Comprar Agora
+          </button>
+          <div class="seguranca">🔒 Download imediato após confirmação</div>
+        </div>
+      </div>
+
+      <!-- APOSTILA 2 (DESTAQUE) -->
+      <div class="card">
+        <div class="card-banner destaque">
+          <span class="tag-edital">🔥 Mais Vendida</span>
+          <h2>Combo Básico Concursos</h2>
+          <span>Base completa para qualquer edital</span>
+        </div>
+        <div class="card-body">
+          <ul class="lista-beneficios">
+            <li>Português Completo Esquematizado</li>
+            <li>Raciocínio Lógico do Zero</li>
+            <li>Informática para Concursos</li>
+            <li>Mapas Mentais + Caderno de Questões</li>
+            <li>Acesso Vitalício no Celular ou PC</li>
+          </ul>
+          <div class="preco-box">
+            <div class="preco-antigo">De R$ 89,90 por</div>
+            <div class="preco-atual">R$ 39,90 <small>à vista no Pix</small></div>
+          </div>
+          <button class="btn-comprar" onclick="iniciarCompra('Combo Básico Concursos', 'https://mpago.la')">
+            Comprar Agora
+          </button>
+          <div class="seguranca">🔒 Pagamento seguro via Mercado Pago</div>
+        </div>
+      </div>
+
+      <!-- APOSTILA 3 -->
+      <div class="card">
+        <div class="card-banner">
+          <span class="tag-edital">Área da Saúde</span>
+          <h2>Técnico de Enfermagem</h2>
+          <span>Conteúdo Completo + Legislação SUS</span>
+        </div>
+        <div class="card-body">
+          <ul class="lista-beneficios">
+            <li>Legislação do SUS Atualizada</li>
+            <li>Conhecimentos Específicos Completos</li>
+            <li>Português e Políticas de Saúde</li>
+            <li>Simulado Final com Gabarito</li>
+            <li>Pronto para imprimir ou ler no tablet</li>
+          </ul>
+          <div class="preco-box">
+            <div class="preco-antigo">De R$ 69,90 por</div>
+            <div class="preco-atual">R$ 34,90 <small>à vista no Pix</small></div>
+          </div>
+          <button class="btn-comprar" onclick="iniciarCompra('Técnico de Enfermagem', 'https://mpago.la')">
+            Comprar Agora
+          </button>
+          <div class="seguranca">🔒 Entrega automática em PDF</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- BLOCO DE CONFIANÇA -->
+    <section class="garantias">
+      <div class="garantia-item">
+        <h3>⚡ Entrega Imediata</h3>
+        <p>Pagou via Pix ou Cartão, o link de download do PDF é liberado na hora.</p>
+      </div>
+      <div class="garantia-item">
+        <h3>📱 Leia Onde Quiser</h3>
+        <p>Arquivo otimizado para celular, tablet, computador ou impressão.</p>
+      </div>
+      <div class="garantia-item">
+        <h3>🛡️ Garantia de 7 Dias</h3>
