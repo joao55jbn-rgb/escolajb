@@ -33,10 +33,11 @@
   .aula small{display:block;color:#64748b;font-size:.82rem}
   .btn-pdf{background:#1e3a8a;color:#fff;border:none;padding:.55rem .9rem;border-radius:8px;font-weight:700;cursor:pointer;font-size:.82rem;white-space:nowrap}
   .btn-pdf:disabled{background:#cbd5e1;cursor:not-allowed}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-start;justify-content:center;padding:1rem;z-index:99;overflow:auto}
-  .modal-box{background:#fff;border-radius:16px;max-width:700px;width:100%;padding:1.5rem;margin-top:2rem}
-  .modal-box h3{margin-bottom:.8rem;color:#172554}
-  .modal-box p{white-space:pre-wrap;line-height:1.6;color:#334155;font-size:.95rem}
+  /* TELA DE LEITURA EM TELA CHEIA - SEM JANELA */
+  .leitura-titulo{font-size:1.5rem;color:#172554;margin-bottom:.3rem;line-height:1.3}
+  .leitura-sub{color:#64748b;font-size:.9rem;margin-bottom:1.2rem}
+  .leitura-conteudo{white-space:pre-wrap;line-height:1.75;color:#1e293b;font-size:1.02rem;word-wrap:break-word}
+  .leitura-conteudo b{color:#172554}
 </style>
 </head>
 <body>
@@ -82,16 +83,21 @@
     </div>
   </div>
 
-</main>
-
-<div class="modal" id="modalTexto" onclick="if(event.target===this) fecharModal()">
-  <div class="modal-box">
-    <h3 id="modalTitulo"></h3>
-    <p id="modalTextoConteudo"></p>
-    <br>
-    <button class="btn" onclick="fecharModal()">Fechar</button>
+  <!-- NOVA TELA DE LEITURA EM TELA CHEIA -->
+  <div id="telaLeitura" class="hidden">
+    <button class="btn btn-outline" style="margin-bottom:1rem" onclick="voltarParaLista()">← Voltar para as aulas</button>
+    <div class="card">
+      <h2 class="leitura-titulo" id="leituraTitulo"></h2>
+      <p class="leitura-sub" id="leituraSub"></p>
+      <div class="leitura-conteudo" id="leituraConteudo"></div>
+      <br>
+      <button class="btn" onclick="concluirEVoltar()">✅ Concluir aula e voltar</button>
+      <br><br>
+      <button class="btn btn-outline" onclick="voltarParaLista()">← Voltar sem concluir</button>
+    </div>
   </div>
-</div>
+
+</main>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -152,6 +158,7 @@ const CONTEUDO_PADRAO = {
 
 let alunoAtual = null;
 let modulosAtuais = [];
+let aulaAbertaKey = null;
 
 document.getElementById('loginSenha').addEventListener('input', function(){ let v=this.value.replace(/\D/g,''); if(v.length>11)v=v.slice(0,11); if(v.length>10)v=v.replace(/^(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3'); else if(v.length>6)v=v.replace(/^(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3'); else if(v.length>2)v=v.replace(/^(\d{2})(\d*)/,'($1) $2'); this.value=v; });
 
@@ -182,6 +189,7 @@ async function mostrarConteudo(sessao){
   alunoAtual = sessao;
   document.getElementById('telaLogin').classList.add('hidden');
   document.getElementById('telaConteudo').classList.remove('hidden');
+  document.getElementById('telaLeitura').classList.add('hidden');
   document.getElementById('headerSub').innerText = 'Bem-vindo(a), '+sessao.usuario;
   document.getElementById('saudacao').innerText = 'Olá! 👋';
   document.getElementById('emailAluno').innerText = sessao.usuario + ' • Produto: ' + (sessao.produto || 'Apostila');
@@ -193,7 +201,6 @@ async function mostrarConteudo(sessao){
     const snapProd = await getDocs(qProd);
     if(!snapProd.empty){
       const dadosProd = snapProd.docs[0].data();
-      // CORRIGIDO: Converte MAP do Firebase { "Materia": { "Aula": "texto" } } para o formato do site
       if(dadosProd.modulos && typeof dadosProd.modulos === 'object'){
         if(Array.isArray(dadosProd.modulos)){
           modulosAtuais = dadosProd.modulos;
@@ -235,14 +242,28 @@ function renderizarModulos(){
   atualizarProgresso();
 }
 
+// AGORA ABRE EM TELA CHEIA, SEM JANELA
 window.abrirTexto = function(iMod, iAula){
   const aula = modulosAtuais[iMod].aulas[iAula];
-  document.getElementById('modalTitulo').innerText = aula.titulo;
-  document.getElementById('modalTextoConteudo').innerText = aula.textoCompleto || aula.desc || '';
-  document.getElementById('modalTexto').style.display = 'flex';
+  aulaAbertaKey = iMod+'-'+iAula;
+  document.getElementById('telaConteudo').classList.add('hidden');
+  document.getElementById('telaLeitura').classList.remove('hidden');
+  document.getElementById('leituraTitulo').innerText = aula.titulo;
+  document.getElementById('leituraSub').innerText = modulosAtuais[iMod].titulo + ' • ' + (aula.desc || '');
+  document.getElementById('leituraConteudo').innerText = aula.textoCompleto || aula.desc || '';
+  document.getElementById('headerSub').innerText = 'Lendo: ' + aula.titulo;
+  window.scrollTo({top:0, behavior:'smooth'});
 }
-window.fecharModal = function(){
-  document.getElementById('modalTexto').style.display = 'none';
+window.voltarParaLista = function(){
+  document.getElementById('telaLeitura').classList.add('hidden');
+  document.getElementById('telaConteudo').classList.remove('hidden');
+  document.getElementById('headerSub').innerText = 'Bem-vindo(a), ' + alunoAtual.usuario;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+window.concluirEVoltar = function(){
+  if(aulaAbertaKey) salvarProgresso(aulaAbertaKey, true);
+  renderizarModulos();
+  voltarParaLista();
 }
 
 window.salvarProgresso = function(key, valor){
