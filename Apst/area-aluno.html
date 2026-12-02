@@ -18,7 +18,6 @@
   .btn-outline{background:#f1f5f9;color:#334155}
   .erro{display:none;color:#dc2626;font-size:.85rem;font-weight:600;margin-bottom:.8rem}
   .hidden{display:none!important}
-  /* CONTEÚDO */
   .topo-aluno{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
   .selo-produto{background:#fef08a;color:#854d0e;font-weight:800;font-size:.8rem;padding:.35rem .7rem;border-radius:20px;display:inline-block;margin-bottom:.6rem}
   .barra{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:.8rem 0}
@@ -34,6 +33,10 @@
   .aula small{display:block;color:#64748b;font-size:.82rem}
   .btn-pdf{background:#1e3a8a;color:#fff;border:none;padding:.55rem .9rem;border-radius:8px;font-weight:700;cursor:pointer;font-size:.82rem;white-space:nowrap}
   .btn-pdf:disabled{background:#cbd5e1;cursor:not-allowed}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-start;justify-content:center;padding:1rem;z-index:99;overflow:auto}
+  .modal-box{background:#fff;border-radius:16px;max-width:700px;width:100%;padding:1.5rem;margin-top:2rem}
+  .modal-box h3{margin-bottom:.8rem;color:#172554}
+  .modal-box p{white-space:pre-wrap;line-height:1.6;color:#334155;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -44,7 +47,6 @@
 
 <main class="container">
 
-  <!-- TELA DE LOGIN -->
   <div id="telaLogin" class="card">
     <h3>🔐 Entrar na Área do Aluno</h3>
     <p>Use os mesmos dados da compra. Só entra quem já comprou.</p><br>
@@ -58,7 +60,6 @@
     <button class="btn btn-outline" onclick="window.location.href='index.html'">← Voltar para comprar</button>
   </div>
 
-  <!-- TELA DO CONTEÚDO -->
   <div id="telaConteudo" class="hidden">
     <div class="card">
       <div class="topo-aluno">
@@ -83,6 +84,15 @@
 
 </main>
 
+<div class="modal" id="modalTexto" onclick="if(event.target===this) fecharModal()">
+  <div class="modal-box">
+    <h3 id="modalTitulo"></h3>
+    <p id="modalTextoConteudo"></p>
+    <br>
+    <button class="btn" onclick="fecharModal()">Fechar</button>
+  </div>
+</div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, query, where, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -99,8 +109,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// CONTEÚDO PADRÃO CASO AINDA NÃO TENHA NO FIREBASE
-// Depois que você criar no Firebase, ele usa o do Firebase
 const CONTEUDO_PADRAO = {
   "Agente Administrativo": [
     { titulo: "📘 Módulo 1 - Língua Portuguesa", aulas: [
@@ -145,7 +153,6 @@ const CONTEUDO_PADRAO = {
 let alunoAtual = null;
 let modulosAtuais = [];
 
-// Máscara WhatsApp
 document.getElementById('loginSenha').addEventListener('input', function(){ let v=this.value.replace(/\D/g,''); if(v.length>11)v=v.slice(0,11); if(v.length>10)v=v.replace(/^(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3'); else if(v.length>6)v=v.replace(/^(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3'); else if(v.length>2)v=v.replace(/^(\d{2})(\d*)/,'($1) $2'); this.value=v; });
 
 document.getElementById('btnEntrar').addEventListener('click', async () => {
@@ -154,15 +161,12 @@ document.getElementById('btnEntrar').addEventListener('click', async () => {
   const msg = document.getElementById('msgErroLogin');
   msg.style.display = 'none';
   if(!usuario.includes('@') || senha.length < 14){ msg.innerText='❌ Preencha e-mail e WhatsApp corretamente.'; msg.style.display='block'; return; }
-
   const btn = document.getElementById('btnEntrar');
   btn.innerText = 'Verificando...'; btn.disabled = true;
-
   try{
     const q = query(collection(db, "alunos_aprovaja"), where("usuario","==",usuario), where("senha","==",senha));
     const snap = await getDocs(q);
     if(snap.empty){ msg.innerText='❌ Usuário ou senha incorretos. Você ainda não comprou.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
-
     const docAluno = snap.docs[0];
     const dados = docAluno.data();
     const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
@@ -183,14 +187,28 @@ async function mostrarConteudo(sessao){
   document.getElementById('emailAluno').innerText = sessao.usuario + ' • Produto: ' + (sessao.produto || 'Apostila');
   document.getElementById('nomeProduto').innerText = sessao.produto || 'Apostila AprovaJá';
 
-  // 1º Tenta buscar conteúdo no Firebase (coleção produtos_aprovaja)
   modulosAtuais = CONTEUDO_PADRAO[sessao.produto] || CONTEUDO_PADRAO["Combo Básico Concursos"];
   try{
     const qProd = query(collection(db, "produtos_aprovaja"), where("nome","==",sessao.produto));
     const snapProd = await getDocs(qProd);
     if(!snapProd.empty){
       const dadosProd = snapProd.docs[0].data();
-      if(dadosProd.modulos && dadosProd.modulos.length) modulosAtuais = dadosProd.modulos;
+      // CORRIGIDO: Converte MAP do Firebase { "Materia": { "Aula": "texto" } } para o formato do site
+      if(dadosProd.modulos && typeof dadosProd.modulos === 'object'){
+        if(Array.isArray(dadosProd.modulos)){
+          modulosAtuais = dadosProd.modulos;
+        } else {
+          modulosAtuais = Object.entries(dadosProd.modulos).map(([nomeMateria, aulasObj], idx) => {
+            const aulas = Object.entries(aulasObj || {}).map(([nomeAula, texto]) => ({
+              titulo: nomeAula,
+              desc: typeof texto === 'string' ? texto.slice(0,120) + '...' : (texto?.desc || ''),
+              textoCompleto: typeof texto === 'string' ? texto : (texto?.texto || texto?.desc || ''),
+              pdf: typeof texto === 'object' ? (texto?.pdf || '') : ''
+            }));
+            return { titulo: `📘 Módulo ${idx+1} - ${nomeMateria}`, aulas: aulas };
+          });
+        }
+      }
     }
   }catch(e){ console.log('Usando conteúdo padrão', e); }
 
@@ -201,7 +219,6 @@ function renderizarModulos(){
   const container = document.getElementById('listaModulos');
   container.innerHTML = '';
   const progressoSalvo = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}');
-
   modulosAtuais.forEach((mod, iMod)=>{
     const div = document.createElement('div');
     div.className = 'modulo';
@@ -209,12 +226,23 @@ function renderizarModulos(){
       const key = iMod+'-'+iAula;
       const checked = progressoSalvo[key] ? 'checked' : '';
       const pdfBtn = aula.pdf ? `<button class="btn-pdf" onclick="window.open('${aula.pdf}','_blank')">📄 Abrir PDF</button>` : `<button class="btn-pdf" disabled>PDF em breve</button>`;
-      return `<div class="aula"><input type="checkbox" ${checked} onchange="salvarProgresso('${key}', this.checked)"><div style="flex:1"><b>${aula.titulo}</b><small>${aula.desc || ''}</small></div>${pdfBtn}</div>`;
+      const lerBtn = aula.textoCompleto ? `<button class="btn-pdf" style="background:#16a34a;margin-right:.4rem" onclick="abrirTexto(${iMod},${iAula})">📖 Ler</button>` : '';
+      return `<div class="aula"><input type="checkbox" ${checked} onchange="salvarProgresso('${key}', this.checked)"><div style="flex:1"><b>${aula.titulo}</b><small>${aula.desc || ''}</small></div><div style="display:flex">${lerBtn}${pdfBtn}</div></div>`;
     }).join('');
     div.innerHTML = `<div class="modulo-topo" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display==='block' ? 'none' : 'block'">${mod.titulo}<span>▼</span></div><div class="aulas" style="display:${iMod===0?'block':'none'}">${aulasHtml}</div>`;
     container.appendChild(div);
   });
   atualizarProgresso();
+}
+
+window.abrirTexto = function(iMod, iAula){
+  const aula = modulosAtuais[iMod].aulas[iAula];
+  document.getElementById('modalTitulo').innerText = aula.titulo;
+  document.getElementById('modalTextoConteudo').innerText = aula.textoCompleto || aula.desc || '';
+  document.getElementById('modalTexto').style.display = 'flex';
+}
+window.fecharModal = function(){
+  document.getElementById('modalTexto').style.display = 'none';
 }
 
 window.salvarProgresso = function(key, valor){
@@ -238,7 +266,6 @@ window.sair = function(){
   location.reload();
 }
 
-// Se já estiver logado, entra direto
 const sessaoSalva = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null');
 if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){
   mostrarConteudo(sessaoSalva);
