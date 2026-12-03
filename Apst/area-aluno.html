@@ -73,12 +73,10 @@
     <div class="card"><h2 class="leitura-titulo" id="leituraTitulo"></h2><p class="leitura-sub" id="leituraSub"></p><div class="leitura-conteudo" id="leituraConteudo"></div><br><button class="btn" onclick="concluirEVoltar()">✅ Concluir aula e voltar</button><br><br><button class="btn btn-outline" onclick="voltarParaLista()">← Voltar sem concluir</button></div>
   </div>
 
-  <!-- MODAL TROCAR SENHA LOGADO -->
   <div id="modalSenha" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:999">
     <div class="card" style="max-width:400px;width:100%;margin:0"><h3>🔑 Trocar senha</h3><br><label>Nova senha</label><input type="text" id="novaSenha" placeholder="Nova senha"><label>Confirme</label><input type="text" id="novaSenhaConf" placeholder="Digite novamente"><button class="btn" id="btnSalvarSenha">Salvar nova senha</button><br><br><button class="btn btn-outline" onclick="document.getElementById('modalSenha').classList.add('hidden')">Cancelar</button></div>
   </div>
 
-  <!-- MODAL ESQUECI MINHA SENHA - NA TELA DE LOGIN -->
   <div id="modalRecuperar" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:999">
     <div class="card" style="max-width:400px;width:100%;margin:0">
       <h3>🔑 Recuperar senha</h3><p>Digite seu e-mail e seu WhatsApp pra provar que é você e criar uma senha nova.</p><br>
@@ -97,13 +95,12 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, query, where, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {
-  apiKey: "AIzaSyOD3G6fQcsaBmzQUXjJYwFD19pvDHkGg",
-  authDomain: "sistemajb-851ed.firebaseapp.com",
-  projectId: "sistemajb-851ed",
-  storageBucket: "sistemajb-851ed.firebasestorage.app",
-  messagingSenderId: "451561597613",
-  appId: "1:451561597613:web:10fbda857bd9c2ab33b424",
-  measurementId: "G-9Q7883MJQT"
+  apiKey: "AIzaSyDojMBDFu3Kn6Rm4rmat1Re_Y60Bm76oomM",
+  authDomain: "novo-41b61.firebaseapp.com",
+  projectId: "novo-41b61",
+  storageBucket: "novo-41b61.firebasestorage.app",
+  messagingSenderId: "701656777150",
+  appId: "1:701656777150:web:f8c3936e59aef95d62b9ef"
 };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -125,9 +122,10 @@ document.getElementById('btnEntrar').addEventListener('click', async () => {
   if(!usuario.includes('@') || senha.length < 4){ msg.innerText='❌ Preencha e-mail e senha.'; msg.style.display='block'; return; }
   const btn = document.getElementById('btnEntrar'); btn.innerText='Verificando...'; btn.disabled=true;
   try{
+    // SÓ QUEM ESTÁ EM alunos_aprovaja ENTRA - pendente NÃO entra
     const q = query(collection(db, "alunos_aprovaja"), where("usuario","==",usuario), where("senha","==",senha));
     const snap = await getDocs(q);
-    if(snap.empty){ msg.innerText='❌ E-mail ou senha errados. Se esqueceu, clique em Esqueci minha senha.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
+    if(snap.empty){ msg.innerText='❌ E-mail ou senha errados ou pagamento ainda não confirmado. Se esqueceu, clique em Esqueci minha senha.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
     const d = snap.docs[0]; const dados = d.data();
     const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
     await updateDoc(doc(db,"alunos_aprovaja",d.id), { sessao_ativa: token });
@@ -161,14 +159,12 @@ document.getElementById('btnRecuperar').addEventListener('click', async () => {
     const snap = await getDocs(q);
     if(snap.empty){ msg.innerText='❌ E-mail não encontrado. Você ainda não teve conta criada. Fale no WhatsApp.'; msg.style.display='block'; btn.innerText='Criar nova senha e entrar'; btn.disabled=false; return; }
     const d = snap.docs[0]; const dados = d.data();
-    const zapCadastrado = (dados.whatsapp || dados.senha || '').replace(/\D/g,'');
+    const zapCadastrado = (dados.whatsapp || dados.senha || dados.celular || '').replace(/\D/g,'');
     const zapDigitado = zap.replace(/\D/g,'');
-    // Aceita se bater com o whatsapp salvo OU com a senha antiga que era o whatsapp
     if(zapCadastrado !== zapDigitado){
       msg.innerText='❌ WhatsApp não confere com o cadastro. Fale no WhatsApp pra gente liberar.'; msg.style.display='block'; btn.innerText='Criar nova senha e entrar'; btn.disabled=false; return;
     }
     await updateDoc(doc(db,"alunos_aprovaja",d.id), { senha: n1 });
-    // Já deixa ele logado com a nova senha
     const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
     await updateDoc(doc(db,"alunos_aprovaja",d.id), { sessao_ativa: token });
     const sessao = {...dados, senha: n1, id: d.id, token_aparelho: token};
