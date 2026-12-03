@@ -59,7 +59,7 @@
     <div class="card">
       <div class="topo-aluno">
         <div><span class="selo-produto" id="nomeProduto">-</span><h3>Olá! 👋</h3><p id="emailAluno">-</p></div>
-        <div style="display:flex;gap:.5rem"><button class="btn btn-outline" style="width:auto;padding:.6rem 1rem" onclick="trocarSenha()">🔑 Trocar senha</button><button class="btn btn-outline" style="width:auto;padding:.6rem 1rem" onclick="sair()">Sair</button></div>
+        <div style="display:flex;gap:.5rem"><button class="btn btn-outline" style="width:auto;padding:.6rem 1rem" onclick="sair()">Sair</button></div>
       </div>
       <div class="barra"><div class="barra-fill" id="barraProgresso"></div></div>
       <p id="textoProgresso" style="font-size:.85rem;font-weight:700">Progresso: 0% concluído</p>
@@ -73,15 +73,11 @@
     <div class="card"><h2 class="leitura-titulo" id="leituraTitulo"></h2><p class="leitura-sub" id="leituraSub"></p><div class="leitura-conteudo" id="leituraConteudo"></div><br><button class="btn" onclick="concluirEVoltar()">✅ Concluir aula e voltar</button><br><br><button class="btn btn-outline" onclick="voltarParaLista()">← Voltar sem concluir</button></div>
   </div>
 
-  <div id="modalSenha" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:999">
-    <div class="card" style="max-width:400px;width:100%;margin:0"><h3>🔑 Trocar senha</h3><br><label>Nova senha</label><input type="text" id="novaSenha" placeholder="Nova senha"><label>Confirme</label><input type="text" id="novaSenhaConf" placeholder="Digite novamente"><button class="btn" id="btnSalvarSenha">Salvar nova senha</button><br><br><button class="btn btn-outline" onclick="document.getElementById('modalSenha').classList.add('hidden')">Cancelar</button></div>
-  </div>
-
+  <!-- MODAL ESQUECI MINHA SENHA - SÓ POR E-MAIL -->
   <div id="modalRecuperar" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:999">
     <div class="card" style="max-width:400px;width:100%;margin:0">
-      <h3>🔑 Recuperar senha</h3><p>Digite seu e-mail e seu WhatsApp pra provar que é você e criar uma senha nova.</p><br>
+      <h3>🔑 Recuperar senha por e-mail</h3><p>Digite seu e-mail de cadastro e crie uma senha nova.</p><br>
       <label>Seu E-mail</label><input type="email" id="recEmail" placeholder="exemplo@gmail.com">
-      <label>Seu WhatsApp</label><input type="tel" id="recWhatsapp" placeholder="(98) 99999-9999" maxlength="15">
       <label>Nova senha</label><input type="text" id="recNovaSenha" placeholder="Crie uma senha nova">
       <label>Confirme a nova senha</label><input type="text" id="recNovaSenhaConf" placeholder="Digite novamente">
       <div class="erro" id="msgErroRec"></div>
@@ -94,13 +90,15 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, query, where, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// CHAVE VELHA - SISTEMAJB
 const firebaseConfig = {
-  apiKey: "AIzaSyDojMBDFu3Kn6Rm4rmat1Re_Y60Bm76oomM",
-  authDomain: "novo-41b61.firebaseapp.com",
-  projectId: "novo-41b61",
-  storageBucket: "novo-41b61.firebasestorage.app",
-  messagingSenderId: "701656777150",
-  appId: "1:701656777150:web:f8c3936e59aef95d62b9ef"
+  apiKey: "AIzaSyOD3G6fQcsaBmzQUXjJYwFD19pvDHkGg",
+  authDomain: "sistemajb-851ed.firebaseapp.com",
+  projectId: "sistemajb-851ed",
+  storageBucket: "sistemajb-851ed.firebasestorage.app",
+  messagingSenderId: "451561597613",
+  appId: "1:451561597613:web:10fbda857bd9c2ab33b424",
+  measurementId: "G-9Q7883MJQT"
 };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -112,8 +110,6 @@ const CONTEUDO_PADRAO = {
 };
 
 let alunoAtual = null; let modulosAtuais = []; let aulaAbertaKey = null;
-function mascaraZap(el){ let v=el.value.replace(/\D/g,''); if(v.length>11)v=v.slice(0,11); if(v.length>10)v=v.replace(/^(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3'); else if(v.length>6)v=v.replace(/^(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3'); else if(v.length>2)v=v.replace(/^(\d{2})(\d*)/,'($1) $2'); el.value=v; }
-document.getElementById('recWhatsapp').addEventListener('input', function(){ mascaraZap(this); });
 
 document.getElementById('btnEntrar').addEventListener('click', async () => {
   const usuario = document.getElementById('loginUsuario').value.trim().toLowerCase();
@@ -122,10 +118,10 @@ document.getElementById('btnEntrar').addEventListener('click', async () => {
   if(!usuario.includes('@') || senha.length < 4){ msg.innerText='❌ Preencha e-mail e senha.'; msg.style.display='block'; return; }
   const btn = document.getElementById('btnEntrar'); btn.innerText='Verificando...'; btn.disabled=true;
   try{
-    // SÓ QUEM ESTÁ EM alunos_aprovaja ENTRA - pendente NÃO entra
+    // SÓ QUEM ESTÁ EM alunos_aprovaja NO SISTEMAJB ENTRA
     const q = query(collection(db, "alunos_aprovaja"), where("usuario","==",usuario), where("senha","==",senha));
     const snap = await getDocs(q);
-    if(snap.empty){ msg.innerText='❌ E-mail ou senha errados ou pagamento ainda não confirmado. Se esqueceu, clique em Esqueci minha senha.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
+    if(snap.empty){ msg.innerText='❌ E-mail ou senha errados ou pagamento ainda não confirmado.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
     const d = snap.docs[0]; const dados = d.data();
     const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
     await updateDoc(doc(db,"alunos_aprovaja",d.id), { sessao_ativa: token });
@@ -145,12 +141,10 @@ window.abrirRecuperar = function(){
 
 document.getElementById('btnRecuperar').addEventListener('click', async () => {
   const email = document.getElementById('recEmail').value.trim().toLowerCase();
-  const zap = document.getElementById('recWhatsapp').value.trim();
   const n1 = document.getElementById('recNovaSenha').value.trim();
   const n2 = document.getElementById('recNovaSenhaConf').value.trim();
   const msg = document.getElementById('msgErroRec'); msg.style.display='none';
   if(!email.includes('@')){ msg.innerText='❌ Digite seu e-mail.'; msg.style.display='block'; return; }
-  if(zap.replace(/\D/g,'').length < 10){ msg.innerText='❌ Digite seu WhatsApp completo.'; msg.style.display='block'; return; }
   if(n1.length < 4){ msg.innerText='❌ Senha muito curta, coloca pelo menos 4 letras/números.'; msg.style.display='block'; return; }
   if(n1 !== n2){ msg.innerText='❌ As senhas novas não conferem.'; msg.style.display='block'; return; }
   const btn = document.getElementById('btnRecuperar'); btn.innerText='Verificando...'; btn.disabled=true;
@@ -159,11 +153,6 @@ document.getElementById('btnRecuperar').addEventListener('click', async () => {
     const snap = await getDocs(q);
     if(snap.empty){ msg.innerText='❌ E-mail não encontrado. Você ainda não teve conta criada. Fale no WhatsApp.'; msg.style.display='block'; btn.innerText='Criar nova senha e entrar'; btn.disabled=false; return; }
     const d = snap.docs[0]; const dados = d.data();
-    const zapCadastrado = (dados.whatsapp || dados.senha || dados.celular || '').replace(/\D/g,'');
-    const zapDigitado = zap.replace(/\D/g,'');
-    if(zapCadastrado !== zapDigitado){
-      msg.innerText='❌ WhatsApp não confere com o cadastro. Fale no WhatsApp pra gente liberar.'; msg.style.display='block'; btn.innerText='Criar nova senha e entrar'; btn.disabled=false; return;
-    }
     await updateDoc(doc(db,"alunos_aprovaja",d.id), { senha: n1 });
     const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
     await updateDoc(doc(db,"alunos_aprovaja",d.id), { sessao_ativa: token });
@@ -225,12 +214,6 @@ window.concluirEVoltar = function(){ if(aulaAbertaKey) salvarProgresso(aulaAbert
 window.salvarProgresso = function(key, valor){ const p = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}'); p[key]=valor; localStorage.setItem('progresso_'+alunoAtual.usuario, JSON.stringify(p)); atualizarProgresso(); }
 function atualizarProgresso(){ const p = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}'); let total=0, feitos=0; modulosAtuais.forEach((m,iMod)=> m.aulas.forEach((a,iAula)=>{ total++; if(p[iMod+'-'+iAula]) feitos++; })); const pct = total ? Math.round(feitos/total*100) : 0; document.getElementById('barraProgresso').style.width = pct+'%'; document.getElementById('textoProgresso').innerText = `Progresso: ${pct}% concluído (${feitos} de ${total} aulas)`; }
 window.sair = function(){ localStorage.removeItem('sessao_aprovaja'); location.reload(); }
-window.trocarSenha = function(){ document.getElementById('novaSenha').value=''; document.getElementById('novaSenhaConf').value=''; document.getElementById('modalSenha').classList.remove('hidden'); }
-document.getElementById('btnSalvarSenha').addEventListener('click', async () => {
-  const n1 = document.getElementById('novaSenha').value.trim(); const n2 = document.getElementById('novaSenhaConf').value.trim();
-  if(n1.length < 4){ alert('Senha muito curta'); return; } if(n1 !== n2){ alert('Não conferem'); return; }
-  try{ await updateDoc(doc(db,"alunos_aprovaja", alunoAtual.id), { senha: n1 }); const s = JSON.parse(localStorage.getItem('sessao_aprovaja')); s.senha=n1; localStorage.setItem('sessao_aprovaja', JSON.stringify(s)); alunoAtual.senha=n1; alert('Senha trocada!'); document.getElementById('modalSenha').classList.add('hidden'); }catch(e){ alert('Erro: '+e.message); }
-});
 const sessaoSalva = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null');
 if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){ mostrarConteudo(sessaoSalva); }
 </script>
