@@ -16,6 +16,7 @@
   input{width:100%;padding:.9rem;border:1px solid #cbd5e1;border-radius:10px;font-size:1rem;margin-bottom:.8rem}
   .btn{width:100%;background:#16a34a;color:#fff;border:none;padding:.95rem;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer}
   .btn-outline{background:#f1f5f9;color:#334155}
+  .link-senha{background:none;border:none;color:#1e3a8a;font-weight:700;cursor:pointer;font-size:.9rem;text-decoration:underline;margin-top:.2rem}
   .erro{display:none;color:#dc2626;font-size:.85rem;font-weight:600;margin-bottom:.8rem}
   .hidden{display:none!important}
   .topo-aluno{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
@@ -24,63 +25,31 @@
   .barra-fill{height:100%;background:#16a34a;width:0%;transition:.3s}
   .modulo{border:1px solid #e2e8f0;border-radius:12px;margin-bottom:.8rem;overflow:hidden}
   .modulo-topo{background:#f8fafc;padding:1rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:700}
-  .modulo-topo span{font-size:1.2rem}
   .aulas{display:none;padding:1rem;border-top:1px solid #e2e8f0}
   .aula{display:flex;gap:.7rem;align-items:flex-start;padding:.7rem 0;border-bottom:1px dashed #e2e8f0}
-  .aula:last-child{border-bottom:none}
-  .aula input[type="checkbox"]{width:20px;height:20px;margin-top:2px;accent-color:#16a34a;flex-shrink:0}
-  .aula b{font-size:.95rem}
-  .aula small{display:block;color:#64748b;font-size:.82rem}
+  .aula b{font-size:.95rem}.aula small{display:block;color:#64748b;font-size:.82rem}
   .btn-pdf{background:#1e3a8a;color:#fff;border:none;padding:.55rem .9rem;border-radius:8px;font-weight:700;cursor:pointer;font-size:.82rem;white-space:nowrap}
   .btn-pdf:disabled{background:#cbd5e1;cursor:not-allowed}
-  .leitura-titulo{font-size:1.5rem;color:#172554;margin-bottom:.3rem;line-height:1.3}
+  .leitura-titulo{font-size:1.5rem;color:#172554;margin-bottom:.3rem}
   .leitura-sub{color:#64748b;font-size:.9rem;margin-bottom:1.2rem}
-  .leitura-conteudo{white-space:pre-wrap;line-height:1.75;color:#1e293b;font-size:1.02rem;word-wrap:break-word}
-  .leitura-conteudo b{color:#172554}
-  @media (max-width: 600px){
-    .container{max-width:100% !important;width:100% !important;padding:0 !important;margin:0 !important}
-    header{padding:1.1rem .9rem}
-    header h1{font-size:1.25rem}
-    #telaConteudo{padding:0.8rem}
-    #telaLogin{margin:0.8rem;border-radius:14px}
-    #telaLeitura{padding:0 !important}
-    #telaLeitura .btn-outline{margin:0.8rem 0.8rem 0 0.8rem;width:calc(100% - 1.6rem)}
-    #telaLeitura .card{border:none !important;border-radius:0 !important;box-shadow:none !important;padding:1.1rem 1rem 2rem 1rem !important;margin:0 !important}
-    .leitura-titulo{font-size:1.45rem;line-height:1.3}
-    .leitura-sub{font-size:.88rem}
-    .leitura-conteudo{font-size:1.08rem;line-height:1.8}
-    .leitura-conteudo p{margin-bottom:1rem}
-  }
-  @media (min-width: 601px){
-    .container{max-width:860px}
-    #telaLeitura .card{padding:2.5rem 2.8rem}
-    .leitura-titulo{font-size:1.9rem}
-    .leitura-conteudo{font-size:1.12rem;line-height:1.85}
-    #telaLeitura{max-width:860px;margin:0 auto}
-  }
-  @media (min-width: 1100px){
-    .container{max-width:900px}
-    #telaLeitura{max-width:900px}
-    #telaLeitura .card{padding:3rem 3.5rem}
-  }
+  .leitura-conteudo{white-space:pre-wrap;line-height:1.75;color:#1e293b;font-size:1.02rem}
+  @media (max-width:600px){.container{max-width:100%!important;width:100%!important;padding:0!important;margin:0!important}#telaLogin{margin:.8rem}#telaLeitura .card{border:none!important;border-radius:0!important;box-shadow:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>🎓 AprovaJá - Área do Aluno</h1>
-  <p id="headerSub">Entre para ver seu conteúdo</p>
-</header>
-
+<header><h1>🎓 AprovaJá - Área do Aluno</h1><p id="headerSub">Entre para ver seu conteúdo</p></header>
 <main class="container">
-
   <div id="telaLogin" class="card">
     <h3>🔐 Entrar na Área do Aluno</h3>
-    <p>Use o acesso liberado após o pagamento. Usuário = seu e-mail. Senha inicial = seu WhatsApp.</p><br>
+    <p>Usuário = seu e-mail. Senha inicial = seu WhatsApp.</p><br>
     <label>Usuário - seu E-mail</label>
     <input type="email" id="loginUsuario" placeholder="exemplo@gmail.com">
-    <label>Senha - seu WhatsApp</label>
-    <input type="tel" id="loginSenha" placeholder="(98) 99999-9999" maxlength="15">
-    <div class="erro" id="msgErroLogin">❌ Usuário ou senha incorretos.</div>
+    <label>Senha</label>
+    <input type="text" id="loginSenha" placeholder="Sua senha">
+    <div style="text-align:right;margin-bottom:.8rem">
+      <button class="link-senha" onclick="abrirRecuperar()">Esqueci minha senha</button>
+    </div>
+    <div class="erro" id="msgErroLogin"></div>
     <button class="btn" id="btnEntrar">Entrar para Estudar →</button>
     <br><br>
     <button class="btn btn-outline" onclick="window.location.href='index.html'">← Voltar para comprar</button>
@@ -89,60 +58,44 @@
   <div id="telaConteudo" class="hidden">
     <div class="card">
       <div class="topo-aluno">
-        <div>
-          <span class="selo-produto" id="nomeProduto">-</span>
-          <h3 id="saudacao">Olá! 👋</h3>
-          <p id="emailAluno">-</p>
-        </div>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-          <button class="btn btn-outline" style="width:auto;padding:.6rem 1rem" onclick="trocarSenha()">🔑 Trocar senha</button>
-          <button class="btn btn-outline" style="width:auto;padding:.6rem 1rem" onclick="sair()">Sair</button>
-        </div>
+        <div><span class="selo-produto" id="nomeProduto">-</span><h3>Olá! 👋</h3><p id="emailAluno">-</p></div>
+        <div style="display:flex;gap:.5rem"><button class="btn btn-outline" style="width:auto;padding:.6rem 1rem" onclick="trocarSenha()">🔑 Trocar senha</button><button class="btn btn-outline" style="width:auto;padding:.6rem 1rem" onclick="sair()">Sair</button></div>
       </div>
       <div class="barra"><div class="barra-fill" id="barraProgresso"></div></div>
       <p id="textoProgresso" style="font-size:.85rem;font-weight:700">Progresso: 0% concluído</p>
     </div>
-
     <div id="listaModulos"></div>
-
-    <div class="card" style="text-align:center">
-      <p>💬 Dúvida? Fale com a gente no WhatsApp</p><br>
-      <button class="btn" style="background:#25D366" onclick="window.open('https://wa.me/5598999999999?text=Preciso de ajuda na Área do Aluno','_blank')">Chamar no WhatsApp</button>
-    </div>
+    <div class="card" style="text-align:center"><p>💬 Dúvida? Fale com a gente</p><br><button class="btn" style="background:#25D366" onclick="window.open('https://wa.me/5598999999999?text=Preciso de ajuda na Área do Aluno','_blank')">Chamar no WhatsApp</button></div>
   </div>
 
   <div id="telaLeitura" class="hidden">
     <button class="btn btn-outline" style="margin-bottom:1rem" onclick="voltarParaLista()">← Voltar para as aulas</button>
-    <div class="card">
-      <h2 class="leitura-titulo" id="leituraTitulo"></h2>
-      <p class="leitura-sub" id="leituraSub"></p>
-      <div class="leitura-conteudo" id="leituraConteudo"></div>
-      <br>
-      <button class="btn" onclick="concluirEVoltar()">✅ Concluir aula e voltar</button>
-      <br><br>
-      <button class="btn btn-outline" onclick="voltarParaLista()">← Voltar sem concluir</button>
-    </div>
+    <div class="card"><h2 class="leitura-titulo" id="leituraTitulo"></h2><p class="leitura-sub" id="leituraSub"></p><div class="leitura-conteudo" id="leituraConteudo"></div><br><button class="btn" onclick="concluirEVoltar()">✅ Concluir aula e voltar</button><br><br><button class="btn btn-outline" onclick="voltarParaLista()">← Voltar sem concluir</button></div>
   </div>
 
+  <!-- MODAL TROCAR SENHA LOGADO -->
   <div id="modalSenha" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:999">
-    <div class="card" style="max-width:400px;width:100%;margin:0">
-      <h3>🔑 Trocar senha</h3>
-      <p>Digite sua nova senha.</p><br>
-      <label>Nova senha</label>
-      <input type="text" id="novaSenha" placeholder="Ex: minha nova senha">
-      <label>Confirme a nova senha</label>
-      <input type="text" id="novaSenhaConf" placeholder="Digite novamente">
-      <button class="btn" id="btnSalvarSenha">Salvar nova senha</button><br><br>
-      <button class="btn btn-outline" onclick="document.getElementById('modalSenha').classList.add('hidden')">Cancelar</button>
-    </div>
+    <div class="card" style="max-width:400px;width:100%;margin:0"><h3>🔑 Trocar senha</h3><br><label>Nova senha</label><input type="text" id="novaSenha" placeholder="Nova senha"><label>Confirme</label><input type="text" id="novaSenhaConf" placeholder="Digite novamente"><button class="btn" id="btnSalvarSenha">Salvar nova senha</button><br><br><button class="btn btn-outline" onclick="document.getElementById('modalSenha').classList.add('hidden')">Cancelar</button></div>
   </div>
 
+  <!-- MODAL ESQUECI MINHA SENHA - NA TELA DE LOGIN -->
+  <div id="modalRecuperar" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:999">
+    <div class="card" style="max-width:400px;width:100%;margin:0">
+      <h3>🔑 Recuperar senha</h3><p>Digite seu e-mail e seu WhatsApp pra provar que é você e criar uma senha nova.</p><br>
+      <label>Seu E-mail</label><input type="email" id="recEmail" placeholder="exemplo@gmail.com">
+      <label>Seu WhatsApp</label><input type="tel" id="recWhatsapp" placeholder="(98) 99999-9999" maxlength="15">
+      <label>Nova senha</label><input type="text" id="recNovaSenha" placeholder="Crie uma senha nova">
+      <label>Confirme a nova senha</label><input type="text" id="recNovaSenhaConf" placeholder="Digite novamente">
+      <div class="erro" id="msgErroRec"></div>
+      <button class="btn" id="btnRecuperar">Criar nova senha e entrar</button><br><br>
+      <button class="btn btn-outline" onclick="document.getElementById('modalRecuperar').classList.add('hidden')">Cancelar</button>
+    </div>
+  </div>
 </main>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, query, where, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
 const firebaseConfig = {
   apiKey: "AIzaSyOD3G6fQcsaBmzQUXjJYwFD19pvDHkGg",
   authDomain: "sistemajb-851ed.firebaseapp.com",
@@ -156,74 +109,75 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 const CONTEUDO_PADRAO = {
-  "Agente Administrativo": [
-    { titulo: "📘 Módulo 1 - Língua Portuguesa", aulas: [
-      { titulo: "Interpretação de Texto", desc: "Como acertar interpretação sem decorar regra", pdf: "" },
-      { titulo: "Gramática Essencial", desc: "Crase, concordância, pontuação - o que mais cai", pdf: "" },
-      { titulo: "Redação Oficial", desc: "Modelo pronto para prova", pdf: "" },
-    ]},
-    { titulo: "🧮 Módulo 2 - Matemática e RLM", aulas: [
-      { titulo: "Porcentagem e Regra de Três", desc: "Passo a passo com exemplos", pdf: "" },
-      { titulo: "Raciocínio Lógico do Zero", desc: "Proposições, sequências e conjuntos", pdf: "" },
-    ]},
-    { titulo: "💻 Módulo 3 - Informática + Direito", aulas: [
-      { titulo: "Windows, Word e Excel", desc: "O que a banca mais cobra", pdf: "" },
-      { titulo: "Direito Administrativo", desc: "Atos, licitação e servidores", pdf: "" },
-      { titulo: "Questões Comentadas", desc: "+250 questões com gabarito", pdf: "" },
-    ]},
-  ],
-  "Combo Básico Concursos": [
-    { titulo: "📘 Módulo 1 - Português Esquematizado", aulas: [
-      { titulo: "Português Completo", desc: "Teoria direta ao ponto", pdf: "" },
-      { titulo: "Mapas Mentais", desc: "Para revisar em 10 minutos", pdf: "" },
-    ]},
-    { titulo: "🧮 Módulo 2 - RLM + Informática", aulas: [
-      { titulo: "RLM do Zero", desc: "Do básico ao avançado", pdf: "" },
-      { titulo: "Informática para Concursos", desc: "Pacote Office + Internet", pdf: "" },
-      { titulo: "Caderno de Questões", desc: "Questões de fixação", pdf: "" },
-    ]},
-  ],
-  "Técnico de Enfermagem": [
-    { titulo: "🏥 Módulo 1 - Fundamentos", aulas: [
-      { titulo: "Sinais Vitais e Curativos", desc: "Procedimentos essenciais", pdf: "" },
-      { titulo: "Anatomia Resumida", desc: "Sistemas do corpo humano", pdf: "" },
-    ]},
-    { titulo: "🏥 Módulo 2 - SUS e Ética", aulas: [
-      { titulo: "Legislação do SUS", desc: "Atualizada para sua prova", pdf: "" },
-      { titulo: "Ética e COFEN/COREN", desc: "Código de Ética comentado", pdf: "" },
-      { titulo: "Simulado Final", desc: "Simulado com gabarito", pdf: "" },
-    ]},
-  ]
+  "Agente Administrativo": [{ titulo: "📘 Módulo 1 - Língua Portuguesa", aulas: [{ titulo: "Interpretação de Texto", desc: "Como acertar interpretação", pdf: "" },{ titulo: "Gramática Essencial", desc: "O que mais cai", pdf: "" },{ titulo: "Redação Oficial", desc: "Modelo pronto", pdf: "" }]},{ titulo: "🧮 Módulo 2 - Matemática e RLM", aulas: [{ titulo: "Porcentagem e Regra de Três", desc: "Passo a passo", pdf: "" },{ titulo: "Raciocínio Lógico do Zero", desc: "Do básico", pdf: "" }]},{ titulo: "💻 Módulo 3 - Informática + Direito", aulas: [{ titulo: "Windows, Word e Excel", desc: "O que a banca cobra", pdf: "" },{ titulo: "Direito Administrativo", desc: "Atos e servidores", pdf: "" },{ titulo: "Questões Comentadas", desc: "+250 questões", pdf: "" }]}],
+  "Combo Básico Concursos": [{ titulo: "📘 Módulo 1 - Português", aulas: [{ titulo: "Português Completo", desc: "Teoria direta", pdf: "" },{ titulo: "Mapas Mentais", desc: "Revisão rápida", pdf: "" }]},{ titulo: "🧮 Módulo 2 - RLM + Informática", aulas: [{ titulo: "RLM do Zero", desc: "Do básico", pdf: "" },{ titulo: "Informática", desc: "Pacote Office", pdf: "" },{ titulo: "Caderno de Questões", desc: "Fixação", pdf: "" }]}],
+  "Técnico de Enfermagem": [{ titulo: "🏥 Módulo 1 - Fundamentos", aulas: [{ titulo: "Sinais Vitais", desc: "Procedimentos", pdf: "" },{ titulo: "Anatomia Resumida", desc: "Sistemas", pdf: "" }]},{ titulo: "🏥 Módulo 2 - SUS e Ética", aulas: [{ titulo: "Legislação do SUS", desc: "Atualizada", pdf: "" },{ titulo: "Ética", desc: "Código comentado", pdf: "" },{ titulo: "Simulado Final", desc: "Com gabarito", pdf: "" }]}]
 };
 
-let alunoAtual = null;
-let modulosAtuais = [];
-let aulaAbertaKey = null;
-
-document.getElementById('loginSenha').addEventListener('input', function(){ let v=this.value.replace(/\D/g,''); if(v.length>11)v=v.slice(0,11); if(v.length>10)v=v.replace(/^(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3'); else if(v.length>6)v=v.replace(/^(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3'); else if(v.length>2)v=v.replace(/^(\d{2})(\d*)/,'($1) $2'); this.value=v; });
+let alunoAtual = null; let modulosAtuais = []; let aulaAbertaKey = null;
+function mascaraZap(el){ let v=el.value.replace(/\D/g,''); if(v.length>11)v=v.slice(0,11); if(v.length>10)v=v.replace(/^(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3'); else if(v.length>6)v=v.replace(/^(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3'); else if(v.length>2)v=v.replace(/^(\d{2})(\d*)/,'($1) $2'); el.value=v; }
+document.getElementById('recWhatsapp').addEventListener('input', function(){ mascaraZap(this); });
 
 document.getElementById('btnEntrar').addEventListener('click', async () => {
   const usuario = document.getElementById('loginUsuario').value.trim().toLowerCase();
-  const senha = document.getElementById('loginSenha').value;
-  const msg = document.getElementById('msgErroLogin');
-  msg.style.display = 'none';
+  const senha = document.getElementById('loginSenha').value.trim();
+  const msg = document.getElementById('msgErroLogin'); msg.style.display='none';
   if(!usuario.includes('@') || senha.length < 4){ msg.innerText='❌ Preencha e-mail e senha.'; msg.style.display='block'; return; }
-  const btn = document.getElementById('btnEntrar');
-  btn.innerText = 'Verificando...'; btn.disabled = true;
+  const btn = document.getElementById('btnEntrar'); btn.innerText='Verificando...'; btn.disabled=true;
   try{
-    // VOCÊ CRIA -> JÁ ENTRA. Sem precisar de status, sem trava extra
     const q = query(collection(db, "alunos_aprovaja"), where("usuario","==",usuario), where("senha","==",senha));
     const snap = await getDocs(q);
-    if(snap.empty){ msg.innerText='❌ Acesso não liberado ainda. Se você já pagou, aguarde a liberação ou fale no WhatsApp.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
-    const docAluno = snap.docs[0];
-    const dados = docAluno.data();
+    if(snap.empty){ msg.innerText='❌ E-mail ou senha errados. Se esqueceu, clique em Esqueci minha senha.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
+    const d = snap.docs[0]; const dados = d.data();
     const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
-    await updateDoc(doc(db,"alunos_aprovaja",docAluno.id), { sessao_ativa: token });
-    const sessao = {...dados, id: docAluno.id, token_aparelho: token};
+    await updateDoc(doc(db,"alunos_aprovaja",d.id), { sessao_ativa: token });
+    const sessao = {...dados, id: d.id, token_aparelho: token};
     localStorage.setItem('sessao_aprovaja', JSON.stringify(sessao));
     mostrarConteudo(sessao);
-  }catch(e){ msg.innerText='Erro ao entrar: '+e.message; msg.style.display='block'; }
+  }catch(e){ msg.innerText='Erro: '+e.message; msg.style.display='block'; }
   btn.innerText='Entrar para Estudar →'; btn.disabled=false;
+});
+
+window.abrirRecuperar = function(){
+  const emailLogin = document.getElementById('loginUsuario').value.trim();
+  if(emailLogin) document.getElementById('recEmail').value = emailLogin;
+  document.getElementById('msgErroRec').style.display='none';
+  document.getElementById('modalRecuperar').classList.remove('hidden');
+}
+
+document.getElementById('btnRecuperar').addEventListener('click', async () => {
+  const email = document.getElementById('recEmail').value.trim().toLowerCase();
+  const zap = document.getElementById('recWhatsapp').value.trim();
+  const n1 = document.getElementById('recNovaSenha').value.trim();
+  const n2 = document.getElementById('recNovaSenhaConf').value.trim();
+  const msg = document.getElementById('msgErroRec'); msg.style.display='none';
+  if(!email.includes('@')){ msg.innerText='❌ Digite seu e-mail.'; msg.style.display='block'; return; }
+  if(zap.replace(/\D/g,'').length < 10){ msg.innerText='❌ Digite seu WhatsApp completo.'; msg.style.display='block'; return; }
+  if(n1.length < 4){ msg.innerText='❌ Senha muito curta, coloca pelo menos 4 letras/números.'; msg.style.display='block'; return; }
+  if(n1 !== n2){ msg.innerText='❌ As senhas novas não conferem.'; msg.style.display='block'; return; }
+  const btn = document.getElementById('btnRecuperar'); btn.innerText='Verificando...'; btn.disabled=true;
+  try{
+    const q = query(collection(db, "alunos_aprovaja"), where("usuario","==",email));
+    const snap = await getDocs(q);
+    if(snap.empty){ msg.innerText='❌ E-mail não encontrado. Você ainda não teve conta criada. Fale no WhatsApp.'; msg.style.display='block'; btn.innerText='Criar nova senha e entrar'; btn.disabled=false; return; }
+    const d = snap.docs[0]; const dados = d.data();
+    const zapCadastrado = (dados.whatsapp || dados.senha || '').replace(/\D/g,'');
+    const zapDigitado = zap.replace(/\D/g,'');
+    // Aceita se bater com o whatsapp salvo OU com a senha antiga que era o whatsapp
+    if(zapCadastrado !== zapDigitado){
+      msg.innerText='❌ WhatsApp não confere com o cadastro. Fale no WhatsApp pra gente liberar.'; msg.style.display='block'; btn.innerText='Criar nova senha e entrar'; btn.disabled=false; return;
+    }
+    await updateDoc(doc(db,"alunos_aprovaja",d.id), { senha: n1 });
+    // Já deixa ele logado com a nova senha
+    const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
+    await updateDoc(doc(db,"alunos_aprovaja",d.id), { sessao_ativa: token });
+    const sessao = {...dados, senha: n1, id: d.id, token_aparelho: token};
+    localStorage.setItem('sessao_aprovaja', JSON.stringify(sessao));
+    document.getElementById('modalRecuperar').classList.add('hidden');
+    alert('Senha nova criada! Você já vai entrar.');
+    mostrarConteudo(sessao);
+  }catch(e){ msg.innerText='Erro: '+e.message; msg.style.display='block'; }
+  btn.innerText='Criar nova senha e entrar'; btn.disabled=false;
 });
 
 async function mostrarConteudo(sessao){
@@ -232,7 +186,6 @@ async function mostrarConteudo(sessao){
   document.getElementById('telaConteudo').classList.remove('hidden');
   document.getElementById('telaLeitura').classList.add('hidden');
   document.getElementById('headerSub').innerText = 'Bem-vindo(a), '+sessao.usuario;
-  document.getElementById('saudacao').innerText = 'Olá! 👋';
   document.getElementById('emailAluno').innerText = sessao.usuario + ' • Produto: ' + (sessao.produto || 'Apostila');
   document.getElementById('nomeProduto').innerText = sessao.produto || 'Apostila AprovaJá';
   modulosAtuais = CONTEUDO_PADRAO[sessao.produto] || CONTEUDO_PADRAO["Combo Básico Concursos"];
@@ -241,36 +194,26 @@ async function mostrarConteudo(sessao){
     const snapProd = await getDocs(qProd);
     if(!snapProd.empty){
       const dadosProd = snapProd.docs[0].data();
-      if(dadosProd.modulos && typeof dadosProd.modulos === 'object'){
-        if(Array.isArray(dadosProd.modulos)){
-          modulosAtuais = dadosProd.modulos;
-        } else {
+      if(dadosProd.modulos){
+        if(Array.isArray(dadosProd.modulos)) modulosAtuais = dadosProd.modulos;
+        else {
           modulosAtuais = Object.entries(dadosProd.modulos).map(([nomeMateria, aulasObj], idx) => {
-            const aulas = Object.entries(aulasObj || {}).map(([nomeAula, texto]) => ({
-              titulo: nomeAula,
-              desc: typeof texto === 'string' ? texto.slice(0,120) + '...' : (texto?.desc || ''),
-              textoCompleto: typeof texto === 'string' ? texto : (texto?.texto || texto?.desc || ''),
-              pdf: typeof texto === 'object' ? (texto?.pdf || '') : ''
-            }));
-            return { titulo: `📘 Módulo ${idx+1} - ${nomeMateria}`, aulas: aulas };
+            const aulas = Object.entries(aulasObj || {}).map(([nomeAula, texto]) => ({ titulo: nomeAula, desc: typeof texto === 'string' ? texto.slice(0,120)+'...' : (texto?.desc || ''), textoCompleto: typeof texto === 'string' ? texto : (texto?.texto || texto?.desc || ''), pdf: typeof texto === 'object' ? (texto?.pdf || '') : '' }));
+            return { titulo: `📘 Módulo ${idx+1} - ${nomeMateria}`, aulas };
           });
         }
       }
     }
-  }catch(e){ console.log('Usando conteúdo padrão', e); }
+  }catch(e){}
   renderizarModulos();
 }
-
 function renderizarModulos(){
-  const container = document.getElementById('listaModulos');
-  container.innerHTML = '';
+  const container = document.getElementById('listaModulos'); container.innerHTML='';
   const progressoSalvo = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}');
   modulosAtuais.forEach((mod, iMod)=>{
-    const div = document.createElement('div');
-    div.className = 'modulo';
+    const div = document.createElement('div'); div.className='modulo';
     const aulasHtml = mod.aulas.map((aula, iAula)=>{
-      const key = iMod+'-'+iAula;
-      const checked = progressoSalvo[key] ? 'checked' : '';
+      const key = iMod+'-'+iAula; const checked = progressoSalvo[key] ? 'checked' : '';
       const pdfBtn = aula.pdf ? `<button class="btn-pdf" onclick="window.open('${aula.pdf}','_blank')">📄 Abrir PDF</button>` : `<button class="btn-pdf" disabled>PDF em breve</button>`;
       const lerBtn = aula.textoCompleto ? `<button class="btn-pdf" style="background:#16a34a;margin-right:.4rem" onclick="abrirTexto(${iMod},${iAula})">📖 Ler</button>` : '';
       return `<div class="aula"><input type="checkbox" ${checked} onchange="salvarProgresso('${key}', this.checked)"><div style="flex:1"><b>${aula.titulo}</b><small>${aula.desc || ''}</small></div><div style="display:flex">${lerBtn}${pdfBtn}</div></div>`;
@@ -280,71 +223,20 @@ function renderizarModulos(){
   });
   atualizarProgresso();
 }
-
-window.abrirTexto = function(iMod, iAula){
-  const aula = modulosAtuais[iMod].aulas[iAula];
-  aulaAbertaKey = iMod+'-'+iAula;
-  document.getElementById('telaConteudo').classList.add('hidden');
-  document.getElementById('telaLeitura').classList.remove('hidden');
-  document.getElementById('leituraTitulo').innerText = aula.titulo;
-  document.getElementById('leituraSub').innerText = modulosAtuais[iMod].titulo + ' • ' + (aula.desc || '');
-  document.getElementById('leituraConteudo').innerText = aula.textoCompleto || aula.desc || '';
-  document.getElementById('headerSub').innerText = 'Lendo: ' + aula.titulo;
-  window.scrollTo({top:0, behavior:'smooth'});
-}
-window.voltarParaLista = function(){
-  document.getElementById('telaLeitura').classList.add('hidden');
-  document.getElementById('telaConteudo').classList.remove('hidden');
-  document.getElementById('headerSub').innerText = 'Bem-vindo(a), ' + alunoAtual.usuario;
-  window.scrollTo({top:0, behavior:'smooth'});
-}
-window.concluirEVoltar = function(){
-  if(aulaAbertaKey) salvarProgresso(aulaAbertaKey, true);
-  renderizarModulos();
-  voltarParaLista();
-}
-window.salvarProgresso = function(key, valor){
-  const progresso = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}');
-  progresso[key] = valor;
-  localStorage.setItem('progresso_'+alunoAtual.usuario, JSON.stringify(progresso));
-  atualizarProgresso();
-}
-function atualizarProgresso(){
-  const progresso = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}');
-  let total = 0, feitos = 0;
-  modulosAtuais.forEach((m,iMod)=> m.aulas.forEach((a,iAula)=>{ total++; if(progresso[iMod+'-'+iAula]) feitos++; }));
-  const pct = total ? Math.round(feitos/total*100) : 0;
-  document.getElementById('barraProgresso').style.width = pct+'%';
-  document.getElementById('textoProgresso').innerText = `Progresso: ${pct}% concluído (${feitos} de ${total} aulas)`;
-}
-window.sair = function(){
-  localStorage.removeItem('sessao_aprovaja');
-  location.reload();
-}
-window.trocarSenha = function(){
-  document.getElementById('novaSenha').value = '';
-  document.getElementById('novaSenhaConf').value = '';
-  document.getElementById('modalSenha').classList.remove('hidden');
-}
+window.abrirTexto = function(iMod, iAula){ const aula = modulosAtuais[iMod].aulas[iAula]; aulaAbertaKey = iMod+'-'+iAula; document.getElementById('telaConteudo').classList.add('hidden'); document.getElementById('telaLeitura').classList.remove('hidden'); document.getElementById('leituraTitulo').innerText = aula.titulo; document.getElementById('leituraSub').innerText = modulosAtuais[iMod].titulo + ' • ' + (aula.desc || ''); document.getElementById('leituraConteudo').innerText = aula.textoCompleto || aula.desc || ''; window.scrollTo({top:0}); }
+window.voltarParaLista = function(){ document.getElementById('telaLeitura').classList.add('hidden'); document.getElementById('telaConteudo').classList.remove('hidden'); }
+window.concluirEVoltar = function(){ if(aulaAbertaKey) salvarProgresso(aulaAbertaKey, true); renderizarModulos(); voltarParaLista(); }
+window.salvarProgresso = function(key, valor){ const p = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}'); p[key]=valor; localStorage.setItem('progresso_'+alunoAtual.usuario, JSON.stringify(p)); atualizarProgresso(); }
+function atualizarProgresso(){ const p = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}'); let total=0, feitos=0; modulosAtuais.forEach((m,iMod)=> m.aulas.forEach((a,iAula)=>{ total++; if(p[iMod+'-'+iAula]) feitos++; })); const pct = total ? Math.round(feitos/total*100) : 0; document.getElementById('barraProgresso').style.width = pct+'%'; document.getElementById('textoProgresso').innerText = `Progresso: ${pct}% concluído (${feitos} de ${total} aulas)`; }
+window.sair = function(){ localStorage.removeItem('sessao_aprovaja'); location.reload(); }
+window.trocarSenha = function(){ document.getElementById('novaSenha').value=''; document.getElementById('novaSenhaConf').value=''; document.getElementById('modalSenha').classList.remove('hidden'); }
 document.getElementById('btnSalvarSenha').addEventListener('click', async () => {
-  const n1 = document.getElementById('novaSenha').value.trim();
-  const n2 = document.getElementById('novaSenhaConf').value.trim();
-  if(n1.length < 4){ alert('Senha muito curta, coloca pelo menos 4 caracteres'); return; }
-  if(n1 !== n2){ alert('As senhas não conferem'); return; }
-  try{
-    await updateDoc(doc(db,"alunos_aprovaja", alunoAtual.id), { senha: n1 });
-    const sessao = JSON.parse(localStorage.getItem('sessao_aprovaja'));
-    sessao.senha = n1;
-    localStorage.setItem('sessao_aprovaja', JSON.stringify(sessao));
-    alunoAtual.senha = n1;
-    alert('Senha trocada com sucesso! Da próxima vez entre com a nova senha.');
-    document.getElementById('modalSenha').classList.add('hidden');
-  }catch(e){ alert('Erro: '+e.message); }
+  const n1 = document.getElementById('novaSenha').value.trim(); const n2 = document.getElementById('novaSenhaConf').value.trim();
+  if(n1.length < 4){ alert('Senha muito curta'); return; } if(n1 !== n2){ alert('Não conferem'); return; }
+  try{ await updateDoc(doc(db,"alunos_aprovaja", alunoAtual.id), { senha: n1 }); const s = JSON.parse(localStorage.getItem('sessao_aprovaja')); s.senha=n1; localStorage.setItem('sessao_aprovaja', JSON.stringify(s)); alunoAtual.senha=n1; alert('Senha trocada!'); document.getElementById('modalSenha').classList.add('hidden'); }catch(e){ alert('Erro: '+e.message); }
 });
 const sessaoSalva = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null');
-if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){
-  mostrarConteudo(sessaoSalva);
-}
+if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){ mostrarConteudo(sessaoSalva); }
 </script>
 </body>
 </html>
