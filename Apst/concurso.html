@@ -76,15 +76,19 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // ===== COLA AQUI A CHAVE DO PROJETO NOVO NovoClienteJB =====
+  // Pega em: Engrenagem > Configurações do projeto > Seus apps > Web </>
   const firebaseConfig = {
-    apiKey: "AIzaSyOD3G6fQcsaBmzQUXjJYwFD19pvDHkGg",
-    authDomain: "sistemajb-851ed.firebaseapp.com",
-    projectId: "sistemajb-851ed",
-    storageBucket: "sistemajb-851ed.firebasestorage.app",
-    messagingSenderId: "451561597613",
-    appId: "1:451561597613:web:10fbda857bd9c2ab33b424",
-    measurementId: "G-9Q7883MJQT"
+    apiKey: "COLA_AQUI_A_apiKey_DO_NOVO_PROJETO",
+    authDomain: "COLA_AQUI_O_authDomain_DO_NOVO_PROJETO",
+    projectId: "COLA_AQUI_O_projectId_DO_NOVO_PROJETO",
+    storageBucket: "COLA_AQUI_O_storageBucket",
+    messagingSenderId: "COLA_AQUI_O_messagingSenderId",
+    appId: "COLA_AQUI_O_appId"
   };
+  // ============================================================
+
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   let linkPagamentoAtual = '';
@@ -145,7 +149,7 @@
     btn.disabled = true;
 
     try {
-      const qExiste = query(collection(db, "alunos_aprovaja"), where("usuario", "==", em));
+      const qExiste = query(collection(db, "pendentes_aprovaja"), where("usuario", "==", em));
       const snapExiste = await getDocs(qExiste);
       if (!snapExiste.empty) {
         alert('⚠️ Já existe uma conta com esse e-mail!\n\nEntre na Área do Aluno com ele.\nUsuário: ' + em);
@@ -158,13 +162,15 @@
 
       const novaConta = {
         usuario: em,
+        email: em,
+        celular: w,
         senha: w,
         produto: produtoAtual,
         data: new Date().toLocaleString('pt-BR'),
-        status: 'ativo',
+        status: 'aguardando_pagamento',
         sessao_ativa: ""
       };
-      await addDoc(collection(db, "alunos_aprovaja"), novaConta);
+      await addDoc(collection(db, "pendentes_aprovaja"), novaConta);
       localStorage.setItem('sessao_aprovaja', JSON.stringify(novaConta));
       alert('Conta criada com sucesso! ✅\n\nUsuário: ' + em + '\nSenha: ' + w + '\nProduto: ' + produtoAtual + '\n\nAgora finalize o pagamento. Depois é só fazer login com esses dados.');
       fecharModal();
