@@ -77,17 +77,14 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  // ======= TROQUE SÓ AQUI - CHAVE DO PROJETO NOVO NovoClienteJB =======
-  // Engrenagem > Configurações do projeto > Seus apps > Web </>
   const firebaseConfig = {
-    apiKey: "COLA_AQUI_SUA_apiKey",
-    authDomain: "COLA_AQUI_SEU_authDomain",
-    projectId: "COLA_AQUI_SEU_projectId",
-    storageBucket: "COLA_AQUI_SEU_storageBucket",
-    messagingSenderId: "COLA_AQUI_SEU_messagingSenderId",
-    appId: "COLA_AQUI_SEU_appId"
+    apiKey: "AIzaSyDojMBDFu3Kn6Rm4rmat1Re_Y60Bm76oomM",
+    authDomain: "novo-41b61.firebaseapp.com",
+    projectId: "novo-41b61",
+    storageBucket: "novo-41b61.firebasestorage.app",
+    messagingSenderId: "701656777150",
+    appId: "1:701656777150:web:f8c3936e59aef95d62b9ef"
   };
-  // ================================================================
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
@@ -159,7 +156,7 @@
         status: 'aguardando_pagamento',
         sessao_ativa: ""
       };
-      // 1 - SALVA NO BANCO NOVO
+      // 1 - SALVA NO BANCO NOVO AUTOMATICAMENTE
       await addDoc(collection(db, "pendentes_aprovaja"), novaConta);
       localStorage.setItem('sessao_aprovaja', JSON.stringify(novaConta));
       // 2 - SÓ DEPOIS VAI PRO PAGAMENTO
