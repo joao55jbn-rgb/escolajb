@@ -66,6 +66,11 @@
     </div>
     <div id="listaModulos"></div>
     <div class="card" style="text-align:center"><p>💬 Dúvida? Fale com a gente</p><br><button class="btn" style="background:#25D366" onclick="window.open('https://wa.me/5598999999999?text=Preciso de ajuda na Área do Aluno','_blank')">Chamar no WhatsApp</button></div>
+    <div class="card" style="text-align:center;border-color:#fecaca">
+      <p>😤 Teve algum problema? Reclama aqui que a gente resolve</p><br>
+      <button class="btn" style="background:#dc2626" onclick="fazerReclamacao()">⚠️ Fazer uma Reclamação</button>
+      <p style="margin-top:.6rem;font-size:.8rem">Você vai direto pro nosso WhatsApp, já com seus dados prontos.</p>
+    </div>
   </div>
 
   <div id="telaLeitura" class="hidden">
@@ -73,7 +78,6 @@
     <div class="card"><h2 class="leitura-titulo" id="leituraTitulo"></h2><p class="leitura-sub" id="leituraSub"></p><div class="leitura-conteudo" id="leituraConteudo"></div><br><button class="btn" onclick="concluirEVoltar()">✅ Concluir aula e voltar</button><br><br><button class="btn btn-outline" onclick="voltarParaLista()">← Voltar sem concluir</button></div>
   </div>
 
-  <!-- MODAL ESQUECI MINHA SENHA - SÓ POR E-MAIL -->
   <div id="modalRecuperar" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:999">
     <div class="card" style="max-width:400px;width:100%;margin:0">
       <h3>🔑 Recuperar senha por e-mail</h3><p>Digite seu e-mail de cadastro e crie uma senha nova.</p><br>
@@ -85,12 +89,20 @@
       <button class="btn btn-outline" onclick="document.getElementById('modalRecuperar').classList.add('hidden')">Cancelar</button>
     </div>
   </div>
+
+  <div id="modalReclamacao" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:1000">
+    <div class="card" style="max-width:400px;width:100%;margin:0;text-align:center">
+      <div style="font-size:3rem">✅</div>
+      <h3 style="margin-top:.5rem">Reclamação registrada!</h3>
+      <p style="margin-top:.5rem;font-size:1rem;line-height:1.5">Você receberá um retorno da sua mensagem em até <b style="color:#dc2626">48 horas</b>.</p>
+      <p style="margin-top:1rem;font-size:.9rem;color:#94a3b8">Abrindo WhatsApp em <b id="contadorReclamacao" style="font-size:2rem;color:#172554">10</b> segundos...</p>
+    </div>
+  </div>
 </main>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, query, where, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-// CHAVE VELHA - SISTEMAJB
 const firebaseConfig = {
   apiKey: "AIzaSyOD3G6fQcsaBmzQUXjJYwFD19pvDHkGg",
   authDomain: "sistemajb-851ed.firebaseapp.com",
@@ -102,14 +114,33 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-
+const NUMERO_WHATSAPP = "5598999999999";
 const CONTEUDO_PADRAO = {
   "Agente Administrativo": [{ titulo: "📘 Módulo 1 - Língua Portuguesa", aulas: [{ titulo: "Interpretação de Texto", desc: "Como acertar interpretação", pdf: "" },{ titulo: "Gramática Essencial", desc: "O que mais cai", pdf: "" },{ titulo: "Redação Oficial", desc: "Modelo pronto", pdf: "" }]},{ titulo: "🧮 Módulo 2 - Matemática e RLM", aulas: [{ titulo: "Porcentagem e Regra de Três", desc: "Passo a passo", pdf: "" },{ titulo: "Raciocínio Lógico do Zero", desc: "Do básico", pdf: "" }]},{ titulo: "💻 Módulo 3 - Informática + Direito", aulas: [{ titulo: "Windows, Word e Excel", desc: "O que a banca cobra", pdf: "" },{ titulo: "Direito Administrativo", desc: "Atos e servidores", pdf: "" },{ titulo: "Questões Comentadas", desc: "+250 questões", pdf: "" }]}],
   "Combo Básico Concursos": [{ titulo: "📘 Módulo 1 - Português", aulas: [{ titulo: "Português Completo", desc: "Teoria direta", pdf: "" },{ titulo: "Mapas Mentais", desc: "Revisão rápida", pdf: "" }]},{ titulo: "🧮 Módulo 2 - RLM + Informática", aulas: [{ titulo: "RLM do Zero", desc: "Do básico", pdf: "" },{ titulo: "Informática", desc: "Pacote Office", pdf: "" },{ titulo: "Caderno de Questões", desc: "Fixação", pdf: "" }]}],
   "Técnico de Enfermagem": [{ titulo: "🏥 Módulo 1 - Fundamentos", aulas: [{ titulo: "Sinais Vitais", desc: "Procedimentos", pdf: "" },{ titulo: "Anatomia Resumida", desc: "Sistemas", pdf: "" }]},{ titulo: "🏥 Módulo 2 - SUS e Ética", aulas: [{ titulo: "Legislação do SUS", desc: "Atualizada", pdf: "" },{ titulo: "Ética", desc: "Código comentado", pdf: "" },{ titulo: "Simulado Final", desc: "Com gabarito", pdf: "" }]}]
 };
-
 let alunoAtual = null; let modulosAtuais = []; let aulaAbertaKey = null;
+
+window.fazerReclamacao = function(){
+  const email = alunoAtual ? alunoAtual.usuario : "não logado";
+  const produto = alunoAtual ? (alunoAtual.produto || "Apostila") : "não informado";
+  const texto = `Olá! Quero fazer uma RECLAMAÇÃO.\n\nMeu e-mail: ${email}\nMeu produto: ${produto}\n\nMinha reclamação é: `;
+  const linkWhats = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(texto)}`;
+  document.getElementById('modalReclamacao').classList.remove('hidden');
+  let segundos = 10;
+  const elContador = document.getElementById('contadorReclamacao');
+  elContador.innerText = segundos;
+  const intervalo = setInterval(() => {
+    segundos--;
+    elContador.innerText = segundos;
+    if(segundos <= 0){
+      clearInterval(intervalo);
+      document.getElementById('modalReclamacao').classList.add('hidden');
+      window.open(linkWhats, '_blank');
+    }
+  }, 1000);
+};
 
 document.getElementById('btnEntrar').addEventListener('click', async () => {
   const usuario = document.getElementById('loginUsuario').value.trim().toLowerCase();
@@ -118,7 +149,6 @@ document.getElementById('btnEntrar').addEventListener('click', async () => {
   if(!usuario.includes('@') || senha.length < 4){ msg.innerText='❌ Preencha e-mail e senha.'; msg.style.display='block'; return; }
   const btn = document.getElementById('btnEntrar'); btn.innerText='Verificando...'; btn.disabled=true;
   try{
-    // SÓ QUEM ESTÁ EM alunos_aprovaja NO SISTEMAJB ENTRA
     const q = query(collection(db, "alunos_aprovaja"), where("usuario","==",usuario), where("senha","==",senha));
     const snap = await getDocs(q);
     if(snap.empty){ msg.innerText='❌ E-mail ou senha errados ou pagamento ainda não confirmado.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
