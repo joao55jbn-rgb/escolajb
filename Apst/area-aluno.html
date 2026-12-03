@@ -33,21 +33,16 @@
   .aula small{display:block;color:#64748b;font-size:.82rem}
   .btn-pdf{background:#1e3a8a;color:#fff;border:none;padding:.55rem .9rem;border-radius:8px;font-weight:700;cursor:pointer;font-size:.82rem;white-space:nowrap}
   .btn-pdf:disabled{background:#cbd5e1;cursor:not-allowed}
-
-  /* ===== LEITURA TELA CHEIA ===== */
   .leitura-titulo{font-size:1.5rem;color:#172554;margin-bottom:.3rem;line-height:1.3}
   .leitura-sub{color:#64748b;font-size:.9rem;margin-bottom:1.2rem}
   .leitura-conteudo{white-space:pre-wrap;line-height:1.75;color:#1e293b;font-size:1.02rem;word-wrap:break-word}
   .leitura-conteudo b{color:#172554}
-
-  /* --- NO CELULAR: OCUPA TUDO --- */
   @media (max-width: 600px){
     .container{max-width:100% !important;width:100% !important;padding:0 !important;margin:0 !important}
     header{padding:1.1rem .9rem}
     header h1{font-size:1.25rem}
     #telaConteudo{padding:0.8rem}
     #telaLogin{margin:0.8rem;border-radius:14px}
-    /* Leitura em tela cheia no celular */
     #telaLeitura{padding:0 !important}
     #telaLeitura .btn-outline{margin:0.8rem 0.8rem 0 0.8rem;width:calc(100% - 1.6rem)}
     #telaLeitura .card{border:none !important;border-radius:0 !important;box-shadow:none !important;padding:1.1rem 1rem 2rem 1rem !important;margin:0 !important}
@@ -56,8 +51,6 @@
     .leitura-conteudo{font-size:1.08rem;line-height:1.8}
     .leitura-conteudo p{margin-bottom:1rem}
   }
-
-  /* --- NO COMPUTADOR: BONITÃO E CENTRALIZADO --- */
   @media (min-width: 601px){
     .container{max-width:860px}
     #telaLeitura .card{padding:2.5rem 2.8rem}
@@ -82,12 +75,12 @@
 
   <div id="telaLogin" class="card">
     <h3>🔐 Entrar na Área do Aluno</h3>
-    <p>Use os mesmos dados da compra. Só entra quem já comprou.</p><br>
+    <p>Use o acesso liberado após o pagamento. Usuário = seu e-mail. Senha inicial = seu WhatsApp.</p><br>
     <label>Usuário - seu E-mail</label>
     <input type="email" id="loginUsuario" placeholder="exemplo@gmail.com">
     <label>Senha - seu WhatsApp</label>
     <input type="tel" id="loginSenha" placeholder="(98) 99999-9999" maxlength="15">
-    <div class="erro" id="msgErroLogin">❌ Usuário ou senha incorretos. Você ainda não comprou.</div>
+    <div class="erro" id="msgErroLogin">❌ Usuário ou senha incorretos.</div>
     <button class="btn" id="btnEntrar">Entrar para Estudar →</button>
     <br><br>
     <button class="btn btn-outline" onclick="window.location.href='index.html'">← Voltar para comprar</button>
@@ -101,7 +94,10 @@
           <h3 id="saudacao">Olá! 👋</h3>
           <p id="emailAluno">-</p>
         </div>
-        <button class="btn btn-outline" style="width:auto;padding:.6rem 1rem" onclick="sair()">Sair</button>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn btn-outline" style="width:auto;padding:.6rem 1rem" onclick="trocarSenha()">🔑 Trocar senha</button>
+          <button class="btn btn-outline" style="width:auto;padding:.6rem 1rem" onclick="sair()">Sair</button>
+        </div>
       </div>
       <div class="barra"><div class="barra-fill" id="barraProgresso"></div></div>
       <p id="textoProgresso" style="font-size:.85rem;font-weight:700">Progresso: 0% concluído</p>
@@ -125,6 +121,19 @@
       <button class="btn" onclick="concluirEVoltar()">✅ Concluir aula e voltar</button>
       <br><br>
       <button class="btn btn-outline" onclick="voltarParaLista()">← Voltar sem concluir</button>
+    </div>
+  </div>
+
+  <div id="modalSenha" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:999">
+    <div class="card" style="max-width:400px;width:100%;margin:0">
+      <h3>🔑 Trocar senha</h3>
+      <p>Digite sua nova senha.</p><br>
+      <label>Nova senha</label>
+      <input type="text" id="novaSenha" placeholder="Ex: minha nova senha">
+      <label>Confirme a nova senha</label>
+      <input type="text" id="novaSenhaConf" placeholder="Digite novamente">
+      <button class="btn" id="btnSalvarSenha">Salvar nova senha</button><br><br>
+      <button class="btn btn-outline" onclick="document.getElementById('modalSenha').classList.add('hidden')">Cancelar</button>
     </div>
   </div>
 
@@ -198,13 +207,14 @@ document.getElementById('btnEntrar').addEventListener('click', async () => {
   const senha = document.getElementById('loginSenha').value;
   const msg = document.getElementById('msgErroLogin');
   msg.style.display = 'none';
-  if(!usuario.includes('@') || senha.length < 14){ msg.innerText='❌ Preencha e-mail e WhatsApp corretamente.'; msg.style.display='block'; return; }
+  if(!usuario.includes('@') || senha.length < 4){ msg.innerText='❌ Preencha e-mail e senha.'; msg.style.display='block'; return; }
   const btn = document.getElementById('btnEntrar');
   btn.innerText = 'Verificando...'; btn.disabled = true;
   try{
+    // VOCÊ CRIA -> JÁ ENTRA. Sem precisar de status, sem trava extra
     const q = query(collection(db, "alunos_aprovaja"), where("usuario","==",usuario), where("senha","==",senha));
     const snap = await getDocs(q);
-    if(snap.empty){ msg.innerText='❌ Usuário ou senha incorretos. Você ainda não comprou.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
+    if(snap.empty){ msg.innerText='❌ Acesso não liberado ainda. Se você já pagou, aguarde a liberação ou fale no WhatsApp.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
     const docAluno = snap.docs[0];
     const dados = docAluno.data();
     const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
@@ -311,6 +321,26 @@ window.sair = function(){
   localStorage.removeItem('sessao_aprovaja');
   location.reload();
 }
+window.trocarSenha = function(){
+  document.getElementById('novaSenha').value = '';
+  document.getElementById('novaSenhaConf').value = '';
+  document.getElementById('modalSenha').classList.remove('hidden');
+}
+document.getElementById('btnSalvarSenha').addEventListener('click', async () => {
+  const n1 = document.getElementById('novaSenha').value.trim();
+  const n2 = document.getElementById('novaSenhaConf').value.trim();
+  if(n1.length < 4){ alert('Senha muito curta, coloca pelo menos 4 caracteres'); return; }
+  if(n1 !== n2){ alert('As senhas não conferem'); return; }
+  try{
+    await updateDoc(doc(db,"alunos_aprovaja", alunoAtual.id), { senha: n1 });
+    const sessao = JSON.parse(localStorage.getItem('sessao_aprovaja'));
+    sessao.senha = n1;
+    localStorage.setItem('sessao_aprovaja', JSON.stringify(sessao));
+    alunoAtual.senha = n1;
+    alert('Senha trocada com sucesso! Da próxima vez entre com a nova senha.');
+    document.getElementById('modalSenha').classList.add('hidden');
+  }catch(e){ alert('Erro: '+e.message); }
+});
 const sessaoSalva = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null');
 if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){
   mostrarConteudo(sessaoSalva);
