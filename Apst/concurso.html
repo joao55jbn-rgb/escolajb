@@ -75,19 +75,19 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  // ===== COLA AQUI A CHAVE DO PROJETO NOVO NovoClienteJB =====
-  // Pega em: Engrenagem > Configurações do projeto > Seus apps > Web </>
+  // ======= TROQUE SÓ AQUI - CHAVE DO PROJETO NOVO NovoClienteJB =======
+  // Engrenagem > Configurações do projeto > Seus apps > Web </>
   const firebaseConfig = {
-    apiKey: "COLA_AQUI_A_apiKey_DO_NOVO_PROJETO",
-    authDomain: "COLA_AQUI_O_authDomain_DO_NOVO_PROJETO",
-    projectId: "COLA_AQUI_O_projectId_DO_NOVO_PROJETO",
-    storageBucket: "COLA_AQUI_O_storageBucket",
-    messagingSenderId: "COLA_AQUI_O_messagingSenderId",
-    appId: "COLA_AQUI_O_appId"
+    apiKey: "COLA_AQUI_SUA_apiKey",
+    authDomain: "COLA_AQUI_SEU_authDomain",
+    projectId: "COLA_AQUI_SEU_projectId",
+    storageBucket: "COLA_AQUI_SEU_storageBucket",
+    messagingSenderId: "COLA_AQUI_SEU_messagingSenderId",
+    appId: "COLA_AQUI_SEU_appId"
   };
-  // ============================================================
+  // ================================================================
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
@@ -149,17 +149,6 @@
     btn.disabled = true;
 
     try {
-      const qExiste = query(collection(db, "pendentes_aprovaja"), where("usuario", "==", em));
-      const snapExiste = await getDocs(qExiste);
-      if (!snapExiste.empty) {
-        alert('⚠️ Já existe uma conta com esse e-mail!\n\nEntre na Área do Aluno com ele.\nUsuário: ' + em);
-        fecharModal();
-        window.location.href = 'area-aluno.html';
-        btn.innerText = 'Criar Conta e Pagar';
-        btn.disabled = false;
-        return;
-      }
-
       const novaConta = {
         usuario: em,
         email: em,
@@ -170,16 +159,14 @@
         status: 'aguardando_pagamento',
         sessao_ativa: ""
       };
+      // 1 - SALVA NO BANCO NOVO
       await addDoc(collection(db, "pendentes_aprovaja"), novaConta);
       localStorage.setItem('sessao_aprovaja', JSON.stringify(novaConta));
-      alert('Conta criada com sucesso! ✅\n\nUsuário: ' + em + '\nSenha: ' + w + '\nProduto: ' + produtoAtual + '\n\nAgora finalize o pagamento. Depois é só fazer login com esses dados.');
+      // 2 - SÓ DEPOIS VAI PRO PAGAMENTO
       fecharModal();
-      const a = document.createElement('a');
-      a.href = linkPagamentoAtual; a.target = '_blank'; a.rel = 'noopener';
-      document.body.appendChild(a); a.click(); a.remove();
-
+      window.open(linkPagamentoAtual, '_blank');
     } catch(e){
-      alert('Erro ao criar conta: ' + e.message);
+      alert('Erro ao salvar: ' + e.message);
     }
     btn.innerText = 'Criar Conta e Pagar';
     btn.disabled = false;
@@ -190,7 +177,6 @@
     const btnAluno = document.querySelector('.btn-aluno');
     if (btnAluno) btnAluno.innerText = '🎓 Continuar na Área do Aluno';
   }
-
   document.getElementById('modalOverlay').addEventListener('click', function(e) { if (e.target === this) fecharModal(); });
 </script>
 </body>
