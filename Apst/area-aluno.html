@@ -16,6 +16,7 @@
   input{width:100%;padding:.9rem;border:1px solid #cbd5e1;border-radius:10px;font-size:1rem;margin-bottom:.8rem}
   .btn{width:100%;background:#16a34a;color:#fff;border:none;padding:.95rem;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer}
   .btn-outline{background:#f1f5f9;color:#334155}
+  .btn-reclamacao{background:#fef08a!important;color:#334155!important;border:1px solid #fde68a}
   .link-senha{background:none;border:none;color:#1e3a8a;font-weight:700;cursor:pointer;font-size:.9rem;text-decoration:underline;margin-top:.2rem}
   .erro{display:none;color:#dc2626;font-size:.85rem;font-weight:600;margin-bottom:.8rem}
   .hidden{display:none!important}
@@ -53,6 +54,12 @@
     <button class="btn" id="btnEntrar">Entrar para Estudar →</button>
     <br><br>
     <button class="btn btn-outline" onclick="window.location.href='index.html'">← Voltar para comprar</button>
+    <br><br>
+    <div style="text-align:center;border-top:1px dashed #e2e8f0;padding-top:1rem">
+      <p style="margin-bottom:.7rem">😤 Teve algum problema? Reclama aqui que a gente resolve</p>
+      <button class="btn btn-reclamacao" onclick="fazerReclamacao()">⚠️ Fazer uma Reclamação</button>
+      <p style="margin-top:.5rem;font-size:.78rem">Não precisa de senha nem de login pra reclamar.</p>
+    </div>
   </div>
 
   <div id="telaConteudo" class="hidden">
@@ -66,10 +73,9 @@
     </div>
     <div id="listaModulos"></div>
     <div class="card" style="text-align:center"><p>💬 Dúvida? Fale com a gente</p><br><button class="btn" style="background:#25D366" onclick="window.open('https://wa.me/5598999999999?text=Preciso de ajuda na Área do Aluno','_blank')">Chamar no WhatsApp</button></div>
-    <div class="card" style="text-align:center;border-color:#fecaca">
+    <div class="card" style="text-align:center;border-color:#fde68a">
       <p>😤 Teve algum problema? Reclama aqui que a gente resolve</p><br>
-      <button class="btn" style="background:#dc2626" onclick="fazerReclamacao()">⚠️ Fazer uma Reclamação</button>
-      <p style="margin-top:.6rem;font-size:.8rem">Você vai direto pro nosso WhatsApp, já com seus dados prontos.</p>
+      <button class="btn btn-reclamacao" onclick="fazerReclamacao()">⚠️ Fazer uma Reclamação</button>
     </div>
   </div>
 
@@ -94,8 +100,8 @@
     <div class="card" style="max-width:400px;width:100%;margin:0;text-align:center">
       <div style="font-size:3rem">✅</div>
       <h3 style="margin-top:.5rem">Reclamação registrada!</h3>
-      <p style="margin-top:.5rem;font-size:1rem;line-height:1.5">Você receberá um retorno da sua mensagem em até <b style="color:#dc2626">48 horas</b>.</p>
-      <p style="margin-top:1rem;font-size:.9rem;color:#94a3b8">Abrindo WhatsApp em <b id="contadorReclamacao" style="font-size:2rem;color:#172554">10</b> segundos...</p>
+      <p style="margin-top:.5rem;font-size:1rem;line-height:1.5">Você receberá um retorno da sua mensagem em até <b style="color:#334155">48 horas</b>.</p>
+      <p style="margin-top:1rem;font-size:.9rem;color:#94a3b8">Abrindo WhatsApp em <b id="contadorReclamacao" style="font-size:2rem;color:#334155">10</b> segundos...</p>
     </div>
   </div>
 </main>
@@ -122,8 +128,37 @@ const CONTEUDO_PADRAO = {
 };
 let alunoAtual = null; let modulosAtuais = []; let aulaAbertaKey = null;
 
+// NORMALIZA TUDO PRA ALUNO ANTIGO ENTRAR
+function normalizarSenha(s){
+  let t = String(s ?? "").trim().toLowerCase().replace(/[\s\-\(\)\+]/g,"");
+  if(/^\d+$/.test(t) && t.startsWith("55") && t.length >= 12) t = t.slice(2);
+  return t;
+}
+function normalizarEmail(s){ return String(s ?? "").trim().toLowerCase(); }
+async function buscarAlunoPorEmail(email){
+  const emailNorm = normalizarEmail(email);
+  // 1 - tenta do jeito normal
+  let snap = await getDocs(query(collection(db, "alunos_aprovaja"), where("usuario","==",emailNorm)));
+  if(!snap.empty) return snap.docs[0];
+  // 2 - tenta pelo campo email (aluno antigo pode estar como email e não usuario)
+  try{
+    let snap2 = await getDocs(query(collection(db, "alunos_aprovaja"), where("email","==",emailNorm)));
+    if(!snap2.empty) return snap2.docs[0];
+  }catch(e){}
+  // 3 - fallback: busca todos e compara sem maiúscula/espaço (resolve aluno antigo com e-mail salvo errado)
+  try{
+    let todos = await getDocs(collection(db, "alunos_aprovaja"));
+    for(let d of todos.docs){
+      let dados = d.data();
+      if(normalizarEmail(dados.usuario) === emailNorm || normalizarEmail(dados.email) === emailNorm) return d;
+    }
+  }catch(e){}
+  return null;
+}
+
 window.fazerReclamacao = function(){
-  const email = alunoAtual ? alunoAtual.usuario : "não logado";
+  const emailDigitado = document.getElementById('loginUsuario') ? document.getElementById('loginUsuario').value.trim() : "";
+  const email = alunoAtual ? alunoAtual.usuario : (emailDigitado || "não informado");
   const produto = alunoAtual ? (alunoAtual.produto || "Apostila") : "não informado";
   const texto = `Olá! Quero fazer uma RECLAMAÇÃO.\n\nMeu e-mail: ${email}\nMeu produto: ${produto}\n\nMinha reclamação é: `;
   const linkWhats = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(texto)}`;
@@ -143,22 +178,26 @@ window.fazerReclamacao = function(){
 };
 
 document.getElementById('btnEntrar').addEventListener('click', async () => {
-  const usuario = document.getElementById('loginUsuario').value.trim().toLowerCase();
-  const senha = document.getElementById('loginSenha').value.trim();
+  const usuario = normalizarEmail(document.getElementById('loginUsuario').value);
+  const senhaDigitada = document.getElementById('loginSenha').value.trim();
   const msg = document.getElementById('msgErroLogin'); msg.style.display='none';
-  if(!usuario.includes('@') || senha.length < 4){ msg.innerText='❌ Preencha e-mail e senha.'; msg.style.display='block'; return; }
+  if(!usuario.includes('@') || senhaDigitada.length < 4){ msg.innerText='❌ Preencha e-mail e senha.'; msg.style.display='block'; return; }
   const btn = document.getElementById('btnEntrar'); btn.innerText='Verificando...'; btn.disabled=true;
   try{
-    const q = query(collection(db, "alunos_aprovaja"), where("usuario","==",usuario), where("senha","==",senha));
-    const snap = await getDocs(q);
-    if(snap.empty){ msg.innerText='❌ E-mail ou senha errados ou pagamento ainda não confirmado.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
-    const d = snap.docs[0]; const dados = d.data();
+    const d = await buscarAlunoPorEmail(usuario);
+    if(!d){ msg.innerText='❌ E-mail não encontrado. Tenta recuperar a senha ou fala no WhatsApp.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
+    const dados = d.data();
+    // Compara senha normalizada: aceita +55, traço, espaço, número ou texto
+    if(normalizarSenha(dados.senha) !== normalizarSenha(senhaDigitada)){
+      msg.innerText='❌ Senha errada. Clica em "Esqueci minha senha" pra criar uma nova.';
+      msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return;
+    }
     const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
     await updateDoc(doc(db,"alunos_aprovaja",d.id), { sessao_ativa: token });
-    const sessao = {...dados, id: d.id, token_aparelho: token};
+    const sessao = {...dados, usuario: dados.usuario || dados.email || usuario, id: d.id, token_aparelho: token};
     localStorage.setItem('sessao_aprovaja', JSON.stringify(sessao));
     mostrarConteudo(sessao);
-  }catch(e){ msg.innerText='Erro: '+e.message; msg.style.display='block'; }
+  }catch(e){ msg.innerText='Erro: '+e.message; msg.style.display='block'; console.log(e); }
   btn.innerText='Entrar para Estudar →'; btn.disabled=false;
 });
 
@@ -170,7 +209,7 @@ window.abrirRecuperar = function(){
 }
 
 document.getElementById('btnRecuperar').addEventListener('click', async () => {
-  const email = document.getElementById('recEmail').value.trim().toLowerCase();
+  const email = normalizarEmail(document.getElementById('recEmail').value);
   const n1 = document.getElementById('recNovaSenha').value.trim();
   const n2 = document.getElementById('recNovaSenhaConf').value.trim();
   const msg = document.getElementById('msgErroRec'); msg.style.display='none';
@@ -179,14 +218,13 @@ document.getElementById('btnRecuperar').addEventListener('click', async () => {
   if(n1 !== n2){ msg.innerText='❌ As senhas novas não conferem.'; msg.style.display='block'; return; }
   const btn = document.getElementById('btnRecuperar'); btn.innerText='Verificando...'; btn.disabled=true;
   try{
-    const q = query(collection(db, "alunos_aprovaja"), where("usuario","==",email));
-    const snap = await getDocs(q);
-    if(snap.empty){ msg.innerText='❌ E-mail não encontrado. Você ainda não teve conta criada. Fale no WhatsApp.'; msg.style.display='block'; btn.innerText='Criar nova senha e entrar'; btn.disabled=false; return; }
-    const d = snap.docs[0]; const dados = d.data();
-    await updateDoc(doc(db,"alunos_aprovaja",d.id), { senha: n1 });
+    const d = await buscarAlunoPorEmail(email);
+    if(!d){ msg.innerText='❌ E-mail não encontrado. Você ainda não teve conta criada. Fale no WhatsApp.'; msg.style.display='block'; btn.innerText='Criar nova senha e entrar'; btn.disabled=false; return; }
+    const dados = d.data();
+    await updateDoc(doc(db,"alunos_aprovaja",d.id), { senha: n1, usuario: dados.usuario || dados.email || email });
     const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
     await updateDoc(doc(db,"alunos_aprovaja",d.id), { sessao_ativa: token });
-    const sessao = {...dados, senha: n1, id: d.id, token_aparelho: token};
+    const sessao = {...dados, senha: n1, usuario: dados.usuario || dados.email || email, id: d.id, token_aparelho: token};
     localStorage.setItem('sessao_aprovaja', JSON.stringify(sessao));
     document.getElementById('modalRecuperar').classList.add('hidden');
     alert('Senha nova criada! Você já vai entrar.');
@@ -248,4 +286,4 @@ const sessaoSalva = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null'
 if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){ mostrarConteudo(sessaoSalva); }
 </script>
 </body>
-</html>
+ </html>
