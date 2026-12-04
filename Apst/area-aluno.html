@@ -135,9 +135,8 @@ function formatarConteudo(texto){
   let t = String(texto || "");
   t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   t = t.replace(/(https?:\/\/[^\s"'<>]+\.(jpg|jpeg|png|webp|gif|bmp|svg))/gi, '<br><img src="$1" alt="Imagem da aula"><br>');
-  t = t.replace(/(https?:\/\/[^\s"'<>]+)/g, '<a href="$1" target="_blank" style="color:#1e3a8a;word-break:break-all">$1</a>');
   return t;
-}
+} 
 async function buscarTodosAlunosPorEmail(email){
   const emailNorm = normalizarEmail(email);
   let docs = [];
