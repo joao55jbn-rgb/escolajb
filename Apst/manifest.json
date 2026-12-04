@@ -1,8 +1,8 @@
 {
-  "name": "Banco - Minha Escola",
-  "short_name": "Banco",
+  "name": "MaisUm",
+  "short_name": "MaisUm",
   "description": "Envio de notas e chat da escola",
-  "start_url": "./index.html",
+  "start_url": "./area-aluno.html",
   "display": "standalone",
   "background_color": "white",
   "theme_color": "white",
