@@ -43,11 +43,14 @@
   .overlay-menu{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:998;display:none}
   .sidebar-cursos{position:fixed;top:0;left:0;bottom:0;width:300px;max-width:85vw;background:#fff;z-index:999;padding:1.2rem;overflow-y:auto;transform:translateX(-100%);transition:.25s;box-shadow:10px 0 30px rgba(0,0,0,.2)}
   .sidebar-cursos.aberto{transform:translateX(0)}
+     .cont7 { display: flex; justify-content: center; background: white; }
+
   @media (max-width:600px){.container{max-width:100%!important;width:100%!important;padding:0!important;margin:0!important}#telaLogin{margin:.8rem}#telaLeitura .card{border:none!important;border-radius:0!important;box-shadow:none!important}}
 </style>
 </head>
 <body>
-<header><h1>🎓 AprovaJá - Área do Aluno</h1><p id="headerSub">Entre para ver seu conteúdo</p></header>
+<header style="display: none";><h1>🎓 AprovaJá - Área do Aluno</h1><p id="headerSub">Entre para ver seu conteúdo</p></header>
+<div class="cont7"><img src="apst46.jpg" alt="" width="50%"></div>
 
 <div id="overlayMenu" class="overlay-menu" onclick="fecharMenuCursos()"></div>
 <div id="sidebarCursos" class="sidebar-cursos">
