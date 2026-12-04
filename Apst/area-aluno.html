@@ -44,14 +44,12 @@
   .sidebar-cursos{position:fixed;top:0;left:0;bottom:0;width:300px;max-width:85vw;background:#fff;z-index:999;padding:1.2rem;overflow-y:auto;transform:translateX(-100%);transition:.25s;box-shadow:10px 0 30px rgba(0,0,0,.2)}
   .sidebar-cursos.aberto{transform:translateX(0)}
      .cont7 { display: flex; justify-content: center; background: white; }
-
   @media (max-width:600px){.container{max-width:100%!important;width:100%!important;padding:0!important;margin:0!important}#telaLogin{margin:.8rem}#telaLeitura .card{border:none!important;border-radius:0!important;box-shadow:none!important}}
 </style>
 </head>
 <body>
 <header style="display: none";><h1>🎓 AprovaJá - Área do Aluno</h1><p id="headerSub">Entre para ver seu conteúdo</p></header>
 <div class="cont7"><img src="apst46.jpg" alt="" width="50%"></div>
-
 <div id="overlayMenu" class="overlay-menu" onclick="fecharMenuCursos()"></div>
 <div id="sidebarCursos" class="sidebar-cursos">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
@@ -64,7 +62,6 @@
     <button class="btn btn-outline" onclick="fecharMenuCursos();sair()">Sair</button>
   </div>
 </div>
-
 <main class="container">
   <div id="telaLogin" class="card">
     <h3>🔐 Entrar na Área do Aluno</h3>
@@ -133,7 +130,22 @@ function getProdutos(sessao){
   if(!lista.length) lista = ["Combo Básico Concursos"];
   return lista;
 }
-// CORREÇÃO IMAGEM: transforma link de imagem no meio do texto em <img>
+// CORREÇÃO: descobre o último produto comprado a partir dos docs
+function descobrirUltimoProduto(docs, todosProdutos){
+  if(!docs || !docs.length) return todosProdutos[todosProdutos.length - 1];
+  let ordenados = [...docs].sort((a,b) => {
+    let da = a.data().criado_em || a.data().data_compra || a.data().createdAt || a.data().data || 0;
+    let db = b.data().criado_em || b.data().data_compra || b.data().createdAt || b.data().data || 0;
+    // Se for Timestamp do Firebase, converte
+    if(da && da.toMillis) da = da.toMillis();
+    if(db && db.toMillis) db = db.toMillis();
+    return String(da).localeCompare(String(db));
+  });
+  let ultimoDoc = ordenados[ordenados.length - 1];
+  let prods = getProdutos(ultimoDoc.data());
+  if(prods.length) return prods[prods.length - 1];
+  return todosProdutos[todosProdutos.length - 1];
+}
 function formatarConteudo(texto){
   let t = String(texto || "");
   t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -151,8 +163,6 @@ async function buscarTodosAlunosPorEmail(email){
   return docs;
 }
 async function buscarAlunoPorEmail(email){ const docs = await buscarTodosAlunosPorEmail(email); return docs.length ? docs[0] : null; }
-
-// MENU LATERAL DE CURSOS
 window.abrirMenuCursos = function(){
   document.getElementById('sidebarCursos').classList.add('aberto');
   document.getElementById('overlayMenu').style.display='block';
@@ -187,7 +197,6 @@ function atualizarLabelCurso(){
   if(el) el.innerText = filtroProdutoAtual==="Todos" ? "Todos os cursos" : filtroProdutoAtual;
 }
 window.selecionarProduto = function(p){ filtroProdutoAtual=p; renderizarModulos(); atualizarLabelCurso(); }
-
 window.fazerReclamacao = function(){
   const emailDigitado = document.getElementById('loginUsuario') ? document.getElementById('loginUsuario').value.trim() : "";
   const email = alunoAtual ? alunoAtual.usuario : (emailDigitado || "não informado");
@@ -213,11 +222,11 @@ document.getElementById('btnEntrar').addEventListener('click', async () => {
     let todosProdutos = [];
     for(let d of docs){ let dados = d.data(); todosProdutos.push(...getProdutos(dados)); }
     todosProdutos = [...new Set(todosProdutos)];
+    let ultimoProduto = descobrirUltimoProduto(docs, todosProdutos);
     const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
     await updateDoc(doc(db,"alunos_aprovaja",docValido.id), { sessao_ativa: token });
-    const sessao = {...dadosValido, usuario: dadosValido.usuario || dadosValido.email || usuario, id: docValido.id, token_aparelho: token, produtos: todosProdutos, produto: todosProdutos.join(', ')};
+    const sessao = {...dadosValido, usuario: dadosValido.usuario || dadosValido.email || usuario, id: docValido.id, token_aparelho: token, produtos: todosProdutos, produto: todosProdutos.join(', '), ultimoProduto: ultimoProduto};
     localStorage.setItem('sessao_aprovaja', JSON.stringify(sessao));
-    filtroProdutoAtual = "Todos";
     mostrarConteudo(sessao);
   }catch(e){ msg.innerText='Erro: '+e.message; msg.style.display='block'; console.log(e); }
   btn.innerText='Entrar para Estudar →'; btn.disabled=false;
@@ -239,9 +248,10 @@ document.getElementById('btnRecuperar').addEventListener('click', async () => {
     const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
     await updateDoc(doc(db,"alunos_aprovaja",docs[0].id), { sessao_ativa: token });
     let todosProdutos = []; for(let d of docs){ todosProdutos.push(...getProdutos(d.data())); } todosProdutos = [...new Set(todosProdutos)];
-    const sessao = {...dados, senha: n1, usuario: dados.usuario || dados.email || email, id: docs[0].id, token_aparelho: token, produtos: todosProdutos, produto: todosProdutos.join(', ')};
+    let ultimoProduto = descobrirUltimoProduto(docs, todosProdutos);
+    const sessao = {...dados, senha: n1, usuario: dados.usuario || dados.email || email, id: docs[0].id, token_aparelho: token, produtos: todosProdutos, produto: todosProdutos.join(', '), ultimoProduto: ultimoProduto};
     localStorage.setItem('sessao_aprovaja', JSON.stringify(sessao));
-    document.getElementById('modalRecuperar').classList.add('hidden'); alert('Senha nova criada! Você já vai entrar.'); filtroProdutoAtual="Todos"; mostrarConteudo(sessao);
+    document.getElementById('modalRecuperar').classList.add('hidden'); alert('Senha nova criada! Você já vai entrar.'); mostrarConteudo(sessao);
   }catch(e){ msg.innerText='Erro: '+e.message; msg.style.display='block'; }
   btn.innerText='Criar nova senha e entrar'; btn.disabled=false;
 });
@@ -270,6 +280,12 @@ async function mostrarConteudo(sessao){
     modulosAtuais.push(...modsComRotulo);
   }
   modulosAtuais.forEach((m, idx) => m._idxOriginal = idx);
+  // CORREÇÃO PEDIDA: ao entrar, mostra SÓ o último produto comprado
+  if(sessao.ultimoProduto && produtos.includes(sessao.ultimoProduto)){
+    filtroProdutoAtual = sessao.ultimoProduto;
+  } else {
+    filtroProdutoAtual = produtos[produtos.length - 1];
+  }
   atualizarLabelCurso();
   renderizarModulos();
   renderizarBotoesCursos();
@@ -285,7 +301,7 @@ function renderizarModulos(){
     const iMod = mod._idxOriginal;
     const div = document.createElement('div'); div.className='modulo';
     const aulasHtml = mod.aulas.map((aula, iAula)=>{ const key = iMod+'-'+iAula; const checked = progressoSalvo[key] ? 'checked' : ''; const pdfBtn = aula.pdf ? `<button class="btn-pdf" onclick="window.open('${aula.pdf}','_blank')">📄 Abrir PDF</button>` : `<button class="btn-pdf" disabled>PDF em breve</button>`; const lerBtn = aula.textoCompleto ? `<button class="btn-pdf" style="background:#16a34a;margin-right:.4rem" onclick="abrirTexto(${iMod},${iAula})">📖 Ler</button>` : ''; return `<div class="aula"><input type="checkbox" ${checked} onchange="salvarProgresso('${key}', this.checked)"><div style="flex:1"><b>${aula.titulo}</b><small>${aula.desc || ''}</small></div><div style="display:flex">${lerBtn}${pdfBtn}</div></div>`; }).join('');
-    div.innerHTML = `<div class="modulo-topo" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display==='block' ? 'none' : 'block'">${mod.titulo}<span>▼</span></div><div class="aulas" style="display:block">${aulasHtml}</div>`;
+    div.innerHTML = `<div class="modulo-topo" onclick="let el=this.nextElementSibling; let aberto=el.style.display==='block'; document.querySelectorAll('#listaModulos .aulas').forEach(a=>a.style.display='none'); el.style.display = aberto ? 'none' : 'block';">${mod.titulo}<span>▼</span></div><div class="aulas" style="display:none">${aulasHtml}</div>`;
     container.appendChild(div);
   });
   atualizarProgresso();
@@ -314,7 +330,8 @@ if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){
       let todosProdutos = [];
       for(let d of docs){ todosProdutos.push(...getProdutos(d.data())); }
       todosProdutos = [...new Set(todosProdutos)];
-      const sessaoNova = {...sessaoSalva, produtos: todosProdutos, produto: todosProdutos.join(', ')};
+      let ultimoProduto = descobrirUltimoProduto(docs, todosProdutos);
+      const sessaoNova = {...sessaoSalva, produtos: todosProdutos, produto: todosProdutos.join(', '), ultimoProduto: ultimoProduto};
       localStorage.setItem('sessao_aprovaja', JSON.stringify(sessaoNova));
       mostrarConteudo(sessaoNova);
     }catch(e){ mostrarConteudo(sessaoSalva); }
