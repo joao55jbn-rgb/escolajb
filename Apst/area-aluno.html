@@ -44,7 +44,12 @@
   .sidebar-cursos{position:fixed;top:0;left:0;bottom:0;width:300px;max-width:85vw;background:#fff;z-index:999;padding:1.2rem;overflow-y:auto;transform:translateX(-100%);transition:.25s;box-shadow:10px 0 30px rgba(0,0,0,.2)}
   .sidebar-cursos.aberto{transform:translateX(0)}
      .cont7 { display: flex; justify-content: center; background: white; }
-  @media (max-width:600px){.container{max-width:100%!important;width:100%!important;padding:0!important;margin:0!important}#telaLogin{margin:.8rem}#telaLeitura .card{border:none!important;border-radius:0!important;box-shadow:none!important}}
+  /* NOVO: BARRA DE ZOOM */
+  .barra-zoom{position:sticky;top:0;z-index:50;display:flex;justify-content:flex-end;align-items:center;gap:.4rem;padding:.5rem 0;background:#f8fafc;margin-bottom:1rem}
+  .btn-zoom{background:#fff;border:1px solid #cbd5e1;color:#172554;padding:.55rem .8rem;border-radius:10px;font-weight:800;cursor:pointer;font-size:.95rem;box-shadow:0 2px 8px rgba(0,0,0,.06);min-width:44px}
+  .btn-zoom:active{transform:scale(.96)}
+  .zoom-info{background:#172554;color:#fff;padding:.55rem .7rem;border-radius:10px;font-weight:800;font-size:.85rem;min-width:52px;text-align:center}
+  @media (max-width:600px){.container{max-width:100%!important;width:100%!important;padding:0!important;margin:0!important}#telaLogin{margin:.8rem}#telaLeitura .card{border:none!important;border-radius:0!important;box-shadow:none!important}.barra-zoom{padding:.5rem .8rem}}
 </style>
 </head>
 <body>
@@ -95,6 +100,13 @@
     <div class="card" style="text-align:center;border-color:#fde68a"><p>😤 Teve algum problema? Reclama aqui que a gente resolve</p><br><button class="btn btn-reclamacao" onclick="fazerReclamacao()">⚠️ Fazer uma Reclamação</button></div>
   </div>
   <div id="telaLeitura" class="hidden">
+    <!-- NOVO: BOTÕES DE ZOOM NO TOPO DIREITO -->
+    <div class="barra-zoom">
+      <button class="btn-zoom" onclick="ajustarZoom(-0.12)" title="Diminuir letra">A-</button>
+      <span class="zoom-info" id="zoomInfo">100%</span>
+      <button class="btn-zoom" onclick="ajustarZoom(0.12)" title="Aumentar letra">A+</button>
+      <button class="btn-zoom" onclick="resetarZoom()" title="Voltar ao tamanho normal">↺</button>
+    </div>
     <button class="btn btn-outline" style="margin-bottom:1rem" onclick="voltarParaLista()">← Voltar para as aulas</button>
     <div class="card"><h2 class="leitura-titulo" id="leituraTitulo"></h2><p class="leitura-sub" id="leituraSub"></p><div class="leitura-conteudo" id="leituraConteudo"></div><br><button class="btn" onclick="concluirEVoltar()">✅ Concluir aula e voltar</button><br><br><button class="btn btn-outline" onclick="voltarParaLista()">← Voltar sem concluir</button></div>
   </div>
@@ -118,6 +130,26 @@ const CONTEUDO_PADRAO = {
   "Técnico de Enfermagem": [{ titulo: "🏥 Módulo 1 - Fundamentos", aulas: [{ titulo: "Sinais Vitais", desc: "Procedimentos", pdf: "" },{ titulo: "Anatomia Resumida", desc: "Sistemas", pdf: "" }]},{ titulo: "🏥 Módulo 2 - SUS e Ética", aulas: [{ titulo: "Legislação do SUS", desc: "Atualizada", pdf: "" },{ titulo: "Ética", desc: "Código comentado", pdf: "" },{ titulo: "Simulado Final", desc: "Com gabarito", pdf: "" }]}]
 };
 let alunoAtual = null; let modulosAtuais = []; let aulaAbertaKey = null; let filtroProdutoAtual = "Todos";
+
+// NOVO: CONTROLE DE ZOOM
+let tamanhoFonteLeitura = parseFloat(localStorage.getItem('zoom_leitura') || '1.02');
+function aplicarZoom(){
+  const el = document.getElementById('leituraConteudo');
+  if(el) el.style.fontSize = tamanhoFonteLeitura + 'rem';
+  const info = document.getElementById('zoomInfo');
+  if(info) info.innerText = Math.round(tamanhoFonteLeitura / 1.02 * 100) + '%';
+  localStorage.setItem('zoom_leitura', String(tamanhoFonteLeitura));
+}
+window.ajustarZoom = function(delta){
+  tamanhoFonteLeitura = Math.min(2.0, Math.max(0.8, tamanhoFonteLeitura + delta));
+  aplicarZoom();
+}
+window.resetarZoom = function(){
+  tamanhoFonteLeitura = 1.02;
+  aplicarZoom();
+}
+aplicarZoom();
+
 function normalizarSenha(s){ let t = String(s ?? "").trim().toLowerCase().replace(/[\s\-\(\)\+]/g,""); if(/^\d+$/.test(t) && t.startsWith("55") && t.length >= 12) t = t.slice(2); return t; }
 function normalizarEmail(s){ return String(s ?? "").trim().toLowerCase(); }
 function getProdutos(sessao){
@@ -130,13 +162,11 @@ function getProdutos(sessao){
   if(!lista.length) lista = ["Combo Básico Concursos"];
   return lista;
 }
-// CORREÇÃO: descobre o último produto comprado a partir dos docs
 function descobrirUltimoProduto(docs, todosProdutos){
   if(!docs || !docs.length) return todosProdutos[todosProdutos.length - 1];
   let ordenados = [...docs].sort((a,b) => {
     let da = a.data().criado_em || a.data().data_compra || a.data().createdAt || a.data().data || 0;
     let db = b.data().criado_em || b.data().data_compra || b.data().createdAt || b.data().data || 0;
-    // Se for Timestamp do Firebase, converte
     if(da && da.toMillis) da = da.toMillis();
     if(db && db.toMillis) db = db.toMillis();
     return String(da).localeCompare(String(db));
@@ -280,7 +310,6 @@ async function mostrarConteudo(sessao){
     modulosAtuais.push(...modsComRotulo);
   }
   modulosAtuais.forEach((m, idx) => m._idxOriginal = idx);
-  // CORREÇÃO PEDIDA: ao entrar, mostra SÓ o último produto comprado
   if(sessao.ultimoProduto && produtos.includes(sessao.ultimoProduto)){
     filtroProdutoAtual = sessao.ultimoProduto;
   } else {
@@ -306,7 +335,7 @@ function renderizarModulos(){
   });
   atualizarProgresso();
 }
-window.abrirTexto = function(iMod, iAula){ const mod = modulosAtuais.find(m => m._idxOriginal === iMod) || modulosAtuais[iMod]; const aula = mod.aulas[iAula]; aulaAbertaKey = iMod+'-'+iAula; document.getElementById('telaConteudo').classList.add('hidden'); document.getElementById('telaLeitura').classList.remove('hidden'); document.getElementById('leituraTitulo').innerText = aula.titulo; document.getElementById('leituraSub').innerText = mod.titulo + ' • ' + (aula.desc || ''); document.getElementById('leituraConteudo').innerHTML = formatarConteudo(aula.textoCompleto || aula.desc || ''); window.scrollTo({top:0}); }
+window.abrirTexto = function(iMod, iAula){ const mod = modulosAtuais.find(m => m._idxOriginal === iMod) || modulosAtuais[iMod]; const aula = mod.aulas[iAula]; aulaAbertaKey = iMod+'-'+iAula; document.getElementById('telaConteudo').classList.add('hidden'); document.getElementById('telaLeitura').classList.remove('hidden'); document.getElementById('leituraTitulo').innerText = aula.titulo; document.getElementById('leituraSub').innerText = mod.titulo + ' • ' + (aula.desc || ''); document.getElementById('leituraConteudo').innerHTML = formatarConteudo(aula.textoCompleto || aula.desc || ''); aplicarZoom(); window.scrollTo({top:0}); }
 window.voltarParaLista = function(){ document.getElementById('telaLeitura').classList.add('hidden'); document.getElementById('telaConteudo').classList.remove('hidden'); }
 window.concluirEVoltar = function(){ if(aulaAbertaKey) salvarProgresso(aulaAbertaKey, true); renderizarModulos(); voltarParaLista(); }
 window.salvarProgresso = function(key, valor){ const p = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}'); p[key]=valor; localStorage.setItem('progresso_'+alunoAtual.usuario, JSON.stringify(p)); atualizarProgresso(); }
