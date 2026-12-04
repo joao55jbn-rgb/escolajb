@@ -114,7 +114,7 @@
     <div class="card" style="max-width:400px;width:100%;margin:0"><h3>🔑 Recuperar senha por e-mail</h3><p>Digite seu e-mail de cadastro e crie uma senha nova.</p><br><label>Seu E-mail</label><input type="email" id="recEmail" placeholder="exemplo@gmail.com"><label>Nova senha</label><input type="text" id="recNovaSenha" placeholder="Crie uma senha nova"><label>Confirme a nova senha</label><input type="text" id="recNovaSenhaConf" placeholder="Digite novamente"><div class="erro" id="msgErroRec"></div><button class="btn" id="btnRecuperar">Criar nova senha e entrar</button><br><br><button class="btn btn-outline" onclick="document.getElementById('modalRecuperar').classList.add('hidden')">Cancelar</button></div>
   </div>
   <div id="modalReclamacao" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:1000">
-    <div class="card" style="max-width:400px;width:100%;margin:0;text-align:center"><div style="font-size:3rem">✅</div><h3 style="margin-top:.5rem">Reclamação registrada!</h3><p style="margin-top:.5rem;font-size:1rem;line-height:1.5">Você receberá um retorno da sua mensagem em até <b style="color:#334155">48 horas</b>.</p><p style="margin-top:1rem;font-size:.9rem;color:#94a3b8">Abrindo WhatsApp em <b id="contadorReclamacao" style="font-size:2rem;color:#334155">10</b> segundos...</p></div>
+    <div class="card" style="max-width:400px;width:100%;margin:0;text-align:center"><div style="font-size:3rem">✅</div><h3 style="margin-top:.5rem">Você está sendo redirecionado para nosso WhattsApp em alguns segundos</h3><p style="margin-top:.5rem;font-size:1rem;line-height:1.5">Você receberá o retorno da sua mensagem em até <b style="color:#334155">48 horas</b>.</p><p style="margin-top:1rem;font-size:.9rem;color:#94a3b8">Abrindo WhatsApp em <b id="contadorReclamacao" style="font-size:2rem;color:#334155">10</b> segundos...</p></div>
   </div>
 </main>
 <script type="module">
@@ -123,7 +123,7 @@ import { getFirestore, collection, getDocs, query, where, doc, updateDoc } from 
 const firebaseConfig = { apiKey: "AIzaSyOD3G6fQcsaBmzQUXjJYwFD19pvDHkGg", authDomain: "sistemajb-851ed.firebaseapp.com", projectId: "sistemajb-851ed", storageBucket: "sistemajb-851ed.firebasestorage.app", messagingSenderId: "451561597613", appId: "1:451561597613:web:10fbda857bd9c2ab33b424", measurementId: "G-9Q7883MJQT" };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-const NUMERO_WHATSAPP = "5598999999999";
+const NUMERO_WHATSAPP = "5598992015877";
 const CONTEUDO_PADRAO = {
   "Agente Administrativo": [{ titulo: "📘 Módulo 1 - Língua Portuguesa", aulas: [{ titulo: "Interpretação de Texto", desc: "Como acertar interpretação" },{ titulo: "Gramática Essencial", desc: "O que mais cai" },{ titulo: "Redação Oficial", desc: "Modelo pronto" }]},{ titulo: "🧮 Módulo 2 - Matemática e RLM", aulas: [{ titulo: "Porcentagem e Regra de Três", desc: "Passo a passo" },{ titulo: "Raciocínio Lógico do Zero", desc: "Do básico" }]},{ titulo: "💻 Módulo 3 - Informática + Direito", aulas: [{ titulo: "Windows, Word e Excel", desc: "O que a banca cobra" },{ titulo: "Direito Administrativo", desc: "Atos e servidores" },{ titulo: "Questões Comentadas", desc: "+250 questões" }]}],
   "Combo Básico Concursos": [{ titulo: "📘 Módulo 1 - Português", aulas: [{ titulo: "Português Completo", desc: "Teoria direta" },{ titulo: "Mapas Mentais", desc: "Revisão rápida" }]},{ titulo: "🧮 Módulo 2 - RLM + Informática", aulas: [{ titulo: "RLM do Zero", desc: "Do básico" },{ titulo: "Informática", desc: "Pacote Office" },{ titulo: "Caderno de Questões", desc: "Fixação" }]}],
@@ -233,7 +233,7 @@ window.fazerReclamacao = function(){
   const texto = `Olá! Quero fazer uma RECLAMAÇÃO.\n\nMeu e-mail: ${email}\nMeu produto: ${produto}\n\nMinha reclamação é: `;
   const linkWhats = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(texto)}`;
   document.getElementById('modalReclamacao').classList.remove('hidden');
-  let segundos = 10; const elContador = document.getElementById('contadorReclamacao'); elContador.innerText = segundos;
+  let segundos = 15; const elContador = document.getElementById('contadorReclamacao'); elContador.innerText = segundos;
   const intervalo = setInterval(() => { segundos--; elContador.innerText = segundos; if(segundos <= 0){ clearInterval(intervalo); document.getElementById('modalReclamacao').classList.add('hidden'); window.open(linkWhats, '_blank'); } }, 1000);
 };
 document.getElementById('btnEntrar').addEventListener('click', async () => {
