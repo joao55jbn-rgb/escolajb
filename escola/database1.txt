@@ -1,0 +1,3 @@
+# database1.txt - Banco de dados JB - 4 Turmas
+# Cada linha = 1 turma + 1 dia, criptografado
+# SÓ ADICIONA, NUNCA APAGA

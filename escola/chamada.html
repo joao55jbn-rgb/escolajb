@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chamada JB</title>
+<!-- ========= PARTE DE INSTALAR COMO APP - COPIADO DO SEU CHAT ========= -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0a7a42">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chamada JB">
+<!-- ================================================================ -->
+<style>
+  body{font-family:sans-serif;padding:12px;background:#f2f2f2;margin:0}
+  .caixa{background:white;padding:20px;border-radius:15px;max-width:500px;margin:auto}
+  input,select{width:100%;padding:13px;margin:7px 0;font-size:16px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}
+  button{width:100%;padding:14px;font-size:16px;border:none;border-radius:12px;background:#111;color:white;margin-top:10px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tbtn{padding:12px;border-radius:10px;border:2px solid #111;background:#fff;color:#111;font-weight:bold;text-align:center;cursor:pointer}
+  .tbtn.on{background:#111;color:#fff}
+  .aluno{background:#fff;padding:13px;margin:6px 0;border-radius:12px;display:flex;justify-content:space-between;border-left:8px solid green}
+  .aluno.f{border-left-color:red;background:#ffe5e5}
+  #telaChamada,#telaHistorico{display:none}
+  .card{background:#fff;padding:14px;border-radius:12px;margin:8px 0;cursor:pointer}
+  .det{display:none;margin-top:10px;border-top:1px solid #eee;padding-top:10px}
+  .det.on{display:block}
+  .verde{color:green}.vermelho{color:red;font-weight:bold}
+  .semana{color:#0a7a42;font-weight:bold;text-transform:capitalize}
+  #btn-instalar{display:none;width:100%;background:#ff9800;margin-top:15px;font-weight:bold}
+</style>
+</head>
+<body>
+
+<div id="telaLogin" class="caixa">
+  <h2 style="text-align:center">📒 Chamada JB</h2>
+  <input id="email" type="email" value="batista@jb.com">
+  <input id="senha" type="password" value="12345678">
+  <button onclick="entrar()">Entrar</button>
+  <button id="btn-instalar">📲 Instalar App</button>
+  <p id="erro" style="color:red;text-align:center"></p>
+  <p style="font-size:12px;text-align:center;color:#888">4 Turmas - 120 alunos<br>Salva no database1.txt</p>
+</div>
+
+<div id="telaChamada">
+  <h2 style="text-align:center">📒 Chamada</h2>
+  <p id="data" style="text-align:center"></p>
+  <div class="grid">
+    <div class="tbtn on" id="b6" onclick="trocar('6')">6º ANO</div>
+    <div class="tbtn" id="b7" onclick="trocar('7')">7º ANO</div>
+    <div class="tbtn" id="b8" onclick="trocar('8')">8º ANO</div>
+    <div class="tbtn" id="b9" onclick="trocar('9')">9º ANO</div>
+  </div>
+  <h3 id="tit" style="text-align:center">6º ANO</h3>
+  <div id="lista"></div>
+  <button onclick="irHistorico()" style="background:#0a7a42">📅 Ver Histórico</button>
+  <button onclick="salvarTXT()" style="background:blue">💾 Salvar no database1.txt</button>
+  <button onclick="sair()" style="background:#666">Sair</button>
+</div>
+
+<div id="telaHistorico">
+  <h2 style="text-align:center">📅 Histórico</h2>
+  <select id="filtro" onchange="irHistorico()">
+    <option value="">Todas as Turmas</option>
+    <option value="6">6º ANO</option>
+    <option value="7">7º ANO</option>
+    <option value="8">8º ANO</option>
+    <option value="9">9º ANO</option>
+  </select>
+  <input id="busca" placeholder="Buscar: 04/12/2026 ou sexta">
+  <button onclick="irHistorico()" style="background:#0a7a42">Buscar</button>
+  <p id="total" style="text-align:center;color:#666"></p>
+  <div id="hist"></div>
+  <button onclick="salvarTXT()" style="background:blue">💾 Salvar tudo no database1.txt</button>
+  <button onclick="voltar()">⬅ Voltar</button>
+</div>
+
+<script>
+// === 120 NOMES DIFERENTES ===
+let TURMAS={
+"6":["Alice Martins","Bruno Ferreira","Carla Souza","Daniel Lima","Eduarda Alves","Felipe Rocha","Gabriela Dias","Henrique Martins","Isabela Ferreira","João Pedro Santos","Karla Mendes","Lucas Oliveira","Maria Eduarda Costa","Nicolas Santos","Olivia Ribeiro","Pedro Henrique Lima","Quezia Cardoso","Rafael Barbosa","Sara Almeida","Thiago Pereira","Ursula Nunes","Vinicius Gomes","Wesley Araújo","Yasmin Carvalho","Zeca Moreira","Alice Pinto","Bernardo Freitas","Camila Ramos","Diego Teixeira","Elisa Monteiro"],
+"7":["Arthur Silva","Beatriz Costa","Cauã Rodrigues","Débora Santos","Enzo Gabriel","Fernanda Lima","Gustavo Henrique","Helena Castro","Igor Almeida","Julia Mendes","Kevin Souza","Larissa Oliveira","Matheus Ribeiro","Nayara Dias","Otávio Cardoso","Patrícia Gomes","Rafaela Nunes","Samuel Barbosa","Tatiane Rocha","Victor Hugo","Wanessa Freitas","Yan Lucas","Zara Pinto","Adriana Teixeira","Breno Monteiro","Cintia Araújo","Davi Carvalho","Ester Moreira","Fabio Santos","Giovana Lima"],
+"8":["Alisson Pereira","Bianca Alves","Carlos Eduardo","Dandara Ferreira","Emanuel Costa","Flávia Martins","Gabriel Souza","Hugo Lima","Ingrid Dias","Jonas Ribeiro","Karen Barbosa","Leonardo Almeida","Mirella Cardoso","Nathan Gomes","Paula Nunes","Renan Rocha","Sabrina Freitas","Tiago Santos","Valentina Pinto","William Teixeira","Ximena Monteiro","Yuri Araújo","Zuleide Carvalho","André Moreira","Bárbara Silva","Caio Costa","Daniela Rodrigues","Eduardo Santos","Fernanda Gabriel","Guilherme Lima"],
+"9":["Amanda Castro","Bryan Almeida","Camila Mendes","Denis Oliveira","Elena Ribeiro","Felipe Dias","Gisele Cardoso","Hector Gomes","Iara Nunes","Jorge Barbosa","Kelly Rocha","Leandro Freitas","Monalisa Santos","Noah Pinto","Priscila Teixeira","Quésia Monteiro","Ramon Araújo","Sofia Carvalho","Thais Moreira","Ubiratan Silva","Vera Costa","Wagner Rodrigues","Xavier Santos","Yago Lima","Zilda Gabriel","Alan Castro","Bruna Almeida","César Mendes","Diana Oliveira","Erick Ribeiro"]
+};
+function semana(dataStr){try{let p=dataStr.split("/");let d=new Date(parseInt(p[2]),parseInt(p[1])-1,parseInt(p[0]));return d.toLocaleDateString('pt-BR',{weekday:'long'});}catch(e){return "";}}
+function criptografar(texto,chave){let r="";for(let i=0;i<texto.length;i++)r+=String.fromCharCode(texto.charCodeAt(i)^chave.charCodeAt(i%chave.length));return btoa(unescape(encodeURIComponent(r)))}
+let SALT="JB_SALT_2026_X9kL2pQz";
+let turma="6";
+let hoje=new Date().toLocaleDateString('pt-BR');
+document.getElementById('data').innerHTML="Hoje: "+hoje+" - <span class='semana'>"+semana(hoje)+"</span>";
+
+// ===== INSTALAR COMO APP - IGUAL DO SEU CHAT =====
+let promptInstalar=null;
+window.addEventListener('beforeinstallprompt',(e)=>{
+  e.preventDefault();
+  promptInstalar=e;
+  document.getElementById('btn-instalar').style.display='block';
+});
+document.getElementById('btn-instalar').onclick=async()=>{
+  if(promptInstalar){promptInstalar.prompt();await promptInstalar.userChoice;promptInstalar=null;document.getElementById('btn-instalar').style.display='none';}
+};
+// Registra o Service Worker pra funcionar offline e instalar
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+// ================================================
+
+function entrar(){let e=document.getElementById('email').value.trim();let s=document.getElementById('senha').value.trim();if(e!=="batista@jb.com"||s!=="12345678"){document.getElementById('erro').innerText="Senha errada!";return;}document.getElementById('telaLogin').style.display="none";document.getElementById('telaChamada').style.display="block";mostrar();}
+function chave(t,d){return "JB_"+t+"_"+d;}
+function pegar(t,d){try{let v=localStorage.getItem(chave(t,d));if(!v)return[];return JSON.parse(v);}catch(e){return [];}}
+function salvar(t,d,lista){localStorage.setItem(chave(t,d), JSON.stringify(lista));}
+function trocar(n){turma=n;document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on'));document.getElementById('b'+n).classList.add('on');document.getElementById('tit').innerText=n+"º ANO";mostrar();}
+function mostrar(){let alunos=TURMAS[turma];let faltas=pegar(turma,hoje);let div=document.getElementById('lista');div.innerHTML="";for(let i=0;i<alunos.length;i++){let nome=alunos[i];let faltou=faltas.indexOf(nome)>-1;let el=document.createElement('div');el.className="aluno"+(faltou?" f":"");el.innerHTML="<span>"+nome+"</span><span>"+(faltou?"❌ FALTOU":"👆")+"</span>";el.onclick=function(){let f=pegar(turma,hoje);let idx=f.indexOf(nome);if(idx>-1)f.splice(idx,1);else f.push(nome);salvar(turma,hoje,f);mostrar();};div.appendChild(el);}}
+function irHistorico(){document.getElementById('telaChamada').style.display="none";document.getElementById('telaHistorico').style.display="block";let busca=(document.getElementById('busca').value||"").toLowerCase();let filtro=document.getElementById('filtro').value;let hist=document.getElementById('hist');hist.innerHTML="";let regs=[];for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&k.indexOf("JB_")===0){let resto=k.substring(3);let t=resto.charAt(0);let data=resto.substring(2);regs.push({t:t,data:data});}}regs.sort(function(a,b){let pa=a.data.split("/");let pb=b.data.split("/");let da=new Date(pa[2],pa[1]-1,pa[0]).getTime();let db=new Date(pb[2],pb[1]-1,pb[0]).getTime();return db-da;});if(filtro)regs=regs.filter(r=>r.t===filtro);if(busca)regs=regs.filter(r=>(r.data+" "+semana(r.data)+" "+r.t).toLowerCase().indexOf(busca)>-1);document.getElementById('total').innerText=regs.length+" chamadas";if(regs.length===0){hist.innerHTML="<p style='text-align:center'>Nenhuma chamada.</p>";return;}regs.forEach(function(reg){let alunos=TURMAS[reg.t];let faltas=pegar(reg.t,reg.data);let presentes=alunos.filter(a=>faltas.indexOf(a)===-1);let sem=semana(reg.data);let card=document.createElement('div');card.className="card";card.innerHTML="<b>📅 "+reg.data+" - <span class='semana'>"+sem+"</span> - "+reg.t+"º ANO</b><br><span style='font-size:14px'>❌ "+faltas.length+" faltas | ✅ "+presentes.length+" presentes</span><div class='det'><p><b class='vermelho'>❌ Faltaram:</b><br>"+(faltas.length?faltas.join(", "):"Ninguém")+"</p><p><b class='verde'>✅ Presentes:</b><br>"+presentes.join(", ")+"</p><button class='btnEditar' style='background:#eee;color:#111'>Editar esse dia</button></div>";card.onclick=function(e){if(e.target.className==='btnEditar'){turma=reg.t;hoje=reg.data;document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on'));document.getElementById('b'+turma).classList.add('on');document.getElementById('tit').innerText=turma+"º ANO";document.getElementById('data').innerHTML="Editando: "+hoje+" - <span class='semana'>"+semana(hoje)+"</span>";document.getElementById('telaHistorico').style.display="none";document.getElementById('telaChamada').style.display="block";mostrar();return;}card.querySelector('.det').classList.toggle('on');};hist.appendChild(card);});}
+function voltar(){hoje=new Date().toLocaleDateString('pt-BR');document.getElementById('data').innerHTML="Hoje: "+hoje+" - <span class='semana'>"+semana(hoje)+"</span>";document.getElementById('telaHistorico').style.display="none";document.getElementById('telaChamada').style.display="block";mostrar();}
+async function salvarTXT(){let faltas=pegar(turma,hoje);let obj={turma:turma+"º ANO",data:hoje,diaSemana:semana(hoje),faltas:faltas};let cripto=criptografar(JSON.stringify(obj),"batista@jb.com:12345678:"+SALT);try{await fetch("salvar.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cripto:cripto})});alert("✅ Salvo dentro do database1.txt!\n\n"+turma+"º ANO - "+hoje+" - "+semana(hoje)+"\n"+faltas.length+" faltas");}catch(e){alert("❌ Não consegui salvar no TXT. Precisa estar na hospedagem com o salvar.php.\n\nPor enquanto ficou salvo só no celular.");}}
+function sair(){location.reload();}
+</script>
+</body>
+</html>
