@@ -227,8 +227,25 @@ window.concluirEVoltar = function(){ if(aulaAbertaKey) salvarProgresso(aulaAbert
 window.salvarProgresso = function(key, valor){ const p = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}'); p[key]=valor; localStorage.setItem('progresso_'+alunoAtual.usuario, JSON.stringify(p)); atualizarProgresso(); }
 function atualizarProgresso(){ const p = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}'); let total=0, feitos=0; modulosAtuais.forEach((m,iMod)=> m.aulas.forEach((a,iAula)=>{ total++; if(p[iMod+'-'+iAula]) feitos++; })); const pct = total ? Math.round(feitos/total*100) : 0; document.getElementById('barraProgresso').style.width = pct+'%'; document.getElementById('textoProgresso').innerText = `Progresso: ${pct}% concluído (${feitos} de ${total} aulas)`; }
 window.sair = function(){ localStorage.removeItem('sessao_aprovaja'); location.reload(); }
-const sessaoSalva = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null');
-if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){ mostrarConteudo(sessaoSalva); }
-</script>
+
+ const sessaoSalva = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null');
+if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){
+  // NOVO: toda vez que abre, busca de novo no Firebase todos os documentos dela
+  // assim se você criou um Documento 2, 3, 4, ele aparece sozinho sem ela precisar sair
+  (async () => {
+    try{
+      const docs = await buscarTodosAlunosPorEmail(sessaoSalva.usuario);
+      if(!docs.length){ mostrarConteudo(sessaoSalva); return; }
+      let todosProdutos = [];
+      for(let d of docs){ todosProdutos.push(...getProdutos(d.data())); }
+      todosProdutos = [...new Set(todosProdutos)];
+      const sessaoNova = {...sessaoSalva, produtos: todosProdutos, produto: todosProdutos.join(', ')};
+      localStorage.setItem('sessao_aprovaja', JSON.stringify(sessaoNova));
+      mostrarConteudo(sessaoNova);
+    }catch(e){ mostrarConteudo(sessaoSalva); }
+  })();
+       }
+
+ </script>
 </body>
 </html>
