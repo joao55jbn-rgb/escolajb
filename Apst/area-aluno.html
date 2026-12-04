@@ -47,21 +47,16 @@
     <input type="email" id="loginUsuario" placeholder="exemplo@gmail.com">
     <label>Senha</label>
     <input type="text" id="loginSenha" placeholder="Sua senha">
-    <div style="text-align:right;margin-bottom:.8rem">
-      <button class="link-senha" onclick="abrirRecuperar()">Esqueci minha senha</button>
-    </div>
+    <div style="text-align:right;margin-bottom:.8rem"><button class="link-senha" onclick="abrirRecuperar()">Esqueci minha senha</button></div>
     <div class="erro" id="msgErroLogin"></div>
-    <button class="btn" id="btnEntrar">Entrar para Estudar →</button>
-    <br><br>
-    <button class="btn btn-outline" onclick="window.location.href='index.html'">← Voltar para comprar</button>
-    <br><br>
+    <button class="btn" id="btnEntrar">Entrar para Estudar →</button><br><br>
+    <button class="btn btn-outline" onclick="window.location.href='index.html'">← Voltar para comprar</button><br><br>
     <div style="text-align:center;border-top:1px dashed #e2e8f0;padding-top:1rem">
       <p style="margin-bottom:.7rem">😤 Teve algum problema? Reclama aqui que a gente resolve</p>
       <button class="btn btn-reclamacao" onclick="fazerReclamacao()">⚠️ Fazer uma Reclamação</button>
       <p style="margin-top:.5rem;font-size:.78rem">Não precisa de senha nem de login pra reclamar.</p>
     </div>
   </div>
-
   <div id="telaConteudo" class="hidden">
     <div class="card">
       <div class="topo-aluno">
@@ -73,51 +68,23 @@
     </div>
     <div id="listaModulos"></div>
     <div class="card" style="text-align:center"><p>💬 Dúvida? Fale com a gente</p><br><button class="btn" style="background:#25D366" onclick="window.open('https://wa.me/5598999999999?text=Preciso de ajuda na Área do Aluno','_blank')">Chamar no WhatsApp</button></div>
-    <div class="card" style="text-align:center;border-color:#fde68a">
-      <p>😤 Teve algum problema? Reclama aqui que a gente resolve</p><br>
-      <button class="btn btn-reclamacao" onclick="fazerReclamacao()">⚠️ Fazer uma Reclamação</button>
-    </div>
+    <div class="card" style="text-align:center;border-color:#fde68a"><p>😤 Teve algum problema? Reclama aqui que a gente resolve</p><br><button class="btn btn-reclamacao" onclick="fazerReclamacao()">⚠️ Fazer uma Reclamação</button></div>
   </div>
-
   <div id="telaLeitura" class="hidden">
     <button class="btn btn-outline" style="margin-bottom:1rem" onclick="voltarParaLista()">← Voltar para as aulas</button>
     <div class="card"><h2 class="leitura-titulo" id="leituraTitulo"></h2><p class="leitura-sub" id="leituraSub"></p><div class="leitura-conteudo" id="leituraConteudo"></div><br><button class="btn" onclick="concluirEVoltar()">✅ Concluir aula e voltar</button><br><br><button class="btn btn-outline" onclick="voltarParaLista()">← Voltar sem concluir</button></div>
   </div>
-
   <div id="modalRecuperar" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:999">
-    <div class="card" style="max-width:400px;width:100%;margin:0">
-      <h3>🔑 Recuperar senha por e-mail</h3><p>Digite seu e-mail de cadastro e crie uma senha nova.</p><br>
-      <label>Seu E-mail</label><input type="email" id="recEmail" placeholder="exemplo@gmail.com">
-      <label>Nova senha</label><input type="text" id="recNovaSenha" placeholder="Crie uma senha nova">
-      <label>Confirme a nova senha</label><input type="text" id="recNovaSenhaConf" placeholder="Digite novamente">
-      <div class="erro" id="msgErroRec"></div>
-      <button class="btn" id="btnRecuperar">Criar nova senha e entrar</button><br><br>
-      <button class="btn btn-outline" onclick="document.getElementById('modalRecuperar').classList.add('hidden')">Cancelar</button>
-    </div>
+    <div class="card" style="max-width:400px;width:100%;margin:0"><h3>🔑 Recuperar senha por e-mail</h3><p>Digite seu e-mail de cadastro e crie uma senha nova.</p><br><label>Seu E-mail</label><input type="email" id="recEmail" placeholder="exemplo@gmail.com"><label>Nova senha</label><input type="text" id="recNovaSenha" placeholder="Crie uma senha nova"><label>Confirme a nova senha</label><input type="text" id="recNovaSenhaConf" placeholder="Digite novamente"><div class="erro" id="msgErroRec"></div><button class="btn" id="btnRecuperar">Criar nova senha e entrar</button><br><br><button class="btn btn-outline" onclick="document.getElementById('modalRecuperar').classList.add('hidden')">Cancelar</button></div>
   </div>
-
   <div id="modalReclamacao" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:1000">
-    <div class="card" style="max-width:400px;width:100%;margin:0;text-align:center">
-      <div style="font-size:3rem">✅</div>
-      <h3 style="margin-top:.5rem">Reclamação registrada!</h3>
-      <p style="margin-top:.5rem;font-size:1rem;line-height:1.5">Você receberá um retorno da sua mensagem em até <b style="color:#334155">48 horas</b>.</p>
-      <p style="margin-top:1rem;font-size:.9rem;color:#94a3b8">Abrindo WhatsApp em <b id="contadorReclamacao" style="font-size:2rem;color:#334155">10</b> segundos...</p>
-    </div>
+    <div class="card" style="max-width:400px;width:100%;margin:0;text-align:center"><div style="font-size:3rem">✅</div><h3 style="margin-top:.5rem">Reclamação registrada!</h3><p style="margin-top:.5rem;font-size:1rem;line-height:1.5">Você receberá um retorno da sua mensagem em até <b style="color:#334155">48 horas</b>.</p><p style="margin-top:1rem;font-size:.9rem;color:#94a3b8">Abrindo WhatsApp em <b id="contadorReclamacao" style="font-size:2rem;color:#334155">10</b> segundos...</p></div>
   </div>
 </main>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, query, where, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyOD3G6fQcsaBmzQUXjJYwFD19pvDHkGg",
-  authDomain: "sistemajb-851ed.firebaseapp.com",
-  projectId: "sistemajb-851ed",
-  storageBucket: "sistemajb-851ed.firebasestorage.app",
-  messagingSenderId: "451561597613",
-  appId: "1:451561597613:web:10fbda857bd9c2ab33b424",
-  measurementId: "G-9Q7883MJQT"
-};
+const firebaseConfig = { apiKey: "AIzaSyOD3G6fQcsaBmzQUXjJYwFD19pvDHkGg", authDomain: "sistemajb-851ed.firebaseapp.com", projectId: "sistemajb-851ed", storageBucket: "sistemajb-851ed.firebasestorage.app", messagingSenderId: "451561597613", appId: "1:451561597613:web:10fbda857bd9c2ab33b424", measurementId: "G-9Q7883MJQT" };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const NUMERO_WHATSAPP = "5598999999999";
@@ -127,54 +94,42 @@ const CONTEUDO_PADRAO = {
   "Técnico de Enfermagem": [{ titulo: "🏥 Módulo 1 - Fundamentos", aulas: [{ titulo: "Sinais Vitais", desc: "Procedimentos", pdf: "" },{ titulo: "Anatomia Resumida", desc: "Sistemas", pdf: "" }]},{ titulo: "🏥 Módulo 2 - SUS e Ética", aulas: [{ titulo: "Legislação do SUS", desc: "Atualizada", pdf: "" },{ titulo: "Ética", desc: "Código comentado", pdf: "" },{ titulo: "Simulado Final", desc: "Com gabarito", pdf: "" }]}]
 };
 let alunoAtual = null; let modulosAtuais = []; let aulaAbertaKey = null;
-
-// NORMALIZA TUDO PRA ALUNO ANTIGO ENTRAR
-function normalizarSenha(s){
-  let t = String(s ?? "").trim().toLowerCase().replace(/[\s\-\(\)\+]/g,"");
-  if(/^\d+$/.test(t) && t.startsWith("55") && t.length >= 12) t = t.slice(2);
-  return t;
-}
+function normalizarSenha(s){ let t = String(s ?? "").trim().toLowerCase().replace(/[\s\-\(\)\+]/g,""); if(/^\d+$/.test(t) && t.startsWith("55") && t.length >= 12) t = t.slice(2); return t; }
 function normalizarEmail(s){ return String(s ?? "").trim().toLowerCase(); }
-async function buscarAlunoPorEmail(email){
-  const emailNorm = normalizarEmail(email);
-  // 1 - tenta do jeito normal
-  let snap = await getDocs(query(collection(db, "alunos_aprovaja"), where("usuario","==",emailNorm)));
-  if(!snap.empty) return snap.docs[0];
-  // 2 - tenta pelo campo email (aluno antigo pode estar como email e não usuario)
-  try{
-    let snap2 = await getDocs(query(collection(db, "alunos_aprovaja"), where("email","==",emailNorm)));
-    if(!snap2.empty) return snap2.docs[0];
-  }catch(e){}
-  // 3 - fallback: busca todos e compara sem maiúscula/espaço (resolve aluno antigo com e-mail salvo errado)
-  try{
-    let todos = await getDocs(collection(db, "alunos_aprovaja"));
-    for(let d of todos.docs){
-      let dados = d.data();
-      if(normalizarEmail(dados.usuario) === emailNorm || normalizarEmail(dados.email) === emailNorm) return d;
-    }
-  }catch(e){}
-  return null;
+
+// NOVO: junta todos os produtos de todos os documentos com o mesmo e-mail
+function getProdutos(sessao){
+  let lista = [];
+  if(Array.isArray(sessao.produtos)) lista.push(...sessao.produtos);
+  if(Array.isArray(sessao.produto)) lista.push(...sessao.produto);
+  else if(typeof sessao.produto === 'string' && sessao.produto.trim()) lista.push(...sessao.produto.split(',').map(s=>s.trim()).filter(Boolean));
+  if(sessao.produto2) lista.push(...String(sessao.produto2).split(',').map(s=>s.trim()).filter(Boolean));
+  lista = [...new Set(lista.map(s=>String(s).trim()).filter(Boolean))];
+  if(!lista.length) lista = ["Combo Básico Concursos"];
+  return lista;
 }
+// NOVO: busca TODOS os documentos com esse e-mail, não só o primeiro
+async function buscarTodosAlunosPorEmail(email){
+  const emailNorm = normalizarEmail(email);
+  let docs = [];
+  try{ let snap = await getDocs(query(collection(db, "alunos_aprovaja"), where("usuario","==",emailNorm))); docs.push(...snap.docs); }catch(e){}
+  try{ let snap2 = await getDocs(query(collection(db, "alunos_aprovaja"), where("email","==",emailNorm))); for(let d of snap2.docs){ if(!docs.find(x=>x.id===d.id)) docs.push(d); } }catch(e){}
+  if(!docs.length){
+    try{ let todos = await getDocs(collection(db, "alunos_aprovaja")); for(let d of todos.docs){ let dados = d.data(); if(normalizarEmail(dados.usuario)===emailNorm || normalizarEmail(dados.email)===emailNorm) docs.push(d); } }catch(e){}
+  }
+  return docs;
+}
+async function buscarAlunoPorEmail(email){ const docs = await buscarTodosAlunosPorEmail(email); return docs.length ? docs[0] : null; }
 
 window.fazerReclamacao = function(){
   const emailDigitado = document.getElementById('loginUsuario') ? document.getElementById('loginUsuario').value.trim() : "";
   const email = alunoAtual ? alunoAtual.usuario : (emailDigitado || "não informado");
-  const produto = alunoAtual ? (alunoAtual.produto || "Apostila") : "não informado";
+  const produto = alunoAtual ? getProdutos(alunoAtual).join(' + ') : "não informado";
   const texto = `Olá! Quero fazer uma RECLAMAÇÃO.\n\nMeu e-mail: ${email}\nMeu produto: ${produto}\n\nMinha reclamação é: `;
   const linkWhats = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(texto)}`;
   document.getElementById('modalReclamacao').classList.remove('hidden');
-  let segundos = 10;
-  const elContador = document.getElementById('contadorReclamacao');
-  elContador.innerText = segundos;
-  const intervalo = setInterval(() => {
-    segundos--;
-    elContador.innerText = segundos;
-    if(segundos <= 0){
-      clearInterval(intervalo);
-      document.getElementById('modalReclamacao').classList.add('hidden');
-      window.open(linkWhats, '_blank');
-    }
-  }, 1000);
+  let segundos = 10; const elContador = document.getElementById('contadorReclamacao'); elContador.innerText = segundos;
+  const intervalo = setInterval(() => { segundos--; elContador.innerText = segundos; if(segundos <= 0){ clearInterval(intervalo); document.getElementById('modalReclamacao').classList.add('hidden'); window.open(linkWhats, '_blank'); } }, 1000);
 };
 
 document.getElementById('btnEntrar').addEventListener('click', async () => {
@@ -184,80 +139,75 @@ document.getElementById('btnEntrar').addEventListener('click', async () => {
   if(!usuario.includes('@') || senhaDigitada.length < 4){ msg.innerText='❌ Preencha e-mail e senha.'; msg.style.display='block'; return; }
   const btn = document.getElementById('btnEntrar'); btn.innerText='Verificando...'; btn.disabled=true;
   try{
-    const d = await buscarAlunoPorEmail(usuario);
-    if(!d){ msg.innerText='❌ E-mail não encontrado. Tenta recuperar a senha ou fala no WhatsApp.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
-    const dados = d.data();
-    // Compara senha normalizada: aceita +55, traço, espaço, número ou texto
-    if(normalizarSenha(dados.senha) !== normalizarSenha(senhaDigitada)){
-      msg.innerText='❌ Senha errada. Clica em "Esqueci minha senha" pra criar uma nova.';
-      msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return;
-    }
+    const docs = await buscarTodosAlunosPorEmail(usuario);
+    if(!docs.length){ msg.innerText='❌ E-mail não encontrado. Tenta recuperar a senha ou fala no WhatsApp.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
+    // Aceita a senha se bater com QUALQUER um dos documentos dela
+    let docValido = null; let dadosValido = null;
+    for(let d of docs){ let dados = d.data(); if(normalizarSenha(dados.senha) === normalizarSenha(senhaDigitada)){ docValido = d; dadosValido = dados; break; } }
+    if(!docValido){ msg.innerText='❌ Senha errada. Clica em "Esqueci minha senha" pra criar uma nova.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
+    // Junta os produtos de TODOS os documentos dela
+    let todosProdutos = [];
+    for(let d of docs){ let dados = d.data(); todosProdutos.push(...getProdutos(dados)); }
+    todosProdutos = [...new Set(todosProdutos)];
     const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
-    await updateDoc(doc(db,"alunos_aprovaja",d.id), { sessao_ativa: token });
-    const sessao = {...dados, usuario: dados.usuario || dados.email || usuario, id: d.id, token_aparelho: token};
+    await updateDoc(doc(db,"alunos_aprovaja",docValido.id), { sessao_ativa: token });
+    const sessao = {...dadosValido, usuario: dadosValido.usuario || dadosValido.email || usuario, id: docValido.id, token_aparelho: token, produtos: todosProdutos, produto: todosProdutos.join(', ')};
     localStorage.setItem('sessao_aprovaja', JSON.stringify(sessao));
     mostrarConteudo(sessao);
   }catch(e){ msg.innerText='Erro: '+e.message; msg.style.display='block'; console.log(e); }
   btn.innerText='Entrar para Estudar →'; btn.disabled=false;
 });
 
-window.abrirRecuperar = function(){
-  const emailLogin = document.getElementById('loginUsuario').value.trim();
-  if(emailLogin) document.getElementById('recEmail').value = emailLogin;
-  document.getElementById('msgErroRec').style.display='none';
-  document.getElementById('modalRecuperar').classList.remove('hidden');
-}
+window.abrirRecuperar = function(){ const emailLogin = document.getElementById('loginUsuario').value.trim(); if(emailLogin) document.getElementById('recEmail').value = emailLogin; document.getElementById('msgErroRec').style.display='none'; document.getElementById('modalRecuperar').classList.remove('hidden'); }
 
 document.getElementById('btnRecuperar').addEventListener('click', async () => {
   const email = normalizarEmail(document.getElementById('recEmail').value);
-  const n1 = document.getElementById('recNovaSenha').value.trim();
-  const n2 = document.getElementById('recNovaSenhaConf').value.trim();
+  const n1 = document.getElementById('recNovaSenha').value.trim(); const n2 = document.getElementById('recNovaSenhaConf').value.trim();
   const msg = document.getElementById('msgErroRec'); msg.style.display='none';
   if(!email.includes('@')){ msg.innerText='❌ Digite seu e-mail.'; msg.style.display='block'; return; }
   if(n1.length < 4){ msg.innerText='❌ Senha muito curta, coloca pelo menos 4 letras/números.'; msg.style.display='block'; return; }
   if(n1 !== n2){ msg.innerText='❌ As senhas novas não conferem.'; msg.style.display='block'; return; }
   const btn = document.getElementById('btnRecuperar'); btn.innerText='Verificando...'; btn.disabled=true;
   try{
-    const d = await buscarAlunoPorEmail(email);
-    if(!d){ msg.innerText='❌ E-mail não encontrado. Você ainda não teve conta criada. Fale no WhatsApp.'; msg.style.display='block'; btn.innerText='Criar nova senha e entrar'; btn.disabled=false; return; }
-    const dados = d.data();
-    await updateDoc(doc(db,"alunos_aprovaja",d.id), { senha: n1, usuario: dados.usuario || dados.email || email });
+    const docs = await buscarTodosAlunosPorEmail(email);
+    if(!docs.length){ msg.innerText='❌ E-mail não encontrado. Você ainda não teve conta criada. Fale no WhatsApp.'; msg.style.display='block'; btn.innerText='Criar nova senha e entrar'; btn.disabled=false; return; }
+    // Atualiza a senha em TODOS os documentos dela pra não travar
+    for(let d of docs){ await updateDoc(doc(db,"alunos_aprovaja",d.id), { senha: n1 }); }
+    const dados = docs[0].data();
     const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
-    await updateDoc(doc(db,"alunos_aprovaja",d.id), { sessao_ativa: token });
-    const sessao = {...dados, senha: n1, usuario: dados.usuario || dados.email || email, id: d.id, token_aparelho: token};
+    await updateDoc(doc(db,"alunos_aprovaja",docs[0].id), { sessao_ativa: token });
+    let todosProdutos = []; for(let d of docs){ todosProdutos.push(...getProdutos(d.data())); } todosProdutos = [...new Set(todosProdutos)];
+    const sessao = {...dados, senha: n1, usuario: dados.usuario || dados.email || email, id: docs[0].id, token_aparelho: token, produtos: todosProdutos, produto: todosProdutos.join(', ')};
     localStorage.setItem('sessao_aprovaja', JSON.stringify(sessao));
-    document.getElementById('modalRecuperar').classList.add('hidden');
-    alert('Senha nova criada! Você já vai entrar.');
-    mostrarConteudo(sessao);
+    document.getElementById('modalRecuperar').classList.add('hidden'); alert('Senha nova criada! Você já vai entrar.'); mostrarConteudo(sessao);
   }catch(e){ msg.innerText='Erro: '+e.message; msg.style.display='block'; }
   btn.innerText='Criar nova senha e entrar'; btn.disabled=false;
 });
 
 async function mostrarConteudo(sessao){
   alunoAtual = sessao;
-  document.getElementById('telaLogin').classList.add('hidden');
-  document.getElementById('telaConteudo').classList.remove('hidden');
-  document.getElementById('telaLeitura').classList.add('hidden');
+  document.getElementById('telaLogin').classList.add('hidden'); document.getElementById('telaConteudo').classList.remove('hidden'); document.getElementById('telaLeitura').classList.add('hidden');
+  const produtos = getProdutos(sessao);
   document.getElementById('headerSub').innerText = 'Bem-vindo(a), '+sessao.usuario;
-  document.getElementById('emailAluno').innerText = sessao.usuario + ' • Produto: ' + (sessao.produto || 'Apostila');
-  document.getElementById('nomeProduto').innerText = sessao.produto || 'Apostila AprovaJá';
-  modulosAtuais = CONTEUDO_PADRAO[sessao.produto] || CONTEUDO_PADRAO["Combo Básico Concursos"];
-  try{
-    const qProd = query(collection(db, "produtos_aprovaja"), where("nome","==",sessao.produto));
-    const snapProd = await getDocs(qProd);
-    if(!snapProd.empty){
-      const dadosProd = snapProd.docs[0].data();
-      if(dadosProd.modulos){
-        if(Array.isArray(dadosProd.modulos)) modulosAtuais = dadosProd.modulos;
-        else {
-          modulosAtuais = Object.entries(dadosProd.modulos).map(([nomeMateria, aulasObj], idx) => {
-            const aulas = Object.entries(aulasObj || {}).map(([nomeAula, texto]) => ({ titulo: nomeAula, desc: typeof texto === 'string' ? texto.slice(0,120)+'...' : (texto?.desc || ''), textoCompleto: typeof texto === 'string' ? texto : (texto?.texto || texto?.desc || ''), pdf: typeof texto === 'object' ? (texto?.pdf || '') : '' }));
-            return { titulo: `📘 Módulo ${idx+1} - ${nomeMateria}`, aulas };
-          });
+  document.getElementById('emailAluno').innerText = sessao.usuario + ' • Produto: ' + produtos.join(' + ');
+  document.getElementById('nomeProduto').innerText = produtos.join(' + ');
+  modulosAtuais = [];
+  for(const nomeProd of produtos){
+    let mods = CONTEUDO_PADRAO[nomeProd] || CONTEUDO_PADRAO["Combo Básico Concursos"];
+    try{
+      const qProd = query(collection(db, "produtos_aprovaja"), where("nome","==",nomeProd));
+      const snapProd = await getDocs(qProd);
+      if(!snapProd.empty){
+        const dadosProd = snapProd.docs[0].data();
+        if(dadosProd.modulos){
+          if(Array.isArray(dadosProd.modulos)) mods = dadosProd.modulos;
+          else { mods = Object.entries(dadosProd.modulos).map(([nomeMateria, aulasObj], idx) => { const aulas = Object.entries(aulasObj || {}).map(([nomeAula, texto]) => ({ titulo: nomeAula, desc: typeof texto === 'string' ? texto.slice(0,120)+'...' : (texto?.desc || ''), textoCompleto: typeof texto === 'string' ? texto : (texto?.texto || texto?.desc || ''), pdf: typeof texto === 'object' ? (texto?.pdf || '') : '' })); return { titulo: `📘 Módulo ${idx+1} - ${nomeMateria}`, aulas }; }); }
         }
       }
-    }
-  }catch(e){}
+    }catch(e){}
+    const modsComRotulo = mods.map(m => ({ ...m, titulo: produtos.length > 1 ? `[${nomeProd}] ${m.titulo}` : m.titulo }));
+    modulosAtuais.push(...modsComRotulo);
+  }
   renderizarModulos();
 }
 function renderizarModulos(){
@@ -265,12 +215,7 @@ function renderizarModulos(){
   const progressoSalvo = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}');
   modulosAtuais.forEach((mod, iMod)=>{
     const div = document.createElement('div'); div.className='modulo';
-    const aulasHtml = mod.aulas.map((aula, iAula)=>{
-      const key = iMod+'-'+iAula; const checked = progressoSalvo[key] ? 'checked' : '';
-      const pdfBtn = aula.pdf ? `<button class="btn-pdf" onclick="window.open('${aula.pdf}','_blank')">📄 Abrir PDF</button>` : `<button class="btn-pdf" disabled>PDF em breve</button>`;
-      const lerBtn = aula.textoCompleto ? `<button class="btn-pdf" style="background:#16a34a;margin-right:.4rem" onclick="abrirTexto(${iMod},${iAula})">📖 Ler</button>` : '';
-      return `<div class="aula"><input type="checkbox" ${checked} onchange="salvarProgresso('${key}', this.checked)"><div style="flex:1"><b>${aula.titulo}</b><small>${aula.desc || ''}</small></div><div style="display:flex">${lerBtn}${pdfBtn}</div></div>`;
-    }).join('');
+    const aulasHtml = mod.aulas.map((aula, iAula)=>{ const key = iMod+'-'+iAula; const checked = progressoSalvo[key] ? 'checked' : ''; const pdfBtn = aula.pdf ? `<button class="btn-pdf" onclick="window.open('${aula.pdf}','_blank')">📄 Abrir PDF</button>` : `<button class="btn-pdf" disabled>PDF em breve</button>`; const lerBtn = aula.textoCompleto ? `<button class="btn-pdf" style="background:#16a34a;margin-right:.4rem" onclick="abrirTexto(${iMod},${iAula})">📖 Ler</button>` : ''; return `<div class="aula"><input type="checkbox" ${checked} onchange="salvarProgresso('${key}', this.checked)"><div style="flex:1"><b>${aula.titulo}</b><small>${aula.desc || ''}</small></div><div style="display:flex">${lerBtn}${pdfBtn}</div></div>`; }).join('');
     div.innerHTML = `<div class="modulo-topo" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display==='block' ? 'none' : 'block'">${mod.titulo}<span>▼</span></div><div class="aulas" style="display:${iMod===0?'block':'none'}">${aulasHtml}</div>`;
     container.appendChild(div);
   });
@@ -286,4 +231,4 @@ const sessaoSalva = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null'
 if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){ mostrarConteudo(sessaoSalva); }
 </script>
 </body>
- </html>
+</html>
