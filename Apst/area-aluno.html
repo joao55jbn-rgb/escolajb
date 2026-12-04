@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Área do Aluno - AprovaJá</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#172554">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AprovaJá">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,Arial,sans-serif}
   body{background:#f8fafc;color:#1e293b}
@@ -52,9 +60,27 @@
   .btn-zoom:active{transform:scale(.96)}
   .zoom-info{background:#172554;color:#fff;padding:.55rem .7rem;border-radius:10px;font-weight:800;font-size:.85rem;min-width:52px;text-align:center}
   @media (max-width:600px){.container{max-width:100%!important;width:100%!important;padding:0!important;margin:0!important}#telaLogin{margin:.8rem}#telaLeitura .card{border:none!important;border-radius:0!important;box-shadow:none!important}.barra-zoom{padding:.5rem .8rem}}
+  #bloqueio-iphone{position:fixed;inset:0;background:#fff;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
+  #bloqueio-iphone h2{margin:15px 0 8px;color:#172554;font-size:1.4rem}
+  #bloqueio-iphone p{color:#64748b;line-height:1.6;font-size:.95rem}
+  .btn-bloqueio-wpp{background:#25D366;color:#fff;text-decoration:none;padding:14px 20px;border-radius:10px;font-weight:800;display:block;width:100%;max-width:320px;box-sizing:border-box;margin-top:20px}
+  /* INSTALAR APP - vindo do Chat */
+  #btn-instalar{display:none;width:100%;background:#ff9800;color:#fff;border:none;padding:.95rem;border-radius:10px;font-weight:800;font-size:1rem;cursor:pointer;margin-bottom:.8rem}
+  #modal-instalar-android{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1001;display:none;align-items:flex-end;justify-content:center}
+  #modal-instalar-android > div{background:#fff;width:100%;max-width:420px;padding:22px;border-radius:20px 20px 0 0;text-align:center}
+  .passo-instalar{text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:8px 0;font-size:15px;line-height:1.4}
+  .passo-instalar b{color:#172554}
 </style>
 </head>
 <body>
+
+<div id="bloqueio-iphone">
+  <div style="font-size:60px">📱</div>
+  <h2>Esse app é só para Android</h2>
+  <p>Por enquanto a Área do Aluno não funciona no iPhone.<br>Use um celular Android para entrar.<br>Se não tiver, fala com a gente no WhatsApp.</p>
+  <a class="btn-bloqueio-wpp" href="https://wa.me/5598992015877?text=Ol%C3%A1!%20Meu%20celular%20%C3%A9%20iPhone%2C%20como%20fa%C3%A7o%20pra%20usar%20a%20%C3%81rea%20do%20Aluno%3F">💬 Falar no WhatsApp</a>
+</div>
+
 <header style="display: none";><h1>🎓 AprovaJá - Área do Aluno</h1><p id="headerSub">Entre para ver seu conteúdo</p></header>
 <div class="cont7"><img src="apst46.jpg" alt="" width="50%"></div>
 <div id="overlayMenu" class="overlay-menu" onclick="fecharMenuCursos()"></div>
@@ -80,6 +106,8 @@
     <div style="text-align:right;margin-bottom:.8rem"><button class="link-senha" onclick="abrirRecuperar()">Esqueci minha senha</button></div>
     <div class="erro" id="msgErroLogin"></div>
     <button class="btn" id="btnEntrar">Entrar para Estudar →</button><br><br>
+    <!-- BOTÃO INSTALAR - igual do Chat -->
+    <button id="btn-instalar">📲 Instalar App</button>
     <button class="btn btn-outline" onclick="window.location.href='index.html'">← Voltar para comprar</button><br><br>
     <div style="text-align:center;border-top:1px dashed #e2e8f0;padding-top:1rem">
       <p style="margin-bottom:.7rem">😤 Teve algum problema? Reclama aqui que a gente resolve</p>
@@ -117,6 +145,61 @@
     <div class="card" style="max-width:400px;width:100%;margin:0;text-align:center"><div style="font-size:3rem">✅</div><h3 style="margin-top:.5rem">Você está sendo redirecionado para nosso WhattsApp em alguns segundos</h3><p style="margin-top:.5rem;font-size:1rem;line-height:1.5">Você receberá o retorno da sua mensagem em até <b style="color:#334155">48 horas</b>.</p><p style="margin-top:1rem;font-size:.9rem;color:#94a3b8">Abrindo WhatsApp em <b id="contadorReclamacao" style="font-size:2rem;color:#334155">10</b> segundos...</p></div>
   </div>
 </main>
+
+<!-- MODAL INSTALAR ANDROID -->
+<div id="modal-instalar-android" onclick="if(event.target.id==='modal-instalar-android') this.style.display='none'">
+  <div>
+    <h3 style="margin:0 0 5px">📲 Instalar o AprovaJá</h3>
+    <p style="color:#64748b;font-size:14px;margin:0 0 10px">Instala igual um app pra entrar mais rápido:</p>
+    <div class="passo-instalar"><b>1.</b> Toque nos <b>3 pontinhos ⋮</b> lá em cima no Chrome</div>
+    <div class="passo-instalar"><b>2.</b> Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></div>
+    <div class="passo-instalar"><b>3.</b> Toque em <b>Instalar</b></div>
+    <button class="btn" onclick="document.getElementById('modal-instalar-android').style.display='none'">Entendi 👍</button>
+  </div>
+</div>
+
+<script>
+  // BLOQUEIO iPHONE + INSTALAR - vindo do Chat
+  (function(){
+    var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if(isIOS){
+      document.getElementById('bloqueio-iphone').style.display = 'flex';
+      var main = document.querySelector('main');
+      if(main) main.style.display = 'none';
+      var cont7 = document.querySelector('.cont7');
+      if(cont7) cont7.style.display = 'none';
+      return; // iPhone bloqueado, nem mostra instalar
+    }
+    // ANDROID: lógica de instalar igual do Chat
+    var promptInstalar = null;
+    var isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+    var btnInstalar = document.getElementById('btn-instalar');
+    if(isStandalone){
+      btnInstalar.style.display = 'none';
+    }
+    window.addEventListener('beforeinstallprompt', function(e){
+      e.preventDefault();
+      promptInstalar = e;
+      btnInstalar.style.display = 'block';
+    });
+    // Se depois de 3s não apareceu o prompt automático, mostra o botão com tutorial manual
+    setTimeout(function(){
+      if(!isStandalone && btnInstalar.style.display !== 'block'){
+        btnInstalar.style.display = 'block';
+      }
+    }, 3000);
+    btnInstalar.onclick = async function(){
+      if(promptInstalar){
+        promptInstalar.prompt();
+        await promptInstalar.userChoice;
+        promptInstalar = null;
+        btnInstalar.style.display = 'none';
+      } else {
+        document.getElementById('modal-instalar-android').style.display = 'flex';
+      }
+    };
+  })();
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, query, where, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
