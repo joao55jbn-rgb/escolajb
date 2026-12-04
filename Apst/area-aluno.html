@@ -34,11 +34,33 @@
   .leitura-titulo{font-size:1.5rem;color:#172554;margin-bottom:.3rem}
   .leitura-sub{color:#64748b;font-size:.9rem;margin-bottom:1.2rem}
   .leitura-conteudo{white-space:pre-wrap;line-height:1.75;color:#1e293b;font-size:1.02rem}
+  .btn-menu-cursos{background:#172554;color:#fff;border:none;padding:.7rem 1.1rem;border-radius:10px;font-weight:800;cursor:pointer;font-size:.9rem}
+  .btn-produto-lateral{width:100%;text-align:left;background:#f8fafc;border:1px solid #e2e8f0;padding:.9rem;border-radius:12px;font-weight:700;cursor:pointer;font-size:.95rem;margin-bottom:.6rem;color:#172554}
+  .btn-produto-lateral.ativo{background:#172554;color:#fff;border-color:#172554}
+  .btn-produto-lateral small{display:block;font-weight:400;color:#64748b;margin-top:.2rem;font-size:.8rem}
+  .btn-produto-lateral.ativo small{color:#cbd5e1}
+  .overlay-menu{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:998;display:none}
+  .sidebar-cursos{position:fixed;top:0;left:0;bottom:0;width:300px;max-width:85vw;background:#fff;z-index:999;padding:1.2rem;overflow-y:auto;transform:translateX(-100%);transition:.25s;box-shadow:10px 0 30px rgba(0,0,0,.2)}
+  .sidebar-cursos.aberto{transform:translateX(0)}
   @media (max-width:600px){.container{max-width:100%!important;width:100%!important;padding:0!important;margin:0!important}#telaLogin{margin:.8rem}#telaLeitura .card{border:none!important;border-radius:0!important;box-shadow:none!important}}
 </style>
 </head>
 <body>
 <header><h1>🎓 AprovaJá - Área do Aluno</h1><p id="headerSub">Entre para ver seu conteúdo</p></header>
+
+<div id="overlayMenu" class="overlay-menu" onclick="fecharMenuCursos()"></div>
+<div id="sidebarCursos" class="sidebar-cursos">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+    <h3 style="margin:0">📚 Meus Cursos</h3>
+    <button class="btn btn-outline" style="width:auto;padding:.4rem .8rem" onclick="fecharMenuCursos()">✕</button>
+  </div>
+  <p style="color:#64748b;font-size:.85rem;margin-bottom:1rem">Clique em um curso para ver só as aulas dele.</p>
+  <div id="listaBotoesCursos"></div>
+  <div style="border-top:1px dashed #e2e8f0;margin-top:1rem;padding-top:1rem">
+    <button class="btn btn-outline" onclick="fecharMenuCursos();sair()">Sair</button>
+  </div>
+</div>
+
 <main class="container">
   <div id="telaLogin" class="card">
     <h3>🔐 Entrar na Área do Aluno</h3>
@@ -61,8 +83,9 @@
     <div class="card">
       <div class="topo-aluno">
         <div><span class="selo-produto" id="nomeProduto">-</span><h3>Olá! 👋</h3><p id="emailAluno">-</p></div>
-        <div style="display:flex;gap:.5rem"><button class="btn btn-outline" style="width:auto;padding:.6rem 1rem" onclick="sair()">Sair</button></div>
+        <div style="display:flex;gap:.5rem"><button class="btn-menu-cursos" onclick="abrirMenuCursos()">☰ Meus Cursos</button><button class="btn btn-outline" style="width:auto;padding:.6rem 1rem" onclick="sair()">Sair</button></div>
       </div>
+      <div style="margin-top:1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:.8rem;font-size:.9rem">📚 <b id="cursoAtualLabel">Todos os cursos</b> <span style="color:#64748b">• Clique em ☰ Meus Cursos para trocar de curso</span></div>
       <div class="barra"><div class="barra-fill" id="barraProgresso"></div></div>
       <p id="textoProgresso" style="font-size:.85rem;font-weight:700">Progresso: 0% concluído</p>
     </div>
@@ -93,11 +116,9 @@ const CONTEUDO_PADRAO = {
   "Combo Básico Concursos": [{ titulo: "📘 Módulo 1 - Português", aulas: [{ titulo: "Português Completo", desc: "Teoria direta", pdf: "" },{ titulo: "Mapas Mentais", desc: "Revisão rápida", pdf: "" }]},{ titulo: "🧮 Módulo 2 - RLM + Informática", aulas: [{ titulo: "RLM do Zero", desc: "Do básico", pdf: "" },{ titulo: "Informática", desc: "Pacote Office", pdf: "" },{ titulo: "Caderno de Questões", desc: "Fixação", pdf: "" }]}],
   "Técnico de Enfermagem": [{ titulo: "🏥 Módulo 1 - Fundamentos", aulas: [{ titulo: "Sinais Vitais", desc: "Procedimentos", pdf: "" },{ titulo: "Anatomia Resumida", desc: "Sistemas", pdf: "" }]},{ titulo: "🏥 Módulo 2 - SUS e Ética", aulas: [{ titulo: "Legislação do SUS", desc: "Atualizada", pdf: "" },{ titulo: "Ética", desc: "Código comentado", pdf: "" },{ titulo: "Simulado Final", desc: "Com gabarito", pdf: "" }]}]
 };
-let alunoAtual = null; let modulosAtuais = []; let aulaAbertaKey = null;
+let alunoAtual = null; let modulosAtuais = []; let aulaAbertaKey = null; let filtroProdutoAtual = "Todos";
 function normalizarSenha(s){ let t = String(s ?? "").trim().toLowerCase().replace(/[\s\-\(\)\+]/g,""); if(/^\d+$/.test(t) && t.startsWith("55") && t.length >= 12) t = t.slice(2); return t; }
 function normalizarEmail(s){ return String(s ?? "").trim().toLowerCase(); }
-
-// NOVO: junta todos os produtos de todos os documentos com o mesmo e-mail
 function getProdutos(sessao){
   let lista = [];
   if(Array.isArray(sessao.produtos)) lista.push(...sessao.produtos);
@@ -108,7 +129,6 @@ function getProdutos(sessao){
   if(!lista.length) lista = ["Combo Básico Concursos"];
   return lista;
 }
-// NOVO: busca TODOS os documentos com esse e-mail, não só o primeiro
 async function buscarTodosAlunosPorEmail(email){
   const emailNorm = normalizarEmail(email);
   let docs = [];
@@ -121,6 +141,42 @@ async function buscarTodosAlunosPorEmail(email){
 }
 async function buscarAlunoPorEmail(email){ const docs = await buscarTodosAlunosPorEmail(email); return docs.length ? docs[0] : null; }
 
+// MENU LATERAL DE CURSOS
+window.abrirMenuCursos = function(){
+  document.getElementById('sidebarCursos').classList.add('aberto');
+  document.getElementById('overlayMenu').style.display='block';
+  renderizarBotoesCursos();
+}
+window.fecharMenuCursos = function(){
+  document.getElementById('sidebarCursos').classList.remove('aberto');
+  document.getElementById('overlayMenu').style.display='none';
+}
+function renderizarBotoesCursos(){
+  const box = document.getElementById('listaBotoesCursos'); if(!box || !alunoAtual) return;
+  const produtos = getProdutos(alunoAtual);
+  box.innerHTML='';
+  const btnTodos = document.createElement('button');
+  btnTodos.className = 'btn-produto-lateral' + (filtroProdutoAtual==="Todos" ? ' ativo' : '');
+  const totalAulas = modulosAtuais.reduce((s,m)=>s+m.aulas.length,0);
+  btnTodos.innerHTML = `📚 Todos os cursos<small>${produtos.length} curso(s) • ${totalAulas} aulas</small>`;
+  btnTodos.onclick = () => { filtroProdutoAtual="Todos"; fecharMenuCursos(); renderizarModulos(); atualizarLabelCurso(); };
+  box.appendChild(btnTodos);
+  produtos.forEach(p => {
+    const modsDoProduto = modulosAtuais.filter(m => m.produtoOrigem === p);
+    const qtd = modsDoProduto.reduce((s,m)=>s+m.aulas.length,0);
+    const b = document.createElement('button');
+    b.className = 'btn-produto-lateral' + (filtroProdutoAtual===p ? ' ativo' : '');
+    b.innerHTML = `🎓 ${p}<small>${modsDoProduto.length} módulo(s) • ${qtd} aula(s) • Clique para abrir</small>`;
+    b.onclick = () => { filtroProdutoAtual=p; fecharMenuCursos(); renderizarModulos(); atualizarLabelCurso(); };
+    box.appendChild(b);
+  });
+}
+function atualizarLabelCurso(){
+  const el = document.getElementById('cursoAtualLabel');
+  if(el) el.innerText = filtroProdutoAtual==="Todos" ? "Todos os cursos" : filtroProdutoAtual;
+}
+window.selecionarProduto = function(p){ filtroProdutoAtual=p; renderizarModulos(); atualizarLabelCurso(); }
+
 window.fazerReclamacao = function(){
   const emailDigitado = document.getElementById('loginUsuario') ? document.getElementById('loginUsuario').value.trim() : "";
   const email = alunoAtual ? alunoAtual.usuario : (emailDigitado || "não informado");
@@ -131,7 +187,6 @@ window.fazerReclamacao = function(){
   let segundos = 10; const elContador = document.getElementById('contadorReclamacao'); elContador.innerText = segundos;
   const intervalo = setInterval(() => { segundos--; elContador.innerText = segundos; if(segundos <= 0){ clearInterval(intervalo); document.getElementById('modalReclamacao').classList.add('hidden'); window.open(linkWhats, '_blank'); } }, 1000);
 };
-
 document.getElementById('btnEntrar').addEventListener('click', async () => {
   const usuario = normalizarEmail(document.getElementById('loginUsuario').value);
   const senhaDigitada = document.getElementById('loginSenha').value.trim();
@@ -141,11 +196,9 @@ document.getElementById('btnEntrar').addEventListener('click', async () => {
   try{
     const docs = await buscarTodosAlunosPorEmail(usuario);
     if(!docs.length){ msg.innerText='❌ E-mail não encontrado. Tenta recuperar a senha ou fala no WhatsApp.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
-    // Aceita a senha se bater com QUALQUER um dos documentos dela
     let docValido = null; let dadosValido = null;
     for(let d of docs){ let dados = d.data(); if(normalizarSenha(dados.senha) === normalizarSenha(senhaDigitada)){ docValido = d; dadosValido = dados; break; } }
     if(!docValido){ msg.innerText='❌ Senha errada. Clica em "Esqueci minha senha" pra criar uma nova.'; msg.style.display='block'; btn.innerText='Entrar para Estudar →'; btn.disabled=false; return; }
-    // Junta os produtos de TODOS os documentos dela
     let todosProdutos = [];
     for(let d of docs){ let dados = d.data(); todosProdutos.push(...getProdutos(dados)); }
     todosProdutos = [...new Set(todosProdutos)];
@@ -153,13 +206,12 @@ document.getElementById('btnEntrar').addEventListener('click', async () => {
     await updateDoc(doc(db,"alunos_aprovaja",docValido.id), { sessao_ativa: token });
     const sessao = {...dadosValido, usuario: dadosValido.usuario || dadosValido.email || usuario, id: docValido.id, token_aparelho: token, produtos: todosProdutos, produto: todosProdutos.join(', ')};
     localStorage.setItem('sessao_aprovaja', JSON.stringify(sessao));
+    filtroProdutoAtual = "Todos";
     mostrarConteudo(sessao);
   }catch(e){ msg.innerText='Erro: '+e.message; msg.style.display='block'; console.log(e); }
   btn.innerText='Entrar para Estudar →'; btn.disabled=false;
 });
-
 window.abrirRecuperar = function(){ const emailLogin = document.getElementById('loginUsuario').value.trim(); if(emailLogin) document.getElementById('recEmail').value = emailLogin; document.getElementById('msgErroRec').style.display='none'; document.getElementById('modalRecuperar').classList.remove('hidden'); }
-
 document.getElementById('btnRecuperar').addEventListener('click', async () => {
   const email = normalizarEmail(document.getElementById('recEmail').value);
   const n1 = document.getElementById('recNovaSenha').value.trim(); const n2 = document.getElementById('recNovaSenhaConf').value.trim();
@@ -171,7 +223,6 @@ document.getElementById('btnRecuperar').addEventListener('click', async () => {
   try{
     const docs = await buscarTodosAlunosPorEmail(email);
     if(!docs.length){ msg.innerText='❌ E-mail não encontrado. Você ainda não teve conta criada. Fale no WhatsApp.'; msg.style.display='block'; btn.innerText='Criar nova senha e entrar'; btn.disabled=false; return; }
-    // Atualiza a senha em TODOS os documentos dela pra não travar
     for(let d of docs){ await updateDoc(doc(db,"alunos_aprovaja",d.id), { senha: n1 }); }
     const dados = docs[0].data();
     const token = 'aparelho_'+Date.now()+'_'+Math.random().toString(36).substring(2,9);
@@ -179,11 +230,10 @@ document.getElementById('btnRecuperar').addEventListener('click', async () => {
     let todosProdutos = []; for(let d of docs){ todosProdutos.push(...getProdutos(d.data())); } todosProdutos = [...new Set(todosProdutos)];
     const sessao = {...dados, senha: n1, usuario: dados.usuario || dados.email || email, id: docs[0].id, token_aparelho: token, produtos: todosProdutos, produto: todosProdutos.join(', ')};
     localStorage.setItem('sessao_aprovaja', JSON.stringify(sessao));
-    document.getElementById('modalRecuperar').classList.add('hidden'); alert('Senha nova criada! Você já vai entrar.'); mostrarConteudo(sessao);
+    document.getElementById('modalRecuperar').classList.add('hidden'); alert('Senha nova criada! Você já vai entrar.'); filtroProdutoAtual="Todos"; mostrarConteudo(sessao);
   }catch(e){ msg.innerText='Erro: '+e.message; msg.style.display='block'; }
   btn.innerText='Criar nova senha e entrar'; btn.disabled=false;
 });
-
 async function mostrarConteudo(sessao){
   alunoAtual = sessao;
   document.getElementById('telaLogin').classList.add('hidden'); document.getElementById('telaConteudo').classList.remove('hidden'); document.getElementById('telaLeitura').classList.add('hidden');
@@ -205,33 +255,48 @@ async function mostrarConteudo(sessao){
         }
       }
     }catch(e){}
-    const modsComRotulo = mods.map(m => ({ ...m, titulo: produtos.length > 1 ? `[${nomeProd}] ${m.titulo}` : m.titulo }));
+    const modsComRotulo = mods.map(m => ({ ...m, titulo: produtos.length > 1 ? `[${nomeProd}] ${m.titulo}` : m.titulo, produtoOrigem: nomeProd }));
     modulosAtuais.push(...modsComRotulo);
   }
+  // Guarda o índice original de cada módulo para o progresso não bagunçar quando filtrar
+  modulosAtuais.forEach((m, idx) => m._idxOriginal = idx);
+  atualizarLabelCurso();
   renderizarModulos();
+  renderizarBotoesCursos();
 }
 function renderizarModulos(){
   const container = document.getElementById('listaModulos'); container.innerHTML='';
   const progressoSalvo = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}');
-  modulosAtuais.forEach((mod, iMod)=>{
+  let lista = modulosAtuais;
+  if(filtroProdutoAtual !== "Todos"){
+    lista = modulosAtuais.filter(m => m.produtoOrigem === filtroProdutoAtual);
+  }
+  lista.forEach((mod)=>{
+    const iMod = mod._idxOriginal;
     const div = document.createElement('div'); div.className='modulo';
     const aulasHtml = mod.aulas.map((aula, iAula)=>{ const key = iMod+'-'+iAula; const checked = progressoSalvo[key] ? 'checked' : ''; const pdfBtn = aula.pdf ? `<button class="btn-pdf" onclick="window.open('${aula.pdf}','_blank')">📄 Abrir PDF</button>` : `<button class="btn-pdf" disabled>PDF em breve</button>`; const lerBtn = aula.textoCompleto ? `<button class="btn-pdf" style="background:#16a34a;margin-right:.4rem" onclick="abrirTexto(${iMod},${iAula})">📖 Ler</button>` : ''; return `<div class="aula"><input type="checkbox" ${checked} onchange="salvarProgresso('${key}', this.checked)"><div style="flex:1"><b>${aula.titulo}</b><small>${aula.desc || ''}</small></div><div style="display:flex">${lerBtn}${pdfBtn}</div></div>`; }).join('');
-    div.innerHTML = `<div class="modulo-topo" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display==='block' ? 'none' : 'block'">${mod.titulo}<span>▼</span></div><div class="aulas" style="display:${iMod===0?'block':'none'}">${aulasHtml}</div>`;
+    div.innerHTML = `<div class="modulo-topo" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display==='block' ? 'none' : 'block'">${mod.titulo}<span>▼</span></div><div class="aulas" style="display:block">${aulasHtml}</div>`;
     container.appendChild(div);
   });
   atualizarProgresso();
 }
-window.abrirTexto = function(iMod, iAula){ const aula = modulosAtuais[iMod].aulas[iAula]; aulaAbertaKey = iMod+'-'+iAula; document.getElementById('telaConteudo').classList.add('hidden'); document.getElementById('telaLeitura').classList.remove('hidden'); document.getElementById('leituraTitulo').innerText = aula.titulo; document.getElementById('leituraSub').innerText = modulosAtuais[iMod].titulo + ' • ' + (aula.desc || ''); document.getElementById('leituraConteudo').innerText = aula.textoCompleto || aula.desc || ''; window.scrollTo({top:0}); }
+window.abrirTexto = function(iMod, iAula){ const mod = modulosAtuais.find(m => m._idxOriginal === iMod) || modulosAtuais[iMod]; const aula = mod.aulas[iAula]; aulaAbertaKey = iMod+'-'+iAula; document.getElementById('telaConteudo').classList.add('hidden'); document.getElementById('telaLeitura').classList.remove('hidden'); document.getElementById('leituraTitulo').innerText = aula.titulo; document.getElementById('leituraSub').innerText = mod.titulo + ' • ' + (aula.desc || ''); document.getElementById('leituraConteudo').innerText = aula.textoCompleto || aula.desc || ''; window.scrollTo({top:0}); }
 window.voltarParaLista = function(){ document.getElementById('telaLeitura').classList.add('hidden'); document.getElementById('telaConteudo').classList.remove('hidden'); }
 window.concluirEVoltar = function(){ if(aulaAbertaKey) salvarProgresso(aulaAbertaKey, true); renderizarModulos(); voltarParaLista(); }
 window.salvarProgresso = function(key, valor){ const p = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}'); p[key]=valor; localStorage.setItem('progresso_'+alunoAtual.usuario, JSON.stringify(p)); atualizarProgresso(); }
-function atualizarProgresso(){ const p = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}'); let total=0, feitos=0; modulosAtuais.forEach((m,iMod)=> m.aulas.forEach((a,iAula)=>{ total++; if(p[iMod+'-'+iAula]) feitos++; })); const pct = total ? Math.round(feitos/total*100) : 0; document.getElementById('barraProgresso').style.width = pct+'%'; document.getElementById('textoProgresso').innerText = `Progresso: ${pct}% concluído (${feitos} de ${total} aulas)`; }
+function atualizarProgresso(){
+  const p = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}');
+  let total=0, feitos=0;
+  let lista = modulosAtuais;
+  if(filtroProdutoAtual !== "Todos") lista = modulosAtuais.filter(m => m.produtoOrigem === filtroProdutoAtual);
+  lista.forEach((m)=> m.aulas.forEach((a,iAula)=>{ total++; if(p[m._idxOriginal+'-'+iAula]) feitos++; }));
+  const pct = total ? Math.round(feitos/total*100) : 0;
+  document.getElementById('barraProgresso').style.width = pct+'%';
+  document.getElementById('textoProgresso').innerText = `Progresso: ${pct}% concluído (${feitos} de ${total} aulas)` + (filtroProdutoAtual!=="Todos" ? ` • ${filtroProdutoAtual}` : '');
+}
 window.sair = function(){ localStorage.removeItem('sessao_aprovaja'); location.reload(); }
-
- const sessaoSalva = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null');
+const sessaoSalva = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null');
 if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){
-  // NOVO: toda vez que abre, busca de novo no Firebase todos os documentos dela
-  // assim se você criou um Documento 2, 3, 4, ele aparece sozinho sem ela precisar sair
   (async () => {
     try{
       const docs = await buscarTodosAlunosPorEmail(sessaoSalva.usuario);
@@ -244,8 +309,7 @@ if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){
       mostrarConteudo(sessaoNova);
     }catch(e){ mostrarConteudo(sessaoSalva); }
   })();
-       }
-
- </script>
+}
+</script>
 </body>
 </html>
