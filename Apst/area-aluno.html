@@ -27,15 +27,18 @@
   .modulo{border:1px solid #e2e8f0;border-radius:12px;margin-bottom:.8rem;overflow:hidden}
   .modulo-topo{background:#f8fafc;padding:1rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:700}
   .aulas{display:none;padding:1rem;border-top:1px solid #e2e8f0}
-  .aula{display:flex;gap:.7rem;align-items:flex-start;padding:.7rem 0;border-bottom:1px dashed #e2e8f0}
+  .aula{display:flex;gap:.7rem;align-items:center;padding:.7rem 0;border-bottom:1px dashed #e2e8f0}
   .aula b{font-size:.95rem}.aula small{display:block;color:#64748b;font-size:.82rem}
+  .aula input[type="checkbox"]{width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;flex-shrink:0!important;margin:0!important;padding:0!important;accent-color:#16a34a;cursor:pointer}
+  .aula > div:nth-child(2){flex:1;min-width:0}
+  .aula > div:last-child{flex-shrink:0}
   .btn-pdf{background:#1e3a8a;color:#fff;border:none;padding:.55rem .9rem;border-radius:8px;font-weight:700;cursor:pointer;font-size:.82rem;white-space:nowrap}
   .btn-pdf:disabled{background:#cbd5e1;cursor:not-allowed}
   .leitura-titulo{font-size:1.5rem;color:#172554;margin-bottom:.3rem}
   .leitura-sub{color:#64748b;font-size:.9rem;margin-bottom:1.2rem}
   .leitura-conteudo{white-space:pre-wrap;line-height:1.75;color:#1e293b;font-size:1.02rem}
   .leitura-conteudo img{width:100%;max-width:100%;border-radius:12px;margin:.3rem 0;display:block}
- .btn-menu-cursos{background:#172554;color:#fff;border:none;padding:.7rem 1.1rem;border-radius:10px;font-weight:800;cursor:pointer;font-size:.9rem}
+  .btn-menu-cursos{background:#172554;color:#fff;border:none;padding:.7rem 1.1rem;border-radius:10px;font-weight:800;cursor:pointer;font-size:.9rem}
   .btn-produto-lateral{width:100%;text-align:left;background:#f8fafc;border:1px solid #e2e8f0;padding:.9rem;border-radius:12px;font-weight:700;cursor:pointer;font-size:.95rem;margin-bottom:.6rem;color:#172554}
   .btn-produto-lateral.ativo{background:#172554;color:#fff;border-color:#172554}
   .btn-produto-lateral small{display:block;font-weight:400;color:#64748b;margin-top:.2rem;font-size:.8rem}
@@ -43,8 +46,7 @@
   .overlay-menu{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:998;display:none}
   .sidebar-cursos{position:fixed;top:0;left:0;bottom:0;width:300px;max-width:85vw;background:#fff;z-index:999;padding:1.2rem;overflow-y:auto;transform:translateX(-100%);transition:.25s;box-shadow:10px 0 30px rgba(0,0,0,.2)}
   .sidebar-cursos.aberto{transform:translateX(0)}
-     .cont7 { display: flex; justify-content: center; background: white; }
-  /* NOVO: BARRA DE ZOOM */
+  .cont7 { display: flex; justify-content: center; background: white; }
   .barra-zoom{position:sticky;top:0;z-index:50;display:flex;justify-content:flex-end;align-items:center;gap:.4rem;padding:.5rem 0;background:#f8fafc;margin-bottom:1rem}
   .btn-zoom{background:#fff;border:1px solid #cbd5e1;color:#172554;padding:.55rem .8rem;border-radius:10px;font-weight:800;cursor:pointer;font-size:.95rem;box-shadow:0 2px 8px rgba(0,0,0,.06);min-width:44px}
   .btn-zoom:active{transform:scale(.96)}
@@ -96,11 +98,9 @@
       <p id="textoProgresso" style="font-size:.85rem;font-weight:700">Progresso: 0% concluído</p>
     </div>
     <div id="listaModulos"></div>
-    <div class="card" style="text-align:center"><p>💬 Dúvida? Fale com a gente</p><br><button class="btn" style="background:#25D366" onclick="window.open('https://wa.me/5598999999999?text=Preciso de ajuda na Área do Aluno','_blank')">Chamar no WhatsApp</button></div>
     <div class="card" style="text-align:center;border-color:#fde68a"><p>😤 Teve algum problema? Reclama aqui que a gente resolve</p><br><button class="btn btn-reclamacao" onclick="fazerReclamacao()">⚠️ Fazer uma Reclamação</button></div>
   </div>
   <div id="telaLeitura" class="hidden">
-    <!-- NOVO: BOTÕES DE ZOOM NO TOPO DIREITO -->
     <div class="barra-zoom">
       <button class="btn-zoom" onclick="ajustarZoom(-0.12)" title="Diminuir letra">A-</button>
       <span class="zoom-info" id="zoomInfo">100%</span>
@@ -125,13 +125,11 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const NUMERO_WHATSAPP = "5598999999999";
 const CONTEUDO_PADRAO = {
-  "Agente Administrativo": [{ titulo: "📘 Módulo 1 - Língua Portuguesa", aulas: [{ titulo: "Interpretação de Texto", desc: "Como acertar interpretação", pdf: "" },{ titulo: "Gramática Essencial", desc: "O que mais cai", pdf: "" },{ titulo: "Redação Oficial", desc: "Modelo pronto", pdf: "" }]},{ titulo: "🧮 Módulo 2 - Matemática e RLM", aulas: [{ titulo: "Porcentagem e Regra de Três", desc: "Passo a passo", pdf: "" },{ titulo: "Raciocínio Lógico do Zero", desc: "Do básico", pdf: "" }]},{ titulo: "💻 Módulo 3 - Informática + Direito", aulas: [{ titulo: "Windows, Word e Excel", desc: "O que a banca cobra", pdf: "" },{ titulo: "Direito Administrativo", desc: "Atos e servidores", pdf: "" },{ titulo: "Questões Comentadas", desc: "+250 questões", pdf: "" }]}],
-  "Combo Básico Concursos": [{ titulo: "📘 Módulo 1 - Português", aulas: [{ titulo: "Português Completo", desc: "Teoria direta", pdf: "" },{ titulo: "Mapas Mentais", desc: "Revisão rápida", pdf: "" }]},{ titulo: "🧮 Módulo 2 - RLM + Informática", aulas: [{ titulo: "RLM do Zero", desc: "Do básico", pdf: "" },{ titulo: "Informática", desc: "Pacote Office", pdf: "" },{ titulo: "Caderno de Questões", desc: "Fixação", pdf: "" }]}],
-  "Técnico de Enfermagem": [{ titulo: "🏥 Módulo 1 - Fundamentos", aulas: [{ titulo: "Sinais Vitais", desc: "Procedimentos", pdf: "" },{ titulo: "Anatomia Resumida", desc: "Sistemas", pdf: "" }]},{ titulo: "🏥 Módulo 2 - SUS e Ética", aulas: [{ titulo: "Legislação do SUS", desc: "Atualizada", pdf: "" },{ titulo: "Ética", desc: "Código comentado", pdf: "" },{ titulo: "Simulado Final", desc: "Com gabarito", pdf: "" }]}]
+  "Agente Administrativo": [{ titulo: "📘 Módulo 1 - Língua Portuguesa", aulas: [{ titulo: "Interpretação de Texto", desc: "Como acertar interpretação" },{ titulo: "Gramática Essencial", desc: "O que mais cai" },{ titulo: "Redação Oficial", desc: "Modelo pronto" }]},{ titulo: "🧮 Módulo 2 - Matemática e RLM", aulas: [{ titulo: "Porcentagem e Regra de Três", desc: "Passo a passo" },{ titulo: "Raciocínio Lógico do Zero", desc: "Do básico" }]},{ titulo: "💻 Módulo 3 - Informática + Direito", aulas: [{ titulo: "Windows, Word e Excel", desc: "O que a banca cobra" },{ titulo: "Direito Administrativo", desc: "Atos e servidores" },{ titulo: "Questões Comentadas", desc: "+250 questões" }]}],
+  "Combo Básico Concursos": [{ titulo: "📘 Módulo 1 - Português", aulas: [{ titulo: "Português Completo", desc: "Teoria direta" },{ titulo: "Mapas Mentais", desc: "Revisão rápida" }]},{ titulo: "🧮 Módulo 2 - RLM + Informática", aulas: [{ titulo: "RLM do Zero", desc: "Do básico" },{ titulo: "Informática", desc: "Pacote Office" },{ titulo: "Caderno de Questões", desc: "Fixação" }]}],
+  "Técnico de Enfermagem": [{ titulo: "🏥 Módulo 1 - Fundamentos", aulas: [{ titulo: "Sinais Vitais", desc: "Procedimentos" },{ titulo: "Anatomia Resumida", desc: "Sistemas" }]},{ titulo: "🏥 Módulo 2 - SUS e Ética", aulas: [{ titulo: "Legislação do SUS", desc: "Atualizada" },{ titulo: "Ética", desc: "Código comentado" },{ titulo: "Simulado Final", desc: "Com gabarito" }]}]
 };
 let alunoAtual = null; let modulosAtuais = []; let aulaAbertaKey = null; let filtroProdutoAtual = "Todos";
-
-// NOVO: CONTROLE DE ZOOM
 let tamanhoFonteLeitura = parseFloat(localStorage.getItem('zoom_leitura') || '1.02');
 function aplicarZoom(){
   const el = document.getElementById('leituraConteudo');
@@ -149,7 +147,6 @@ window.resetarZoom = function(){
   aplicarZoom();
 }
 aplicarZoom();
-
 function normalizarSenha(s){ let t = String(s ?? "").trim().toLowerCase().replace(/[\s\-\(\)\+]/g,""); if(/^\d+$/.test(t) && t.startsWith("55") && t.length >= 12) t = t.slice(2); return t; }
 function normalizarEmail(s){ return String(s ?? "").trim().toLowerCase(); }
 function getProdutos(sessao){
@@ -179,9 +176,11 @@ function descobrirUltimoProduto(docs, todosProdutos){
 function formatarConteudo(texto){
   let t = String(texto || "");
   t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  t = t.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
   t = t.replace(/\n*\s*(https?:\/\/[^\s"'<>]+\.(jpg|jpeg|png|webp|gif|bmp|svg))\s*\n*/gi, '<img src="$1" alt="Imagem da aula">');
   return t;
- } 
+}
 async function buscarTodosAlunosPorEmail(email){
   const emailNorm = normalizarEmail(email);
   let docs = [];
@@ -302,7 +301,7 @@ async function mostrarConteudo(sessao){
         const dadosProd = snapProd.docs[0].data();
         if(dadosProd.modulos){
           if(Array.isArray(dadosProd.modulos)) mods = dadosProd.modulos;
-          else { mods = Object.entries(dadosProd.modulos).map(([nomeMateria, aulasObj], idx) => { const aulas = Object.entries(aulasObj || {}).map(([nomeAula, texto]) => ({ titulo: nomeAula, desc: typeof texto === 'string' ? texto.slice(0,120)+'...' : (texto?.desc || ''), textoCompleto: typeof texto === 'string' ? texto : (texto?.texto || texto?.desc || ''), pdf: typeof texto === 'object' ? (texto?.pdf || '') : '' })); return { titulo: `📘 Módulo ${idx+1} - ${nomeMateria}`, aulas }; }); }
+          else { mods = Object.entries(dadosProd.modulos).map(([nomeMateria, aulasObj], idx) => { const aulas = Object.entries(aulasObj || {}).map(([nomeAula, texto]) => ({ titulo: nomeAula, desc: '', textoCompleto: typeof texto === 'string' ? texto : (texto?.texto || texto?.desc || '') })); return { titulo: `📘 Módulo ${idx+1} - ${nomeMateria}`, aulas }; }); }
         }
       }
     }catch(e){}
@@ -329,13 +328,13 @@ function renderizarModulos(){
   lista.forEach((mod)=>{
     const iMod = mod._idxOriginal;
     const div = document.createElement('div'); div.className='modulo';
-    const aulasHtml = mod.aulas.map((aula, iAula)=>{ const key = iMod+'-'+iAula; const checked = progressoSalvo[key] ? 'checked' : ''; const pdfBtn = aula.pdf ? `<button class="btn-pdf" onclick="window.open('${aula.pdf}','_blank')">📄 Abrir PDF</button>` : `<button class="btn-pdf" disabled>PDF em breve</button>`; const lerBtn = aula.textoCompleto ? `<button class="btn-pdf" style="background:#16a34a;margin-right:.4rem" onclick="abrirTexto(${iMod},${iAula})">📖 Ler</button>` : ''; return `<div class="aula"><input type="checkbox" ${checked} onchange="salvarProgresso('${key}', this.checked)"><div style="flex:1"><b>${aula.titulo}</b><small>${aula.desc || ''}</small></div><div style="display:flex">${lerBtn}${pdfBtn}</div></div>`; }).join('');
+    const aulasHtml = mod.aulas.map((aula, iAula)=>{ const key = iMod+'-'+iAula; const checked = progressoSalvo[key] ? 'checked' : ''; const lerBtn = aula.textoCompleto ? `<button class="btn-pdf" style="background:#16a34a" onclick="abrirTexto(${iMod},${iAula})">📖 Ler</button>` : ''; return `<div class="aula"><input type="checkbox" ${checked} onchange="salvarProgresso('${key}', this.checked)"><div style="flex:1"><b>${aula.titulo}</b></div><div style="display:flex">${lerBtn}</div></div>`; }).join('');
     div.innerHTML = `<div class="modulo-topo" onclick="let el=this.nextElementSibling; let aberto=el.style.display==='block'; document.querySelectorAll('#listaModulos .aulas').forEach(a=>a.style.display='none'); el.style.display = aberto ? 'none' : 'block';">${mod.titulo}<span>▼</span></div><div class="aulas" style="display:none">${aulasHtml}</div>`;
     container.appendChild(div);
   });
   atualizarProgresso();
 }
-window.abrirTexto = function(iMod, iAula){ const mod = modulosAtuais.find(m => m._idxOriginal === iMod) || modulosAtuais[iMod]; const aula = mod.aulas[iAula]; aulaAbertaKey = iMod+'-'+iAula; document.getElementById('telaConteudo').classList.add('hidden'); document.getElementById('telaLeitura').classList.remove('hidden'); document.getElementById('leituraTitulo').innerText = aula.titulo; document.getElementById('leituraSub').innerText = mod.titulo + ' • ' + (aula.desc || ''); document.getElementById('leituraConteudo').innerHTML = formatarConteudo(aula.textoCompleto || aula.desc || ''); aplicarZoom(); window.scrollTo({top:0}); }
+window.abrirTexto = function(iMod, iAula){ const mod = modulosAtuais.find(m => m._idxOriginal === iMod) || modulosAtuais[iMod]; const aula = mod.aulas[iAula]; aulaAbertaKey = iMod+'-'+iAula; document.getElementById('telaConteudo').classList.add('hidden'); document.getElementById('telaLeitura').classList.remove('hidden'); document.getElementById('leituraTitulo').innerText = aula.titulo; document.getElementById('leituraSub').innerText = mod.titulo; document.getElementById('leituraConteudo').innerHTML = formatarConteudo(aula.textoCompleto || aula.desc || ''); aplicarZoom(); window.scrollTo({top:0}); }
 window.voltarParaLista = function(){ document.getElementById('telaLeitura').classList.add('hidden'); document.getElementById('telaConteudo').classList.remove('hidden'); }
 window.concluirEVoltar = function(){ if(aulaAbertaKey) salvarProgresso(aulaAbertaKey, true); renderizarModulos(); voltarParaLista(); }
 window.salvarProgresso = function(key, valor){ const p = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}'); p[key]=valor; localStorage.setItem('progresso_'+alunoAtual.usuario, JSON.stringify(p)); atualizarProgresso(); }
