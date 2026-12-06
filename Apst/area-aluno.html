@@ -72,6 +72,12 @@
   .btn-tres-pontos:active{transform:scale(.95)}
   .caixa-progresso{display:none;margin-top:1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:.8rem}
   .caixa-progresso.aberto{display:block}
+  /* SÓ NA LEITURA: esconde a logo grande centralizada de cima */
+  body:has(#telaLeitura:not(.hidden)) > .cont7{display:none !important}
+  /* SÓ NA LEITURA: logo esquerda + zoom direita na mesma linha */
+  .topo-leitura{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:#fff;border-bottom:1px solid #e2e8f0}
+  .topo-leitura img{width:110px;height:auto;display:block}
+  .topo-leitura .barra-zoom{position:static;margin:0;padding:0;background:transparent}
 </style>
 </head>
 <body>
@@ -128,12 +134,7 @@
     <div class="card" style="text-align:center;border-color:#fde68a"><p>😤 Teve algum problema? Reclama aqui que a gente resolve</p><br><button class="btn btn-reclamacao" onclick="fazerReclamacao()">⚠️ Fazer uma Reclamação</button></div>
   </div>
   <div id="telaLeitura" class="hidden">
-    <div class="barra-zoom">
-      <button class="btn-zoom" onclick="ajustarZoom(-0.12)" title="Diminuir letra">A-</button>
-      <span class="zoom-info" id="zoomInfo">100%</span>
-      <button class="btn-zoom" onclick="ajustarZoom(0.12)" title="Aumentar letra">A+</button>
-      <button class="btn-zoom" onclick="resetarZoom()" title="Voltar ao tamanho normal">↺</button>
-    </div>
+    <div class="topo-leitura"><img src="apst46.jpg" alt=""><div class="barra-zoom"><button class="btn-zoom" onclick="ajustarZoom(-0.12)" title="Diminuir letra">A-</button><span class="zoom-info" id="zoomInfo">100%</span><button class="btn-zoom" onclick="ajustarZoom(0.12)" title="Aumentar letra">A+</button><button class="btn-zoom" onclick="resetarZoom()" title="Voltar ao tamanho normal">↺</button></div></div>
     <button class="btn btn-outline" onclick="voltarParaLista()">← Voltar para as aulas</button>
     <div class="card"><h2 class="leitura-titulo" id="leituraTitulo"></h2><p class="leitura-sub" id="leituraSub"></p><div class="leitura-conteudo" id="leituraConteudo"></div><div style="height:.8rem"></div><button class="btn" onclick="concluirEVoltar()">✅ Concluir aula e voltar</button><br><br><button class="btn btn-outline" onclick="voltarParaLista()">← Voltar sem concluir</button></div>
   </div>
