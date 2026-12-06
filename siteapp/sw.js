@@ -1,4 +1,4 @@
-const NOME_CACHE = 'meu-app-v2';
+const NOME_CACHE = 'meu-app-v3';
 const ARQUIVOS_PARA_SALVAR = [
   'app.html',
   'manifest.json',
