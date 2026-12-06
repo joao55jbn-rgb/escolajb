@@ -7,15 +7,15 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#172554">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AprovaJá">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,Arial,sans-serif}
-  body{background:#f8fafc;color:#1e293b}
-  header{background:linear-gradient(135deg,#172554,#1e3a8a);color:#fff;padding:1.5rem 1.2rem;text-align:center}
+  body{background:#ffffff;color:#1e293b}
+  header{background:#ffffff;color:#1e293b;padding:1.5rem 1.2rem;text-align:center;border-bottom:1px solid #e2e8f0}
   .container{max-width:800px;margin:0 auto;padding:1.5rem 1.2rem}
   .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:1.5rem;box-shadow:0 10px 25px rgba(0,0,0,.05);margin-bottom:1.2rem}
   .card h3{margin-bottom:.5rem;color:#172554}
@@ -29,7 +29,8 @@
   .erro{display:none;color:#dc2626;font-size:.85rem;font-weight:600;margin-bottom:.8rem}
   .hidden{display:none!important}
   .topo-aluno{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
-  .selo-produto{background:#fef08a;color:#854d0e;font-weight:800;font-size:.8rem;padding:.35rem .7rem;border-radius:20px;display:inline-block;margin-bottom:.6rem}
+  .botoes-aluno{display:flex;flex-direction:row;align-items:center;gap:.5rem;flex-wrap:nowrap}
+  .curso-atual{margin-top:1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:.8rem;font-size:.95rem;font-weight:700;color:#172554}
   .barra{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:.8rem 0}
   .barra-fill{height:100%;background:#16a34a;width:0%;transition:.3s}
   .modulo{border:1px solid #e2e8f0;border-radius:12px;margin-bottom:.8rem;overflow:hidden}
@@ -42,11 +43,11 @@
   .aula > div:last-child{flex-shrink:0}
   .btn-pdf{background:#1e3a8a;color:#fff;border:none;padding:.55rem .9rem;border-radius:8px;font-weight:700;cursor:pointer;font-size:.82rem;white-space:nowrap}
   .btn-pdf:disabled{background:#cbd5e1;cursor:not-allowed}
-  .leitura-titulo{font-size:1.5rem;color:#172554;margin-bottom:.3rem}
-  .leitura-sub{color:#64748b;font-size:.9rem;margin-bottom:1.2rem}
+  .leitura-titulo{font-size:1.5rem;color:#172554;margin-bottom:.1rem}
+  .leitura-sub{color:#64748b;font-size:.9rem;margin-bottom:.7rem}
   .leitura-conteudo{white-space:pre-wrap;line-height:1.75;color:#1e293b;font-size:1.02rem}
   .leitura-conteudo img{width:100%;max-width:100%;border-radius:12px;margin:.3rem 0;display:block}
-  .btn-menu-cursos{background:#172554;color:#fff;border:none;padding:.7rem 1.1rem;border-radius:10px;font-weight:800;cursor:pointer;font-size:.9rem}
+  .btn-menu-cursos{background:#ffffff;color:#172554;border:1px solid #e2e8f0;padding:.7rem 1.1rem;border-radius:10px;font-weight:800;cursor:pointer;font-size:.9rem;white-space:nowrap;height:42px;display:flex;align-items:center}
   .btn-produto-lateral{width:100%;text-align:left;background:#f8fafc;border:1px solid #e2e8f0;padding:.9rem;border-radius:12px;font-weight:700;cursor:pointer;font-size:.95rem;margin-bottom:.6rem;color:#172554}
   .btn-produto-lateral.ativo{background:#172554;color:#fff;border-color:#172554}
   .btn-produto-lateral small{display:block;font-weight:400;color:#64748b;margin-top:.2rem;font-size:.8rem}
@@ -55,17 +56,22 @@
   .sidebar-cursos{position:fixed;top:0;left:0;bottom:0;width:300px;max-width:85vw;background:#fff;z-index:999;padding:1.2rem;overflow-y:auto;transform:translateX(-100%);transition:.25s;box-shadow:10px 0 30px rgba(0,0,0,.2)}
   .sidebar-cursos.aberto{transform:translateX(0)}
   .cont7 { display: flex; justify-content: center; background: white; }
-  .barra-zoom{position:sticky;top:0;z-index:50;display:flex;justify-content:flex-end;align-items:center;gap:.4rem;padding:.5rem 0;background:#f8fafc;margin-bottom:1rem}
+  .barra-zoom{position:sticky;top:0;z-index:50;display:flex;justify-content:flex-end;align-items:center;gap:.4rem;padding:.2rem .8rem;background:#ffffff;margin-bottom:.3rem}
   .btn-zoom{background:#fff;border:1px solid #cbd5e1;color:#172554;padding:.55rem .8rem;border-radius:10px;font-weight:800;cursor:pointer;font-size:.95rem;box-shadow:0 2px 8px rgba(0,0,0,.06);min-width:44px}
   .btn-zoom:active{transform:scale(.96)}
   .zoom-info{background:#172554;color:#fff;padding:.55rem .7rem;border-radius:10px;font-weight:800;font-size:.85rem;min-width:52px;text-align:center}
-  @media (max-width:600px){.container{max-width:100%!important;width:100%!important;padding:0!important;margin:0!important}#telaLogin{margin:.8rem}#telaLeitura .card{border:none!important;border-radius:0!important;box-shadow:none!important}.barra-zoom{padding:.5rem .8rem}}
-  /* INSTALAR APP - vindo do Chat */
+  #telaLeitura .card{padding-top:.8rem !important}
+  #telaLeitura .btn-outline{margin-bottom:.5rem !important}
+  @media (max-width:600px){.container{max-width:100%!important;width:100%!important;padding:0!important;margin:0!important}#telaLogin{margin:.8rem}#telaLeitura .card{border:none!important;border-radius:0!important;box-shadow:none!important;padding-top:.8rem !important}.barra-zoom{padding:.2rem .8rem;margin-bottom:.3rem}}
   #btn-instalar{display:none;width:100%;background:#ff9800;color:#fff;border:none;padding:.95rem;border-radius:10px;font-weight:800;font-size:1rem;cursor:pointer;margin-bottom:.8rem}
   #modal-instalar-android{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1001;display:none;align-items:flex-end;justify-content:center}
   #modal-instalar-android > div{background:#fff;width:100%;max-width:420px;padding:22px;border-radius:20px 20px 0 0;text-align:center}
   .passo-instalar{text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:8px 0;font-size:15px;line-height:1.4}
   .passo-instalar b{color:#172554}
+  .btn-tres-pontos{background:#f1f5f9;border:1px solid #e2e8f0;color:#172554;width:42px;height:42px;min-width:42px;border-radius:10px;font-size:20px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+  .btn-tres-pontos:active{transform:scale(.95)}
+  .caixa-progresso{display:none;margin-top:1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:.8rem}
+  .caixa-progresso.aberto{display:block}
 </style>
 </head>
 <body>
@@ -95,7 +101,6 @@
     <div style="text-align:right;margin-bottom:.8rem"><button class="link-senha" onclick="abrirRecuperar()">Esqueci minha senha</button></div>
     <div class="erro" id="msgErroLogin"></div>
     <button class="btn" id="btnEntrar">Entrar para Estudar →</button><br><br>
-    <!-- BOTÃO INSTALAR - igual do Chat -->
     <button id="btn-instalar">📲 Instalar App</button>
     <button class="btn btn-outline" onclick="window.location.href='index.html'">← Voltar para comprar</button><br><br>
     <div style="text-align:center;border-top:1px dashed #e2e8f0;padding-top:1rem">
@@ -107,12 +112,17 @@
   <div id="telaConteudo" class="hidden">
     <div class="card">
       <div class="topo-aluno">
-        <div><span class="selo-produto" id="nomeProduto">-</span><h3>Olá! 👋</h3><p id="emailAluno">-</p></div>
-        <div style="display:flex;gap:.5rem"><button class="btn-menu-cursos" onclick="abrirMenuCursos()">☰ Meus Cursos</button><button class="btn btn-outline" style="width:auto;padding:.6rem 1rem" onclick="sair()">Sair</button></div>
+        <div><h3>Olá! 👋</h3><p id="emailAluno">-</p></div>
+        <div class="botoes-aluno">
+          <button class="btn-menu-cursos" onclick="abrirMenuCursos()">☰ Meus Cursos</button>
+          <button class="btn-tres-pontos" onclick="toggleProgresso()" title="Ver progresso">⋮</button>
+        </div>
       </div>
-      <div style="margin-top:1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:.8rem;font-size:.9rem">📚 <b id="cursoAtualLabel">Todos os cursos</b> <span style="color:#64748b">• Clique em ☰ Meus Cursos para trocar de curso</span></div>
-      <div class="barra"><div class="barra-fill" id="barraProgresso"></div></div>
-      <p id="textoProgresso" style="font-size:.85rem;font-weight:700">Progresso: 0% concluído</p>
+      <div class="curso-atual" id="cursoAtualLabel">Todos os cursos</div>
+      <div id="caixaProgresso" class="caixa-progresso">
+        <div class="barra"><div class="barra-fill" id="barraProgresso"></div></div>
+        <p id="textoProgresso" style="font-size:.85rem;font-weight:700">Progresso: 0% concluído</p>
+      </div>
     </div>
     <div id="listaModulos"></div>
     <div class="card" style="text-align:center;border-color:#fde68a"><p>😤 Teve algum problema? Reclama aqui que a gente resolve</p><br><button class="btn btn-reclamacao" onclick="fazerReclamacao()">⚠️ Fazer uma Reclamação</button></div>
@@ -124,8 +134,8 @@
       <button class="btn-zoom" onclick="ajustarZoom(0.12)" title="Aumentar letra">A+</button>
       <button class="btn-zoom" onclick="resetarZoom()" title="Voltar ao tamanho normal">↺</button>
     </div>
-    <button class="btn btn-outline" style="margin-bottom:1rem" onclick="voltarParaLista()">← Voltar para as aulas</button>
-    <div class="card"><h2 class="leitura-titulo" id="leituraTitulo"></h2><p class="leitura-sub" id="leituraSub"></p><div class="leitura-conteudo" id="leituraConteudo"></div><br><button class="btn" onclick="concluirEVoltar()">✅ Concluir aula e voltar</button><br><br><button class="btn btn-outline" onclick="voltarParaLista()">← Voltar sem concluir</button></div>
+    <button class="btn btn-outline" onclick="voltarParaLista()">← Voltar para as aulas</button>
+    <div class="card"><h2 class="leitura-titulo" id="leituraTitulo"></h2><p class="leitura-sub" id="leituraSub"></p><div class="leitura-conteudo" id="leituraConteudo"></div><div style="height:.8rem"></div><button class="btn" onclick="concluirEVoltar()">✅ Concluir aula e voltar</button><br><br><button class="btn btn-outline" onclick="voltarParaLista()">← Voltar sem concluir</button></div>
   </div>
   <div id="modalRecuperar" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:999">
     <div class="card" style="max-width:400px;width:100%;margin:0"><h3>🔑 Recuperar senha por e-mail</h3><p>Digite seu e-mail de cadastro e crie uma senha nova.</p><br><label>Seu E-mail</label><input type="email" id="recEmail" placeholder="exemplo@gmail.com"><label>Nova senha</label><input type="text" id="recNovaSenha" placeholder="Crie uma senha nova"><label>Confirme a nova senha</label><input type="text" id="recNovaSenhaConf" placeholder="Digite novamente"><div class="erro" id="msgErroRec"></div><button class="btn" id="btnRecuperar">Criar nova senha e entrar</button><br><br><button class="btn btn-outline" onclick="document.getElementById('modalRecuperar').classList.add('hidden')">Cancelar</button></div>
@@ -135,7 +145,6 @@
   </div>
 </main>
 
-<!-- MODAL INSTALAR ANDROID -->
 <div id="modal-instalar-android" onclick="if(event.target.id==='modal-instalar-android') this.style.display='none'">
   <div>
     <h3 style="margin:0 0 5px">📲 Instalar o AprovaJá</h3>
@@ -148,9 +157,7 @@
 </div>
 
 <script>
-  // INSTALAR - vindo do Chat
   (function(){
-    // ANDROID: lógica de instalar igual do Chat
     var promptInstalar = null;
     var isStandalone = window.matchMedia('(display-mode: standalone)').matches;
     var btnInstalar = document.getElementById('btn-instalar');
@@ -162,7 +169,6 @@
       promptInstalar = e;
       btnInstalar.style.display = 'block';
     });
-    // Se depois de 3s não apareceu o prompt automático, mostra o botão com tutorial manual
     setTimeout(function(){
       if(!isStandalone && btnInstalar.style.display !== 'block'){
         btnInstalar.style.display = 'block';
@@ -188,9 +194,9 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const NUMERO_WHATSAPP = "5598992015877";
 const CONTEUDO_PADRAO = {
-  "Agente Administrativo": [{ titulo: "📘 Módulo 1 - Língua Portuguesa", aulas: [{ titulo: "Interpretação de Texto", desc: "Como acertar interpretação" },{ titulo: "Gramática Essencial", desc: "O que mais cai" },{ titulo: "Redação Oficial", desc: "Modelo pronto" }]},{ titulo: "🧮 Módulo 2 - Matemática e RLM", aulas: [{ titulo: "Porcentagem e Regra de Três", desc: "Passo a passo" },{ titulo: "Raciocínio Lógico do Zero", desc: "Do básico" }]},{ titulo: "💻 Módulo 3 - Informática + Direito", aulas: [{ titulo: "Windows, Word e Excel", desc: "O que a banca cobra" },{ titulo: "Direito Administrativo", desc: "Atos e servidores" },{ titulo: "Questões Comentadas", desc: "+250 questões" }]}],
-  "Combo Básico Concursos": [{ titulo: "📘 Módulo 1 - Português", aulas: [{ titulo: "Português Completo", desc: "Teoria direta" },{ titulo: "Mapas Mentais", desc: "Revisão rápida" }]},{ titulo: "🧮 Módulo 2 - RLM + Informática", aulas: [{ titulo: "RLM do Zero", desc: "Do básico" },{ titulo: "Informática", desc: "Pacote Office" },{ titulo: "Caderno de Questões", desc: "Fixação" }]}],
-  "Técnico de Enfermagem": [{ titulo: "🏥 Módulo 1 - Fundamentos", aulas: [{ titulo: "Sinais Vitais", desc: "Procedimentos" },{ titulo: "Anatomia Resumida", desc: "Sistemas" }]},{ titulo: "🏥 Módulo 2 - SUS e Ética", aulas: [{ titulo: "Legislação do SUS", desc: "Atualizada" },{ titulo: "Ética", desc: "Código comentado" },{ titulo: "Simulado Final", desc: "Com gabarito" }]}]
+  "Agente Administrativo": [{ titulo: "Módulo 1 - Língua Portuguesa", aulas: [{ titulo: "Interpretação de Texto", desc: "Como acertar interpretação" },{ titulo: "Gramática Essencial", desc: "O que mais cai" },{ titulo: "Redação Oficial", desc: "Modelo pronto" }]},{ titulo: "Módulo 2 - Matemática e RLM", aulas: [{ titulo: "Porcentagem e Regra de Três", desc: "Passo a passo" },{ titulo: "Raciocínio Lógico do Zero", desc: "Do básico" }]},{ titulo: "Módulo 3 - Informática + Direito", aulas: [{ titulo: "Windows, Word e Excel", desc: "O que a banca cobra" },{ titulo: "Direito Administrativo", desc: "Atos e servidores" },{ titulo: "Questões Comentadas", desc: "+250 questões" }]}],
+  "Combo Básico Concursos": [{ titulo: "Módulo 1 - Português", aulas: [{ titulo: "Português Completo", desc: "Teoria direta" },{ titulo: "Mapas Mentais", desc: "Revisão rápida" }]},{ titulo: "Módulo 2 - RLM + Informática", aulas: [{ titulo: "RLM do Zero", desc: "Do básico" },{ titulo: "Informática", desc: "Pacote Office" },{ titulo: "Caderno de Questões", desc: "Fixação" }]}],
+  "Técnico de Enfermagem": [{ titulo: "Módulo 1 - Fundamentos", aulas: [{ titulo: "Sinais Vitais", desc: "Procedimentos" },{ titulo: "Anatomia Resumida", desc: "Sistemas" }]},{ titulo: "Módulo 2 - SUS e Ética", aulas: [{ titulo: "Legislação do SUS", desc: "Atualizada" },{ titulo: "Ética", desc: "Código comentado" },{ titulo: "Simulado Final", desc: "Com gabarito" }]}]
 };
 let alunoAtual = null; let modulosAtuais = []; let aulaAbertaKey = null; let filtroProdutoAtual = "Todos";
 let tamanhoFonteLeitura = parseFloat(localStorage.getItem('zoom_leitura') || '1.02');
@@ -212,6 +218,13 @@ window.resetarZoom = function(){
 aplicarZoom();
 function normalizarSenha(s){ let t = String(s ?? "").trim().toLowerCase().replace(/[\s\-\(\)\+]/g,""); if(/^\d+$/.test(t) && t.startsWith("55") && t.length >= 12) t = t.slice(2); return t; }
 function normalizarEmail(s){ return String(s ?? "").trim().toLowerCase(); }
+function limparTituloModulo(t){
+  let s = String(t || "");
+  s = s.replace(/^\s*\[[^\]]+\]\s*/,"");
+  s = s.replace(/^[^\p{L}\p{N}]+/u,"").trim();
+  s = s.replace(/^\s*\[[^\]]+\]\s*/,"");
+  return s;
+}
 function getProdutos(sessao){
   let lista = [];
   if(Array.isArray(sessao.produtos)) lista.push(...sessao.produtos);
@@ -263,6 +276,9 @@ window.abrirMenuCursos = function(){
 window.fecharMenuCursos = function(){
   document.getElementById('sidebarCursos').classList.remove('aberto');
   document.getElementById('overlayMenu').style.display='none';
+}
+window.toggleProgresso = function(){
+  document.getElementById('caixaProgresso').classList.toggle('aberto');
 }
 function renderizarBotoesCursos(){
   const box = document.getElementById('listaBotoesCursos'); if(!box || !alunoAtual) return;
@@ -352,8 +368,7 @@ async function mostrarConteudo(sessao){
   document.getElementById('telaLogin').classList.add('hidden'); document.getElementById('telaConteudo').classList.remove('hidden'); document.getElementById('telaLeitura').classList.add('hidden');
   const produtos = getProdutos(sessao);
   document.getElementById('headerSub').innerText = 'Bem-vindo(a), '+sessao.usuario;
-  document.getElementById('emailAluno').innerText = sessao.usuario + ' • Produto: ' + produtos.join(' + ');
-  document.getElementById('nomeProduto').innerText = produtos.join(' + ');
+  document.getElementById('emailAluno').innerText = sessao.usuario;
   modulosAtuais = [];
   for(const nomeProd of produtos){
     let mods = CONTEUDO_PADRAO[nomeProd] || CONTEUDO_PADRAO["Combo Básico Concursos"];
@@ -364,11 +379,11 @@ async function mostrarConteudo(sessao){
         const dadosProd = snapProd.docs[0].data();
         if(dadosProd.modulos){
           if(Array.isArray(dadosProd.modulos)) mods = dadosProd.modulos;
-          else { mods = Object.entries(dadosProd.modulos).map(([nomeMateria, aulasObj], idx) => { const aulas = Object.entries(aulasObj || {}).map(([nomeAula, texto]) => ({ titulo: nomeAula, desc: '', textoCompleto: typeof texto === 'string' ? texto : (texto?.texto || texto?.desc || '') })); return { titulo: `📘 Módulo ${idx+1} - ${nomeMateria}`, aulas }; }); }
+          else { mods = Object.entries(dadosProd.modulos).map(([nomeMateria, aulasObj], idx) => { const aulas = Object.entries(aulasObj || {}).map(([nomeAula, texto]) => ({ titulo: nomeAula, desc: '', textoCompleto: typeof texto === 'string' ? texto : (texto?.texto || texto?.desc || '') })); return { titulo: `Módulo ${idx+1} - ${nomeMateria}`, aulas }; }); }
         }
       }
     }catch(e){}
-    const modsComRotulo = mods.map(m => ({ ...m, titulo: produtos.length > 1 ? `[${nomeProd}] ${m.titulo}` : m.titulo, produtoOrigem: nomeProd }));
+    const modsComRotulo = mods.map(m => ({ ...m, titulo: limparTituloModulo(m.titulo), produtoOrigem: nomeProd }));
     modulosAtuais.push(...modsComRotulo);
   }
   modulosAtuais.forEach((m, idx) => m._idxOriginal = idx);
