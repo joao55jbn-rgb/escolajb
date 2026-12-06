@@ -60,10 +60,6 @@
   .btn-zoom:active{transform:scale(.96)}
   .zoom-info{background:#172554;color:#fff;padding:.55rem .7rem;border-radius:10px;font-weight:800;font-size:.85rem;min-width:52px;text-align:center}
   @media (max-width:600px){.container{max-width:100%!important;width:100%!important;padding:0!important;margin:0!important}#telaLogin{margin:.8rem}#telaLeitura .card{border:none!important;border-radius:0!important;box-shadow:none!important}.barra-zoom{padding:.5rem .8rem}}
-  #bloqueio-iphone{position:fixed;inset:0;background:#fff;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
-  #bloqueio-iphone h2{margin:15px 0 8px;color:#172554;font-size:1.4rem}
-  #bloqueio-iphone p{color:#64748b;line-height:1.6;font-size:.95rem}
-  .btn-bloqueio-wpp{background:#25D366;color:#fff;text-decoration:none;padding:14px 20px;border-radius:10px;font-weight:800;display:block;width:100%;max-width:320px;box-sizing:border-box;margin-top:20px}
   /* INSTALAR APP - vindo do Chat */
   #btn-instalar{display:none;width:100%;background:#ff9800;color:#fff;border:none;padding:.95rem;border-radius:10px;font-weight:800;font-size:1rem;cursor:pointer;margin-bottom:.8rem}
   #modal-instalar-android{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1001;display:none;align-items:flex-end;justify-content:center}
@@ -73,13 +69,6 @@
 </style>
 </head>
 <body>
-
-<div id="bloqueio-iphone">
-  <div style="font-size:60px">📱</div>
-  <h2>Esse app é só para Android</h2>
-  <p>Por enquanto a Área do Aluno não funciona no iPhone.<br>Use um celular Android para entrar.<br>Se não tiver, fala com a gente no WhatsApp.</p>
-  <a class="btn-bloqueio-wpp" href="https://wa.me/5598992015877?text=Ol%C3%A1!%20Meu%20celular%20%C3%A9%20iPhone%2C%20como%20fa%C3%A7o%20pra%20usar%20a%20%C3%81rea%20do%20Aluno%3F">💬 Falar no WhatsApp</a>
-</div>
 
 <header style="display: none";><h1>🎓 AprovaJá - Área do Aluno</h1><p id="headerSub">Entre para ver seu conteúdo</p></header>
 <div class="cont7"><img src="apst46.jpg" alt="" width="50%"></div>
@@ -159,17 +148,8 @@
 </div>
 
 <script>
-  // BLOQUEIO iPHONE + INSTALAR - vindo do Chat
+  // INSTALAR - vindo do Chat
   (function(){
-    var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if(isIOS){
-      document.getElementById('bloqueio-iphone').style.display = 'flex';
-      var main = document.querySelector('main');
-      if(main) main.style.display = 'none';
-      var cont7 = document.querySelector('.cont7');
-      if(cont7) cont7.style.display = 'none';
-      return; // iPhone bloqueado, nem mostra instalar
-    }
     // ANDROID: lógica de instalar igual do Chat
     var promptInstalar = null;
     var isStandalone = window.matchMedia('(display-mode: standalone)').matches;
