@@ -1,4 +1,4 @@
-const NOME_CACHE = 'meu-app-v1';
+const NOME_CACHE = 'meu-app-v2';
 const ARQUIVOS_PARA_SALVAR = [
   'app.html',
   'manifest.json',
@@ -22,3 +22,19 @@ self.addEventListener('fetch', (evento) => {
     })
   );
 });
+
+// Limpa o cache antigo quando a versão muda
+self.addEventListener('activate', (evento) => {
+  evento.waitUntil(
+    caches.keys().then((nomes) => {
+      return Promise.all(
+        nomes.map((nome) => {
+          if (nome !== NOME_CACHE) {
+            return caches.delete(nome);
+          }
+        })
+      );
+    })
+  );
+});
+
