@@ -285,12 +285,6 @@ function renderizarBotoesCursos(){
   const box = document.getElementById('listaBotoesCursos'); if(!box || !alunoAtual) return;
   const produtos = getProdutos(alunoAtual);
   box.innerHTML='';
-  const btnTodos = document.createElement('button');
-  btnTodos.className = 'btn-produto-lateral' + (filtroProdutoAtual==="Todos" ? ' ativo' : '');
-  const totalAulas = modulosAtuais.reduce((s,m)=>s+m.aulas.length,0);
-  btnTodos.innerHTML = `📚 Todos os cursos<small>${produtos.length} curso(s) • ${totalAulas} aulas</small>`;
-  btnTodos.onclick = () => { filtroProdutoAtual="Todos"; fecharMenuCursos(); renderizarModulos(); atualizarLabelCurso(); };
-  box.appendChild(btnTodos);
   produtos.forEach(p => {
     const modsDoProduto = modulosAtuais.filter(m => m.produtoOrigem === p);
     const qtd = modsDoProduto.reduce((s,m)=>s+m.aulas.length,0);
@@ -446,4 +440,4 @@ if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){
 }
 </script>
 </body>
-</html>
+ </html>
