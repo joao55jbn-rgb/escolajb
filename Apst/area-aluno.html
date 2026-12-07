@@ -202,6 +202,17 @@ function limparTituloModulo(t){
   s = s.replace(/^\s*\[[^\]]+\]\s*/,"");
   return s;
 }
+// ===== CORREÇÃO: ORDENAÇÃO CRESCENTE A-Z =====
+function textoParaOrdenar(t){
+  let s = String(t || "").trim();
+  s = s.replace(/^\d+\s*[.\-\)]\s*/, "");
+  s = s.replace(/^Módulo\s*-\s*/i, "");
+  s = s.replace(/^Módulo\s+\d+\s*-\s*/i, "");
+  return s.trim().toLowerCase();
+}
+function compararAlfabetico(a,b){
+  return textoParaOrdenar(a).localeCompare(textoParaOrdenar(b), 'pt-BR', {sensitivity:'base'});
+}
 function getProdutos(sessao){
   let lista = [];
   if(Array.isArray(sessao.produtos)) lista.push(...sessao.produtos);
@@ -235,7 +246,6 @@ function formatarConteudo(texto){
   t = t.replace(/\n*\s*(https?:\/\/[^\s"'<>]+\.(jpg|jpeg|png|webp|gif|bmp|svg))\s*\n*/gi, '<img src="$1" alt="Imagem da aula">');
   return t;
 }
-// ===== BIBLIOTECA - 3 COLEÇÕES - CORRIGIDO: NÃO APAGA O REF =====
 let cacheConteudos = {};
 async function buscarConteudoPorId(idOriginal){
   let id = String(idOriginal || "").trim();
@@ -264,7 +274,6 @@ async function buscarConteudoPorId(idOriginal){
   console.log("Conteúdo não achado:", idOriginal);
   return "";
 }
-// Extrai o REF sem perder ele: retorna {texto, ref}
 function extrairRef(valor){
   if(typeof valor === 'string'){
     let t = valor.trim();
@@ -438,16 +447,18 @@ async function mostrarConteudo(sessao){
 function renderizarModulos(){
   const container = document.getElementById('listaModulos'); container.innerHTML='';
   const progressoSalvo = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}');
-    let lista = [...modulosAtuais].sort((a,b) => compararAlfabetico(a.titulo, b.titulo));
+  // MÓDULOS em ordem crescente A-Z
+  let lista = [...modulosAtuais].sort((a,b) => compararAlfabetico(a.titulo, b.titulo));
   if(filtroProdutoAtual !== "Todos"){
     lista = lista.filter(m => m.produtoOrigem === filtroProdutoAtual);
   }
-
- 
   lista.forEach((mod)=>{
     const iMod = mod._idxOriginal;
     const div = document.createElement('div'); div.className='modulo';
-    const aulasHtml = mod.aulas.map((aula, iAula)=>{
+    // AULAS em ordem crescente A-Z, guardando o índice original pra abrir a aula certa
+    const aulasOrdenadas = mod.aulas.map((aula, iAulaOriginal) => ({ aula, iAulaOriginal })).sort((x,y) => compararAlfabetico(x.aula.titulo, y.aula.titulo));
+    const aulasHtml = aulasOrdenadas.map(({aula, iAulaOriginal})=>{
+      const iAula = iAulaOriginal;
       const key = iMod+'-'+iAula;
       const checked = progressoSalvo[key] ? 'checked' : '';
       const temConteudo = !!(aula.textoCompleto || aula.ref || aula.conteudo_id || aula.desc);
@@ -468,7 +479,6 @@ window.abrirTexto = async function(iMod, iAula){
   document.getElementById('leituraTitulo').innerText = aula.titulo;
   document.getElementById('leituraSub').innerText = mod.titulo;
   let texto = aula.textoCompleto || "";
-  // Se ainda não carregou, tenta de novo na hora do clique (resolve cache / regra)
   if(!texto && (aula.ref || aula.conteudo_id)){
     document.getElementById('leituraConteudo').innerHTML = "Carregando conteúdo...";
     texto = await buscarConteudoPorId(aula.ref || aula.conteudo_id);
