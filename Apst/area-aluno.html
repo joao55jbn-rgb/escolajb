@@ -72,33 +72,16 @@
   .btn-tres-pontos:active{transform:scale(.95)}
   .caixa-progresso{display:none;margin-top:1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:.8rem}
   .caixa-progresso.aberto{display:block}
-  /* SÓ NA LEITURA: esconde a logo grande centralizada de cima */
   body:has(#telaLeitura:not(.hidden)) > .cont7{display:none !important}
-  /* SÓ NA LEITURA: logo esquerda + zoom direita na mesma linha */
   .topo-leitura{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:#fff;border-bottom:1px solid #e2e8f0}
   .topo-leitura img{width:110px;height:auto;display:block}
   .topo-leitura .barra-zoom{position:static;margin:0;padding:0;background:transparent}
- /* FRAÇÃO NUMERADOR / DENOMINADOR */
-.frac{
-  display: inline-flex;
-  flex-direction: column;
-  vertical-align: middle;
-  text-align: center;
-  line-height: 1.1;
-  font-size: 0.85em;
-  margin: 0 2px;
-}
-.frac .num{
-  border-bottom: 1.5px solid #1e293b;
-  padding: 0 4px;
-}
-.frac .den{
-  padding: 0 4px;
-}
+  .frac{display: inline-flex;flex-direction: column;vertical-align: middle;text-align: center;line-height: 1.1;font-size: 0.85em;margin: 0 2px;}
+  .frac .num{border-bottom: 1.5px solid #1e293b;padding: 0 4px;}
+  .frac .den{padding: 0 4px;}
 </style>
 </head>
 <body>
-
 <header style="display: none";><h1>🎓 AprovaJá - Área do Aluno</h1><p id="headerSub">Entre para ver seu conteúdo</p></header>
 <div class="cont7"><img src="apst46.jpg" alt="" width="30%"></div>
 <div id="overlayMenu" class="overlay-menu" onclick="fecharMenuCursos()"></div>
@@ -162,7 +145,6 @@
     <div class="card" style="max-width:400px;width:100%;margin:0;text-align:center"><div style="font-size:3rem">✅</div><h3 style="margin-top:.5rem">Você está sendo redirecionado para nosso WhattsApp em alguns segundos</h3><p style="margin-top:.5rem;font-size:1rem;line-height:1.5">Você receberá o retorno da sua mensagem em até <b style="color:#334155">48 horas</b>.</p><p style="margin-top:1rem;font-size:.9rem;color:#94a3b8">Abrindo WhatsApp em <b id="contadorReclamacao" style="font-size:2rem;color:#334155">10</b> segundos...</p></div>
   </div>
 </main>
-
 <div id="modal-instalar-android" onclick="if(event.target.id==='modal-instalar-android') this.style.display='none'">
   <div>
     <h3 style="margin:0 0 5px">📲 Instalar o AprovaJá</h3>
@@ -173,40 +155,23 @@
     <button class="btn" onclick="document.getElementById('modal-instalar-android').style.display='none'">Entendi 👍</button>
   </div>
 </div>
-
 <script>
   (function(){
     var promptInstalar = null;
     var isStandalone = window.matchMedia('(display-mode: standalone)').matches;
     var btnInstalar = document.getElementById('btn-instalar');
-    if(isStandalone){
-      btnInstalar.style.display = 'none';
-    }
-    window.addEventListener('beforeinstallprompt', function(e){
-      e.preventDefault();
-      promptInstalar = e;
-      btnInstalar.style.display = 'block';
-    });
-    setTimeout(function(){
-      if(!isStandalone && btnInstalar.style.display !== 'block'){
-        btnInstalar.style.display = 'block';
-      }
-    }, 3000);
+    if(isStandalone){ btnInstalar.style.display = 'none'; }
+    window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); promptInstalar = e; btnInstalar.style.display = 'block'; });
+    setTimeout(function(){ if(!isStandalone && btnInstalar.style.display !== 'block'){ btnInstalar.style.display = 'block'; } }, 3000);
     btnInstalar.onclick = async function(){
-      if(promptInstalar){
-        promptInstalar.prompt();
-        await promptInstalar.userChoice;
-        promptInstalar = null;
-        btnInstalar.style.display = 'none';
-      } else {
-        document.getElementById('modal-instalar-android').style.display = 'flex';
-      }
+      if(promptInstalar){ promptInstalar.prompt(); await promptInstalar.userChoice; promptInstalar = null; btnInstalar.style.display = 'none'; }
+      else { document.getElementById('modal-instalar-android').style.display = 'flex'; }
     };
   })();
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, query, where, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, getDoc, query, where, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = { apiKey: "AIzaSyOD3G6fQcsaBmzQUXjJYwFD19pvDHkGg", authDomain: "sistemajb-851ed.firebaseapp.com", projectId: "sistemajb-851ed", storageBucket: "sistemajb-851ed.firebasestorage.app", messagingSenderId: "451561597613", appId: "1:451561597613:web:10fbda857bd9c2ab33b424", measurementId: "G-9Q7883MJQT" };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -225,14 +190,8 @@ function aplicarZoom(){
   if(info) info.innerText = Math.round(tamanhoFonteLeitura / 1.02 * 100) + '%';
   localStorage.setItem('zoom_leitura', String(tamanhoFonteLeitura));
 }
-window.ajustarZoom = function(delta){
-  tamanhoFonteLeitura = Math.min(2.0, Math.max(0.8, tamanhoFonteLeitura + delta));
-  aplicarZoom();
-}
-window.resetarZoom = function(){
-  tamanhoFonteLeitura = 1.02;
-  aplicarZoom();
-}
+window.ajustarZoom = function(delta){ tamanhoFonteLeitura = Math.min(2.0, Math.max(0.8, tamanhoFonteLeitura + delta)); aplicarZoom(); }
+window.resetarZoom = function(){ tamanhoFonteLeitura = 1.02; aplicarZoom(); }
 aplicarZoom();
 function normalizarSenha(s){ let t = String(s ?? "").trim().toLowerCase().replace(/[\s\-\(\)\+]/g,""); if(/^\d+$/.test(t) && t.startsWith("55") && t.length >= 12) t = t.slice(2); return t; }
 function normalizarEmail(s){ return String(s ?? "").trim().toLowerCase(); }
@@ -267,26 +226,58 @@ function descobrirUltimoProduto(docs, todosProdutos){
   if(prods.length) return prods[prods.length - 1];
   return todosProdutos[todosProdutos.length - 1];
 }
- 
 function formatarConteudo(texto){
   let t = String(texto || "");
-  // 1. Escapa HTML perigoso
   t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  
-  // 2. Negrito e itálico
   t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   t = t.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
-
-  // 3. CONVERTE FRAÇÃO: (1/3) ou 1/3 ou ( 1 / 3 ) -> numerador / denominador
-  // Não pega link de imagem porque imagem é tratada depois
   t = t.replace(/\(?\b(\d{1,3})\s*\/\s*(\d{1,3})\)?/g, '<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>');
-
-  // 4. Imagens
   t = t.replace(/\n*\s*(https?:\/\/[^\s"'<>]+\.(jpg|jpeg|png|webp|gif|bmp|svg))\s*\n*/gi, '<img src="$1" alt="Imagem da aula">');
   return t;
 }
-
- 
+// ===== BIBLIOTECA - 3 COLEÇÕES =====
+let cacheConteudos = {};
+async function buscarConteudoPorId(idOriginal){
+  let id = String(idOriginal || "").trim();
+  if(!id) return "";
+  if(cacheConteudos[id]) return cacheConteudos[id];
+  // Suporte a prefixo: medio:funcao-quadratica / superior:direito / fundamental:mmc-mdc
+  let colecaoForcada = null;
+  if(id.includes(":")){
+    let partes = id.split(":");
+    if(partes[0] === "medio") colecaoForcada = "conteudo-medio";
+    if(partes[0] === "superior") colecaoForcada = "conteudo-superior";
+    if(partes[0] === "fundamental") colecaoForcada = "conteudo-fundamental";
+    if(colecaoForcada) id = partes.slice(1).join(":");
+  }
+  const colecoes = colecaoForcada ? [colecaoForcada] : ["conteudo-fundamental", "conteudo-medio", "conteudo-superior"];
+  for(let col of colecoes){
+    try{
+      const snap = await getDoc(doc(db, col, id));
+      if(snap.exists()){
+        let texto = snap.data().texto || "";
+        cacheConteudos[idOriginal] = texto;
+        cacheConteudos[id] = texto;
+        return texto;
+      }
+    }catch(e){}
+  }
+  console.log("Conteúdo não achado:", idOriginal);
+  return "";
+}
+async function resolverTextoAula(valor){
+  if(typeof valor === 'string'){
+    let t = valor.trim();
+    if(t.startsWith("REF:")) return await buscarConteudoPorId(t.replace("REF:",""));
+    return t;
+  }
+  if(valor && typeof valor === 'object'){
+    if(valor.conteudo_id) return await buscarConteudoPorId(valor.conteudo_id);
+    if(valor.ref) return await buscarConteudoPorId(String(valor.ref).replace("REF:",""));
+    return valor.texto || valor.desc || "";
+  }
+  return "";
+}
 async function buscarTodosAlunosPorEmail(email){
   const emailNorm = normalizarEmail(email);
   let docs = [];
@@ -307,9 +298,7 @@ window.fecharMenuCursos = function(){
   document.getElementById('sidebarCursos').classList.remove('aberto');
   document.getElementById('overlayMenu').style.display='none';
 }
-window.toggleProgresso = function(){
-  document.getElementById('caixaProgresso').classList.toggle('aberto');
-}
+window.toggleProgresso = function(){ document.getElementById('caixaProgresso').classList.toggle('aberto'); }
 function renderizarBotoesCursos(){
   const box = document.getElementById('listaBotoesCursos'); if(!box || !alunoAtual) return;
   const produtos = getProdutos(alunoAtual);
@@ -402,11 +391,30 @@ async function mostrarConteudo(sessao){
       if(!snapProd.empty){
         const dadosProd = snapProd.docs[0].data();
         if(dadosProd.modulos){
-          if(Array.isArray(dadosProd.modulos)) mods = dadosProd.modulos;
-          else { mods = Object.entries(dadosProd.modulos).map(([nomeMateria, aulasObj], idx) => { const aulas = Object.entries(aulasObj || {}).map(([nomeAula, texto]) => ({ titulo: nomeAula, desc: '', textoCompleto: typeof texto === 'string' ? texto : (texto?.texto || texto?.desc || '') })); return { titulo: `Módulo ${idx+1} - ${nomeMateria}`, aulas }; }); }
+          if(Array.isArray(dadosProd.modulos)){
+            mods = [];
+            for(let m of dadosProd.modulos){
+              let aulas = [];
+              for(let a of (m.aulas || [])){
+                let textoFinal = await resolverTextoAula(a.textoCompleto ?? a.texto ?? a);
+                aulas.push({ titulo: a.titulo || a.nome || "Aula", desc: '', textoCompleto: textoFinal, conteudo_id: a.conteudo_id || null });
+              }
+              mods.push({ titulo: m.titulo, aulas });
+            }
+          } else {
+            mods = [];
+            for(let [nomeMateria, aulasObj] of Object.entries(dadosProd.modulos)){
+              let aulas = [];
+              for(let [nomeAula, valor] of Object.entries(aulasObj || {})){
+                let textoFinal = await resolverTextoAula(valor);
+                aulas.push({ titulo: nomeAula, desc: '', textoCompleto: textoFinal });
+              }
+              mods.push({ titulo: `Módulo - ${nomeMateria}`, aulas });
+            }
+          }
         }
       }
-    }catch(e){}
+    }catch(e){ console.log(e); }
     const modsComRotulo = mods.map(m => ({ ...m, titulo: limparTituloModulo(m.titulo), produtoOrigem: nomeProd }));
     modulosAtuais.push(...modsComRotulo);
   }
@@ -469,4 +477,4 @@ if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){
 }
 </script>
 </body>
- </html>
+</html>
