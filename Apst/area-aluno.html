@@ -235,13 +235,12 @@ function formatarConteudo(texto){
   t = t.replace(/\n*\s*(https?:\/\/[^\s"'<>]+\.(jpg|jpeg|png|webp|gif|bmp|svg))\s*\n*/gi, '<img src="$1" alt="Imagem da aula">');
   return t;
 }
-// ===== BIBLIOTECA - 3 COLEÇÕES =====
+// ===== BIBLIOTECA - 3 COLEÇÕES - CORRIGIDO: NÃO APAGA O REF =====
 let cacheConteudos = {};
 async function buscarConteudoPorId(idOriginal){
   let id = String(idOriginal || "").trim();
   if(!id) return "";
   if(cacheConteudos[id]) return cacheConteudos[id];
-  // Suporte a prefixo: medio:funcao-quadratica / superior:direito / fundamental:mmc-mdc
   let colecaoForcada = null;
   if(id.includes(":")){
     let partes = id.split(":");
@@ -255,28 +254,34 @@ async function buscarConteudoPorId(idOriginal){
     try{
       const snap = await getDoc(doc(db, col, id));
       if(snap.exists()){
-        let texto = snap.data().texto || "";
+        let texto = snap.data().texto || snap.data().conteudo || "";
         cacheConteudos[idOriginal] = texto;
         cacheConteudos[id] = texto;
         return texto;
       }
-    }catch(e){}
+    }catch(e){ console.log("Erro ler", col, id, e.message); }
   }
   console.log("Conteúdo não achado:", idOriginal);
   return "";
 }
-async function resolverTextoAula(valor){
+// Extrai o REF sem perder ele: retorna {texto, ref}
+function extrairRef(valor){
   if(typeof valor === 'string'){
     let t = valor.trim();
-    if(t.startsWith("REF:")) return await buscarConteudoPorId(t.replace("REF:",""));
-    return t;
+    if(t.startsWith("REF:")) return { texto: "", ref: t.replace("REF:","").trim() };
+    return { texto: t, ref: "" };
   }
   if(valor && typeof valor === 'object'){
-    if(valor.conteudo_id) return await buscarConteudoPorId(valor.conteudo_id);
-    if(valor.ref) return await buscarConteudoPorId(String(valor.ref).replace("REF:",""));
-    return valor.texto || valor.desc || "";
+    if(valor.conteudo_id) return { texto: "", ref: String(valor.conteudo_id).trim() };
+    if(valor.ref) return { texto: "", ref: String(valor.ref).replace("REF:","").trim() };
+    return { texto: valor.texto || valor.desc || "", ref: "" };
   }
-  return "";
+  return { texto: "", ref: "" };
+}
+async function resolverTextoAula(valor){
+  let r = extrairRef(valor);
+  if(r.ref) return await buscarConteudoPorId(r.ref);
+  return r.texto;
 }
 async function buscarTodosAlunosPorEmail(email){
   const emailNorm = normalizarEmail(email);
@@ -396,8 +401,9 @@ async function mostrarConteudo(sessao){
             for(let m of dadosProd.modulos){
               let aulas = [];
               for(let a of (m.aulas || [])){
-                let textoFinal = await resolverTextoAula(a.textoCompleto ?? a.texto ?? a);
-                aulas.push({ titulo: a.titulo || a.nome || "Aula", desc: '', textoCompleto: textoFinal, conteudo_id: a.conteudo_id || null });
+                let r = extrairRef(a.textoCompleto ?? a.texto ?? a);
+                let textoFinal = r.ref ? await buscarConteudoPorId(r.ref) : r.texto;
+                aulas.push({ titulo: a.titulo || a.nome || "Aula", desc: '', textoCompleto: textoFinal, ref: r.ref, conteudo_id: r.ref || a.conteudo_id || null });
               }
               mods.push({ titulo: m.titulo, aulas });
             }
@@ -406,8 +412,9 @@ async function mostrarConteudo(sessao){
             for(let [nomeMateria, aulasObj] of Object.entries(dadosProd.modulos)){
               let aulas = [];
               for(let [nomeAula, valor] of Object.entries(aulasObj || {})){
-                let textoFinal = await resolverTextoAula(valor);
-                aulas.push({ titulo: nomeAula, desc: '', textoCompleto: textoFinal });
+                let r = extrairRef(valor);
+                let textoFinal = r.ref ? await buscarConteudoPorId(r.ref) : r.texto;
+                aulas.push({ titulo: nomeAula, desc: '', textoCompleto: textoFinal, ref: r.ref, conteudo_id: r.ref || null });
               }
               mods.push({ titulo: `Módulo - ${nomeMateria}`, aulas });
             }
@@ -438,13 +445,40 @@ function renderizarModulos(){
   lista.forEach((mod)=>{
     const iMod = mod._idxOriginal;
     const div = document.createElement('div'); div.className='modulo';
-    const aulasHtml = mod.aulas.map((aula, iAula)=>{ const key = iMod+'-'+iAula; const checked = progressoSalvo[key] ? 'checked' : ''; const lerBtn = aula.textoCompleto ? `<button class="btn-pdf" style="background:#16a34a" onclick="abrirTexto(${iMod},${iAula})">📖 Ler</button>` : ''; return `<div class="aula"><input type="checkbox" ${checked} onchange="salvarProgresso('${key}', this.checked)"><div style="flex:1"><b>${aula.titulo}</b></div><div style="display:flex">${lerBtn}</div></div>`; }).join('');
+    const aulasHtml = mod.aulas.map((aula, iAula)=>{
+      const key = iMod+'-'+iAula;
+      const checked = progressoSalvo[key] ? 'checked' : '';
+      const temConteudo = !!(aula.textoCompleto || aula.ref || aula.conteudo_id || aula.desc);
+      const lerBtn = temConteudo ? `<button class="btn-pdf" style="background:#16a34a" onclick="abrirTexto(${iMod},${iAula})">📖 Ler</button>` : '';
+      return `<div class="aula"><input type="checkbox" ${checked} onchange="salvarProgresso('${key}', this.checked)"><div style="flex:1"><b>${aula.titulo}</b></div><div style="display:flex">${lerBtn}</div></div>`;
+    }).join('');
     div.innerHTML = `<div class="modulo-topo" onclick="let el=this.nextElementSibling; let aberto=el.style.display==='block'; document.querySelectorAll('#listaModulos .aulas').forEach(a=>a.style.display='none'); el.style.display = aberto ? 'none' : 'block';">${mod.titulo}<span>▼</span></div><div class="aulas" style="display:none">${aulasHtml}</div>`;
     container.appendChild(div);
   });
   atualizarProgresso();
 }
-window.abrirTexto = function(iMod, iAula){ const mod = modulosAtuais.find(m => m._idxOriginal === iMod) || modulosAtuais[iMod]; const aula = mod.aulas[iAula]; aulaAbertaKey = iMod+'-'+iAula; document.getElementById('telaConteudo').classList.add('hidden'); document.getElementById('telaLeitura').classList.remove('hidden'); document.getElementById('leituraTitulo').innerText = aula.titulo; document.getElementById('leituraSub').innerText = mod.titulo; document.getElementById('leituraConteudo').innerHTML = formatarConteudo(aula.textoCompleto || aula.desc || ''); aplicarZoom(); window.scrollTo({top:0}); }
+window.abrirTexto = async function(iMod, iAula){
+  const mod = modulosAtuais.find(m => m._idxOriginal === iMod) || modulosAtuais[iMod];
+  const aula = mod.aulas[iAula];
+  aulaAbertaKey = iMod+'-'+iAula;
+  document.getElementById('telaConteudo').classList.add('hidden');
+  document.getElementById('telaLeitura').classList.remove('hidden');
+  document.getElementById('leituraTitulo').innerText = aula.titulo;
+  document.getElementById('leituraSub').innerText = mod.titulo;
+  let texto = aula.textoCompleto || "";
+  // Se ainda não carregou, tenta de novo na hora do clique (resolve cache / regra)
+  if(!texto && (aula.ref || aula.conteudo_id)){
+    document.getElementById('leituraConteudo').innerHTML = "Carregando conteúdo...";
+    texto = await buscarConteudoPorId(aula.ref || aula.conteudo_id);
+    aula.textoCompleto = texto;
+  }
+  if(!texto){
+    texto = "⚠️ Conteúdo não encontrado.\n\nVerifica no Firebase:\n1. Em produtos_aprovaja > Vigia > Matematica > MMC e MDC tem que estar: REF:mmc-mdc\n2. Em conteudo-fundamental tem que existir o documento mmc-mdc com campo texto preenchido\n3. Nas Regras do Firestore, conteudo-fundamental, conteudo-medio e conteudo-superior precisam estar com allow read: if true;";
+  }
+  document.getElementById('leituraConteudo').innerHTML = formatarConteudo(texto);
+  aplicarZoom();
+  window.scrollTo({top:0});
+}
 window.voltarParaLista = function(){ document.getElementById('telaLeitura').classList.add('hidden'); document.getElementById('telaConteudo').classList.remove('hidden'); }
 window.concluirEVoltar = function(){ if(aulaAbertaKey) salvarProgresso(aulaAbertaKey, true); renderizarModulos(); voltarParaLista(); }
 window.salvarProgresso = function(key, valor){ const p = JSON.parse(localStorage.getItem('progresso_'+alunoAtual.usuario) || '{}'); p[key]=valor; localStorage.setItem('progresso_'+alunoAtual.usuario, JSON.stringify(p)); atualizarProgresso(); }
@@ -477,4 +511,4 @@ if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){
 }
 </script>
 </body>
-</html>
+ </html>
