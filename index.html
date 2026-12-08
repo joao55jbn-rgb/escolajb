@@ -9,18 +9,26 @@
       margin: 0;
       padding: 0;
       font-family: arial;
+      box-sizing: border-box;
     }
     body{
       background: #FFFAFA;
     }
+    /* 👇 BOTÃO MATEMÁTICA CORRIGIDO - SEM CORTAR O TEXTO 👇 */
     .btn24{
       background: linear-gradient(135deg, #667eea, #764ba2);
       font-family: arial;
-      font-size: 50px;
+      font-size: 44px;
       width: 70%;
-      height: 100px;
-      padding-top: 10px;
-      padding-bottom: 10px;
+      min-height: 110px;
+      height: auto;
+      padding: 20px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      line-height: 1.2;
+      white-space: nowrap;
       font-weight: bold;
       color: #FFFAFA;
       border: none;
@@ -51,10 +59,14 @@
       font-family: arial;
       font-size: 42px;
       width: 60%;
-      height: 80px;
+      min-height: 80px;
+      padding: 15px;
       font-weight: bold;
       border-radius: 20px;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .btn-serie:active{
       background: #667eea;
@@ -70,10 +82,10 @@
 
   <!-- 👇 APENAS 1 BOTÃO MATEMÁTICA 👇 -->
   <div class="btn23">
-    <button onclick="mostrarSeries()" id="btnMatematica" class="btn24">📐 Matemática ▼</button>
+    <button onclick="mostrarSeries()" id="btnMatematica" class="btn24"><span>📐</span><span>Matemática ▼</span></button>
   </div>
 
-  <!-- 👇 SÉRIES DENTRO DO MATEMÁTICA - COMEÇAM ESCONDIDAS 👇 -->
+  <!-- 👇 SÉRIES DENTRO DO MATEMÁTICA 👇 -->
   <div id="seriesMatematica" class="series-matematica">
     <button onclick="lnk1()" class="btn-serie">6º ano</button>
     <button onclick="lnk2()" class="btn-serie">7º ano</button>
@@ -86,9 +98,9 @@
     const btn = document.getElementById('btnMatematica');
     div.classList.toggle('mostrar');
     if(div.classList.contains('mostrar')){
-      btn.innerText = '📐 Matemática ▲';
+      btn.innerHTML = '<span>📐</span><span>Matemática ▲</span>';
     } else {
-      btn.innerText = '📐 Matemática ▼';
+      btn.innerHTML = '<span>📐</span><span>Matemática ▼</span>';
     }
   }
   function lnk1(){
@@ -104,11 +116,11 @@
 
 <script>
 const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-if (isMobile) { //celular
-}// fim de celular
-else { //computador
+if (isMobile) {
+}
+else {
   document.body.style.display = 'none';
-} // fim de computador
+}
 </script>
 </body>
 </html>
