@@ -11,8 +11,8 @@
     /* 👇 AVISO COM AS MESMAS CORES DA PÁGINA 👇 */
     .aviso{
       font-family: arial;
-      background: white; /* mesmo azul do botão */
-      color: black; /* mesmo branco do botão */
+      background: white;
+      color: black;
       text-align: center;
       font-weight: bold;
       font-size: 35px;
@@ -24,8 +24,8 @@
     }
     .aviso2{
       font-family: arial;
-      background: white; /* mesmo azul do botão */
-      color: #000080; /* mesmo branco do botão */
+      background: white;
+      color: #000080;
       text-align: center;
       font-weight: bold;
       font-size: 23px;
@@ -34,6 +34,21 @@
       margin-top: 20px;
       width: 377px;
       box-sizing: border-box;
+    }
+
+    /* ================================================= */
+    /* 👇👇 SOMENTE PC - CELULAR NÃO MUDA NADA 👇👇 */
+    /* ================================================= */
+    @media (min-width: 900px) {
+      body > div { width: 820px; }
+      .aviso { width: 820px !important; font-size: 56px !important; margin-top: 30px; }
+      .aviso2 { width: 820px !important; font-size: 32px !important; line-height: 1.35; margin-top: 30px; }
+      #descri p { font-size: 24px; }
+      body img { width: 400px !important; height: auto !important; }
+      body > div > div[style*="display: flex"] { justify-content: center; align-items: center; gap: 20px; }
+      #pixCode { width: 820px !important; box-sizing: border-box; height: 70px; font-size: 24px !important; padding: 15px !important; margin-top: 15px; }
+      body button { width: 820px !important; height: 75px !important; font-size: 28px !important; cursor: pointer; }
+      body button:hover { background: #0b7fc4 !important; }
     }
     </style>
 </head>
