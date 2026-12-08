@@ -47,6 +47,30 @@
     .btn-aluno { display: inline-block; margin-top: 1rem; background: #fff; color: var(--primary); border: 1px solid #fff; padding: 0.6rem 1.2rem; border-radius: 50px; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-decoration: none; }
     footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.85rem; }
     .cont7 { display: flex; justify-content: center; background: white; }
+    /* 👇 AVISO - MESMAS CORES DA PÁGINA 👇 */
+    .aviso-pagamento { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; text-align: center; padding: 0.9rem 1rem; border-radius: 10px; margin-bottom: 1rem; line-height: 1.4; }
+    .aviso-pagamento strong { display: block; font-size: 1rem; }
+    .aviso-pagamento span { display: block; font-size: 0.85rem; color: #cbd5e1; margin-top: 0.25rem; }
+
+    /* ================================================= */
+    /* 👇👇 SOMENTE PC - CELULAR NÃO MUDA NADA 👇👇 */
+    /* ================================================= */
+    @media (min-width: 900px) {
+      * { font-family: 'Segoe UI', 'Segoe UI Emoji', 'Noto Color Emoji', Roboto, Helvetica, Arial, sans-serif; }
+      .cont7 { padding: 14px 0 6px; }
+      .cont7 img { width: 380px; max-width: 380px; height: auto; display: block; }
+      header { padding: 2rem 1.2rem 4rem; }
+      header h1 { font-size: 2.6rem; }
+      header p { font-size: 1.15rem; }
+      .btn-aluno:hover { background: #eff6ff; }
+      .container { max-width: 1150px; margin-top: -2.5rem; }
+      .grid { grid-template-columns: repeat(3, 1fr); gap: 1.8rem; align-items: stretch; }
+      .card { transition: transform .2s ease, box-shadow .2s ease; }
+      .card:hover { transform: translateY(-5px); box-shadow: 0 18px 35px rgba(23,37,84,0.14); }
+      .btn-comprar:hover { background: var(--accent-hover); }
+      .garantias { grid-template-columns: repeat(3, 1fr); padding: 2.4rem 2rem; }
+      .modal { max-width: 480px; padding: 2rem; }
+    }
   </style>
 </head>
 <body>
@@ -72,27 +96,18 @@
     <div class="bloco-acesso"><h4>👤 1 - Seu Nome Completo</h4><label>Nome Completo</label><input type="text" id="campoNome" placeholder="Ex: Maria da Silva Santos"><label>Confirme seu Nome Completo</label><input type="text" id="campoNomeConfirm" placeholder="Digite novamente"><div class="msg-erro" id="msgErroNome">❌ Os nomes não conferem. Digite nome + sobrenome.</div><div class="msg-ok" id="msgOkNome">✅ Nomes iguais!</div></div>
     <div class="bloco-acesso"><h4>✉️ 2 - Seu E-mail <small>- será seu USUÁRIO</small></h4><label>E-mail</label><input type="email" id="campoEmail" placeholder="exemplo@gmail.com"><label>Confirme seu E-mail</label><input type="email" id="campoEmailConfirm" placeholder="Digite novamente"><div class="msg-erro" id="msgErroEmail">❌ Os e-mails não conferem.</div><div class="msg-ok" id="msgOkEmail">✅ E-mails iguais!</div></div>
     <div class="bloco-acesso"><h4>📱 3 - Seu WhatsApp <small>- será sua SENHA</small></h4><label>WhatsApp</label><input type="tel" id="campoWhatsapp" placeholder="(98) 99999-9999" maxlength="15"><label>Confirme seu WhatsApp</label><input type="tel" id="campoWhatsappConfirm" placeholder="Digite novamente" maxlength="15"><div class="msg-erro" id="msgErroZap">❌ Os números não conferem.</div><div class="msg-ok" id="msgOkZap">✅ Números iguais!</div></div>
+    <!-- 👇 AVISO ACIMA DO BOTÃO DE PAGAR 👇 -->
+    <div class="aviso-pagamento"><strong>⚠️ Pagar com uma conta em seu nome</strong><span>O acesso só é liberado após a confirmação do pagamento. Use o mesmo nome cadastrado acima.</span></div>
     <div class="modal-actions"><button class="btn-cancelar" onclick="fecharModal()">Cancelar</button><button class="btn-comprar" style="flex:2" id="btnPagarFinal">Criar Conta e Pagar</button></div>
   </div></div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getFirestore, collection, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyDojMBDFu3Kn6Rm4rmat1Re_Y60Bm76oomM",
-    authDomain: "novo-41b61.firebaseapp.com",
-    projectId: "novo-41b61",
-    storageBucket: "novo-41b61.firebasestorage.app",
-    messagingSenderId: "701656777150",
-    appId: "1:701656777150:web:f8c3936e59aef95d62b9ef"
-  };
-
+  const firebaseConfig = { apiKey: "AIzaSyDojMBDFu3Kn6Rm4rmat1Re_Y60Bm76oomM", authDomain: "novo-41b61.firebaseapp.com", projectId: "novo-41b61", storageBucket: "novo-41b61.firebasestorage.app", messagingSenderId: "701656777150", appId: "1:701656777150:web:f8c3936e59aef95d62b9ef" };
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
-  let linkPagamentoAtual = '';
-  let produtoAtual = '';
-
+  let linkPagamentoAtual = ''; let produtoAtual = '';
   window.iniciarCompra = function(produto, linkPagamento) {
     produtoAtual = produto; linkPagamentoAtual = linkPagamento;
     document.getElementById('modalTitulo').innerText = produto;
@@ -101,10 +116,7 @@
     document.getElementById('modalOverlay').style.display = 'flex';
   }
   window.fecharModal = () => document.getElementById('modalOverlay').style.display = 'none';
-
-  function normalizarNome(v){
-    return v.trim().replace(/\s+/g, ' ').toLowerCase();
-  }
+  function normalizarNome(v){ return v.trim().replace(/\s+/g, ' ').toLowerCase(); }
   function verificarNome() {
     const n1 = normalizarNome(document.getElementById('campoNome').value);
     const n2 = normalizarNome(document.getElementById('campoNomeConfirm').value);
@@ -147,7 +159,6 @@
   document.getElementById('campoWhatsappConfirm').addEventListener('input', function(){ mascaraWhatsapp(this); });
   document.getElementById('campoEmail').addEventListener('input', verificarEmail);
   document.getElementById('campoEmailConfirm').addEventListener('input', verificarEmail);
-
   document.getElementById('btnPagarFinal').addEventListener('click', async function(){
     const nomeRaw = document.getElementById('campoNome').value.trim().replace(/\s+/g, ' ');
     const nomeConfRaw = document.getElementById('campoNomeConfirm').value.trim().replace(/\s+/g, ' ');
@@ -161,37 +172,15 @@
     if (em !== emc) { alert('Os e-mails não conferem!'); return; }
     if (w.replace(/\D/g,'').length < 10) { alert('Digite um WhatsApp válido'); return; }
     if (w !== wc) { alert('Os WhatsApps não conferem!'); return; }
-
-    const btn = this;
-    btn.innerText = 'Criando sua conta...';
-    btn.disabled = true;
-
+    const btn = this; btn.innerText = 'Criando sua conta...'; btn.disabled = true;
     try {
-      const novaConta = {
-        nome: nomeRaw,
-        nome_completo: nomeRaw,
-        usuario: em,
-        email: em,
-        celular: w,
-        senha: w,
-        produto: produtoAtual,
-        data: new Date().toLocaleString('pt-BR'),
-        status: 'aguardando_pagamento',
-        sessao_ativa: ""
-      };
-      // 1 - SALVA NO BANCO NOVO AUTOMATICAMENTE COM O E-MAIL COMO ID
+      const novaConta = { nome: nomeRaw, nome_completo: nomeRaw, usuario: em, email: em, celular: w, senha: w, produto: produtoAtual, data: new Date().toLocaleString('pt-BR'), status: 'aguardando_pagamento', sessao_ativa: "" };
       await setDoc(doc(db, "pendentes_aprovaja", em), novaConta);
       localStorage.setItem('sessao_aprovaja', JSON.stringify(novaConta));
-      // 2 - SÓ DEPOIS VAI PRO PAGAMENTO
-      fecharModal();
-      window.open(linkPagamentoAtual, '_blank');
-    } catch(e){
-      alert('Erro ao salvar: ' + e.message);
-    }
-    btn.innerText = 'Criar Conta e Pagar';
-    btn.disabled = false;
+      fecharModal(); window.open(linkPagamentoAtual, '_blank');
+    } catch(e){ alert('Erro ao salvar: ' + e.message); }
+    btn.innerText = 'Criar Conta e Pagar'; btn.disabled = false;
   });
-
   const sessaoSalva = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null');
   if (sessaoSalva && sessaoSalva.usuario) {
     const btnAluno = document.querySelector('.btn-aluno');
