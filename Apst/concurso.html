@@ -43,7 +43,7 @@
     .msg-ok { display: none; color: #16a34a; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.8rem; }
     .bloco-acesso { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
     .modal-actions { display: flex; gap: 0.6rem; }
-    .btn-cancelar { background: #e2e2f0; background: #e2e8f0; color: #334155; border: none; padding: 0.85rem; border-radius: 8px; font-weight: 600; cursor: pointer; flex: 1; }
+    .btn-cancelar { background: #e2e8f0; color: #334155; border: none; padding: 0.85rem; border-radius: 8px; font-weight: 600; cursor: pointer; flex: 1; }
     .btn-aluno { display: inline-block; margin-top: 1rem; background: #fff; color: var(--primary); border: 1px solid #fff; padding: 0.6rem 1.2rem; border-radius: 50px; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-decoration: none; }
     footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.85rem; }
     .cont7 { display: flex; justify-content: center; background: white; }
@@ -61,11 +61,11 @@
       * { font-family: 'Segoe UI', 'Segoe UI Emoji', 'Noto Color Emoji', Roboto, Helvetica, Arial, sans-serif; }
       .cont7 { padding: 14px 0 6px; align-items: center; gap: 20px; }
       .cont7 img { width: 200px; max-width: 200px; height: auto; display: block; }
-      /* 👇 NOME APARECE SÓ NO PC, DO LADO DIREITO DA LOGO 👇 */
-      .nome-pc { display: block; text-align: left; line-height: 1.1; }
-      .nome-pc strong { display: block; font-size: 2.6rem; font-weight: 800; color: var(--primary-dark); letter-spacing: -0.5px; }
+      /* 👇 NOME SÓ NO PC, DO LADO DIREITO DA LOGO, NA MESMA LINHA 👇 */
+      .nome-pc { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; line-height: 1; }
+      .nome-pc strong { font-size: 2.6rem; font-weight: 800; color: var(--primary-dark); letter-spacing: -0.5px; }
       .nome-pc strong span { color: var(--accent); }
-      .nome-pc small { display: block; font-size: 1.35rem; font-weight: 700; color: var(--primary); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+      .nome-pc small { font-size: 2rem; font-weight: 700; color: var(--primary); }
       header { padding: 2rem 1.2rem 4rem; }
       header h1 { font-size: 2.6rem; }
       header p { font-size: 1.15rem; }
@@ -196,4 +196,4 @@
   document.getElementById('modalOverlay').addEventListener('click', function(e) { if (e.target === this) fecharModal(); });
 </script>
 </body>
-</html>
+                                                                </html>
