@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Botão Copiar PIX</title>
+    <style>
+    body{font-family: sans-serif;display: flex;justify-content: center;align-items: center;margin: 0;background-color: white;}
+    #descri{text-align: center;margin:0;padding:0;}
+    p{margin:0;padding:0;font-family:sans-serif;}
+    /* 👇 AVISO COM AS MESMAS CORES DA PÁGINA 👇 */
+    .aviso{
+      font-family: arial;
+      background: white; /* mesmo azul do botão */
+      color: black; /* mesmo branco do botão */
+      text-align: center;
+      font-weight: bold;
+      font-size: 35px;
+      padding: 12px 10px;
+      margin-bottom: 0px;
+      margin-top: 20px;
+      width: 377px;
+      box-sizing: border-box;
+    }
+    .aviso2{
+      font-family: arial;
+      background: white; /* mesmo azul do botão */
+      color: #000080; /* mesmo branco do botão */
+      text-align: center;
+      font-weight: bold;
+      font-size: 23px;
+      padding: 12px 10px;
+      margin-bottom: 12px;
+      margin-top: 20px;
+      width: 377px;
+      box-sizing: border-box;
+    }
+    </style>
+</head>
+<body>
+    <div>
+    <!-- 👇 AVISO ACIMA DOS LINKS DAS IMAGENS 👇 -->        
+    <div class="aviso2">Você receberá acesso aos nossos materiais: app, usuário e senha, em até 48 horas após a confirmação do pagamento.</div>
+    <div class="aviso">R$ 14,31</div>
+    <div id="descri"><p>Vigia</p></div>        
+    <div class="aviso2">Pagar com um PIX em seu nome!</div>
+    <div style="display: flex"><div style="display: flex"><img style="margin-left: 0px;" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4TU1TLv_Q8DwkfmPvVyyzpUncRTJf-uAdkOp8hiDgaTTTiLeBtn1_XA_R&s=10"alt="nome" width="230" height="140"></div><div><img style="margin-left: 0px;" src="https://images.seeklogo.com/logo-png/21/1/bradesco-logo-png_seeklogo-216209.png"alt="nome" width="150" height="130"></div></div>
+    <div id="descri"><p>CPF *688.893* João Batista Neves Filho</p></div>
+    <div id="pix-container">
+    <input style="width: 354px; padding: 10px; font-size: 20px; border: 2px solid #d3d3d3;" type="text" value="00020126800014br.gov.bcb.pix0136dbc53e8a-92c0-49fa-8944-7b679fbb97f10218SorteioPix100reais52040000530398654040.505802BR5924JOAO BATISTA NEVES FILHO6006MONCAO6229052560FeVx9YUVU7jnUJQjOCQqh7A6304ECB3" id="pixCode" readonly></div>
+    <button style="width: 377px; height: 50px; font-size: 20px; background: #0d94e8; color: white; border: none; margin-top: 10px;" onclick="copiarPix()">Copiar Código PIX</button>
+</div>      
+<script>
+function copiarPix() {
+    var copyText = document.getElementById("pixCode");
+    copyText.select();
+    copyText.setSelectionRange(0, 99999);
+    document.execCommand("copy");
+    alert("Código PIX copiado para a área de transferência!");
+}
+</script>
+</body>
+</html>
