@@ -142,7 +142,7 @@
     <div class="card" style="max-width:400px;width:100%;margin:0"><h3>🔑 Recuperar senha por e-mail</h3><p>Digite seu e-mail de cadastro e crie uma senha nova.</p><br><label>Seu E-mail</label><input type="email" id="recEmail" placeholder="exemplo@gmail.com"><label>Nova senha</label><input type="text" id="recNovaSenha" placeholder="Crie uma senha nova"><label>Confirme a nova senha</label><input type="text" id="recNovaSenhaConf" placeholder="Digite novamente"><div class="erro" id="msgErroRec"></div><button class="btn" id="btnRecuperar">Criar nova senha e entrar</button><br><br><button class="btn btn-outline" onclick="document.getElementById('modalRecuperar').classList.add('hidden')">Cancelar</button></div>
   </div>
   <div id="modalReclamacao" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:1000">
-    <div class="card" style="max-width:400px;width:100%;margin:0;text-align:center"><div style="font-size:3rem">✅</div><h3 style="margin-top:.5rem">Você está sendo redirecionado para nosso WhattsApp em alguns segundos</h3><p style="margin-top:.5rem;font-size:1rem;line-height:1.5">Você receberá o retorno da sua mensagem em até <b style="color:#334155">48 horas</b>.</p><p style="margin-top:1rem;font-size:.9rem;color:#94a3b8">Abrindo WhatsApp em <b id="contadorReclamacao" style="font-size:2rem;color:#334155">10</b> segundos...</p></div>
+    <div class="card" style="max-width:400px;width:100%;margin:0;text-align:center"><div style="font-size:3rem">✅</div><h3 style="margin-top:.5rem">Você está sendo redirecionado para nosso WhattsApp em alguns segundos</h3><p style="margin-top:.5rem;font-size:1rem;line-height:1.5">Você receberá o retorno da sua mensagem em até <b style="color:#334155">48 horas</b>.</p><p style="margin-top:1rem;font-size:.9rem;color:#94a3b8">Abrindo WhatsApp em <b id="contadorReclamacao" style="font-size:2rem;color:#334155">15</b> segundos...</p></div>
   </div>
 </main>
 <div id="modal-instalar-android" onclick="if(event.target.id==='modal-instalar-android') this.style.display='none'">
@@ -171,7 +171,7 @@
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, getDoc, query, where, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, getDoc, query, where, doc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = { apiKey: "AIzaSyOD3G6fQcsaBmzQUXjJYwFD19pvDHkGg", authDomain: "sistemajb-851ed.firebaseapp.com", projectId: "sistemajb-851ed", storageBucket: "sistemajb-851ed.firebasestorage.app", messagingSenderId: "451561597613", appId: "1:451561597613:web:10fbda857bd9c2ab33b424", measurementId: "G-9Q7883MJQT" };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -182,6 +182,29 @@ const CONTEUDO_PADRAO = {
   "Técnico de Enfermagem": [{ titulo: "Módulo 1 - Fundamentos", aulas: [{ titulo: "Sinais Vitais", desc: "Procedimentos" },{ titulo: "Anatomia Resumida", desc: "Sistemas" }]},{ titulo: "Módulo 2 - SUS e Ética", aulas: [{ titulo: "Legislação do SUS", desc: "Atualizada" },{ titulo: "Ética", desc: "Código comentado" },{ titulo: "Simulado Final", desc: "Com gabarito" }]}]
 };
 let alunoAtual = null; let modulosAtuais = []; let aulaAbertaKey = null; let filtroProdutoAtual = "Todos";
+// ===== 👇 1 APARELHO POR VEZ: VIGIA SE OUTRO APARELHO LOGOU 👇 =====
+let cancelarVigiaSessao = null;
+let jaDesconectou = false;
+function desconectarPorOutroAparelho(){
+  if(jaDesconectou) return;
+  jaDesconectou = true;
+  if(cancelarVigiaSessao) cancelarVigiaSessao();
+  localStorage.removeItem('sessao_aprovaja');
+  alert('⚠️ Sua conta foi acessada em outro aparelho.\n\nVocê foi desconectado deste aparelho. Só é permitido 1 aparelho por vez.');
+  location.reload();
+}
+function vigiarSessaoUnica(sessao){
+  if(cancelarVigiaSessao) cancelarVigiaSessao();
+  if(!sessao.id || !sessao.token_aparelho) return;
+  cancelarVigiaSessao = onSnapshot(doc(db, "alunos_aprovaja", sessao.id), (snap) => {
+    if(!snap.exists()) return;
+    const tokenNoBanco = snap.data().sessao_ativa;
+    if(tokenNoBanco && tokenNoBanco !== sessao.token_aparelho){
+      desconectarPorOutroAparelho();
+    }
+  });
+}
+// ===== 👆 FIM DA VIGIA 👆 =====
 let tamanhoFonteLeitura = parseFloat(localStorage.getItem('zoom_leitura') || '1.02');
 function aplicarZoom(){
   const el = document.getElementById('leituraConteudo');
@@ -202,7 +225,6 @@ function limparTituloModulo(t){
   s = s.replace(/^\s*\[[^\]]+\]\s*/,"");
   return s;
 }
-// ===== CORREÇÃO: NÚMERO FAZ PARTE DO NOME - ORDENA PELO NOME COMPLETO =====
 function compararAlfabetico(a,b){
   return String(a || "").localeCompare(String(b || ""), 'pt-BR', {sensitivity:'base', numeric:true});
 }
@@ -385,6 +407,7 @@ document.getElementById('btnRecuperar').addEventListener('click', async () => {
 });
 async function mostrarConteudo(sessao){
   alunoAtual = sessao;
+  vigiarSessaoUnica(sessao);
   document.getElementById('telaLogin').classList.add('hidden'); document.getElementById('telaConteudo').classList.remove('hidden'); document.getElementById('telaLeitura').classList.add('hidden');
   const produtos = getProdutos(sessao);
   document.getElementById('headerSub').innerText = 'Bem-vindo(a), '+sessao.usuario;
@@ -495,13 +518,19 @@ function atualizarProgresso(){
   document.getElementById('barraProgresso').style.width = pct+'%';
   document.getElementById('textoProgresso').innerText = `Progresso: ${pct}% concluído (${feitos} de ${total} aulas)` + (filtroProdutoAtual!=="Todos" ? ` • ${filtroProdutoAtual}` : '');
 }
-window.sair = function(){ localStorage.removeItem('sessao_aprovaja'); location.reload(); }
+window.sair = function(){ if(cancelarVigiaSessao) cancelarVigiaSessao(); localStorage.removeItem('sessao_aprovaja'); location.reload(); }
 const sessaoSalva = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null');
 if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){
   (async () => {
     try{
       const docs = await buscarTodosAlunosPorEmail(sessaoSalva.usuario);
       if(!docs.length){ mostrarConteudo(sessaoSalva); return; }
+      // 👇 1 APARELHO POR VEZ: se outro aparelho logou, este nem entra 👇
+      const meuDoc = docs.find(d => d.id === sessaoSalva.id) || docs[0];
+      if(meuDoc.data().sessao_ativa && meuDoc.data().sessao_ativa !== sessaoSalva.token_aparelho){
+        desconectarPorOutroAparelho();
+        return;
+      }
       let todosProdutos = [];
       for(let d of docs){ todosProdutos.push(...getProdutos(d.data())); }
       todosProdutos = [...new Set(todosProdutos)];
@@ -514,4 +543,4 @@ if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){
 }
 </script>
 </body>
- </html>
+</html>
