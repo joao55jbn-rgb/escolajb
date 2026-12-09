@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gabarito - Escola Costa e Silva</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#f0f2f5;padding-bottom:30px}
+  /* 👇 TOPO - ESCOLA NA ESQUERDA, SAIR NA DIREITA, TUDO DENTRO 👇 */
+  .topo{background:#1877f2;color:white;padding:15px;position:relative;top:auto;z-index:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+  .topo-esq{flex:1;min-width:0}
+  .topo h2{font-size:18px;line-height:1.3}
+  /* 👇 H2 TEXTO LOGADO - PRIMEIRA LETRA MAIÚSCULA 👇 */
+  #textoLogado{font-size:14px;font-weight:400;line-height:1.3;margin-top:2px;text-transform:capitalize;opacity:.95}
+  .topo p{font-size:13px;opacity:.95;margin-top:2px}
+  .container{max-width:500px;margin:0 auto;padding:12px}
+  .tela-login{max-width:400px;margin:40px auto;background:white;padding:24px;border-radius:14px;text-align:center}
+  .tela-login input{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;outline:none;font-size:15px}
+  .btn-azul{width:100%;padding:12px;background:#1877f2;color:white;border:none;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:8px}
+  .btn-verde{width:100%;padding:12px;background:#42b72a;color:white;border:none;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;margin-top:8px}
+  .btn-cinza{width:100%;padding:12px;background:#888;color:white;border:none;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;margin-top:8px}
+  .btn-roxo{width:100%;padding:14px;background:#7c3aed;color:white;border:none;border-radius:12px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:8px}
+  .btn-sair{background:rgba(255,255,255,.2);color:white;border:1px solid white;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer;flex-shrink:0;white-space:nowrap;margin-top:0}
+  .adm-box{background:#fff3cd;border:1px solid #ffcc00;border-radius:12px;padding:14px;margin-bottom:14px}
+  .adm-box input,.adm-box select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px}
+  .card{background:white;border-radius:12px;padding:16px;margin-bottom:14px}
+  .card h3{text-align:center;margin-bottom:4px}
+  .card p.sub{text-align:center;font-size:13px;color:#666;margin-bottom:14px}
+  .login-logo {
+  display: flex;
+  align-items: center;      /* alinha verticalmente */
+  justify-content: center;  /* alinha horizontalmente */
+  height: 300px;            /* mesma altura que o nome ocupava, ajusta se precisar */
+}
+
+.login-logo img {
+  max-height: 100%;
+  max-width: 99%;
+  object-fit: contain;
+}
+  /* 👇 ATIVIDADE ATUAL - SEM FLUTUAR 👇 */
+  #atividadeAtual{background:white;border-radius:12px;padding:6px;margin-bottom:14px;font-size:18px;line-height:1.6;color:#333;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;float:none;position:relative;clear:both}
+  #atividadeAtual *{float:none !important;position:static !important}
+  #atividadeAtual strong{font-weight:bold;color:#000}
+  #atividadeAtual img{max-width:100%;height:auto;border-radius:10px;margin:10px auto;display:block;float:none;clear:both}
+  #atividadeAtual a{color:#1877f2;font-weight:bold;word-break:break-all}
+  #atividadeAtual iframe{max-width:100%;border-radius:10px;margin:10px auto;display:block;float:none;clear:both}
+  /* 👇 FRAÇÃO (a/b) 👇 */
+  #atividadeAtual .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.2;white-space:normal;float:none}
+  #atividadeAtual .frac .num{border-bottom:1.5px solid #333;padding:0 5px}
+  #atividadeAtual .frac .den{padding:0 5px}
+  .campo-codigo{background:#eef3ff;border:1px solid #c7d7ff;border-radius:10px;padding:12px;margin-bottom:14px}
+  .campo-codigo label{font-size:13px;font-weight:bold;color:#1877f2;display:block;margin-bottom:6px}
+  .campo-codigo input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:16px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;outline:none;text-align:center}
+  /* 👇 ALUNO LOGADO - ENTRE CÓDIGO E QUESTÕES 👇 */
+  .aluno-logado{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:12px;margin-bottom:14px;font-size:15px;text-align:center;color:#333}
+  .aluno-logado b{color:#2e7d32;font-size:16px;text-transform:capitalize}
+  .questao{border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:10px}
+  .questao b{font-size:16px}
+  .alts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .alts label{background:#f0f2f5;padding:10px 16px;border-radius:20px;font-size:15px;font-weight:bold;cursor:pointer;border:2px solid transparent}
+  .alts input{display:none}
+  .alts label:has(input:checked){background:#dbeafe;border-color:#1877f2;color:#1877f2}
+  .resposta-item{background:#f0f2f5;padding:10px;border-radius:10px;margin-bottom:8px;font-size:14px}
+  .resposta-item b{font-size:14px}
+  .escondido{display:none !important}
+</style>
+</head>
+<body>
+<div id="telaLogin" class="tela-login">
+  <div class="login-logo">
+  <img src="logo3.png" alt="Logo da escola">
+</div>  
+  <input id="loginEmail" type="email" placeholder="Seu e-mail">
+  <input id="loginSenha" type="password" placeholder="Sua senha">
+  <button class="btn-azul" onclick="fazerLogin()">Entrar</button>
+  <p id="msgLogin" style="color:red;margin-top:10px;min-height:20px"></p>
+  <p id="statusConexao" style="font-size:12px;color:#888">Conectando...</p>
+</div>
+<div id="areaLogada" class="escondido">
+  <!-- 👇 TOPO - TUDO DENTRO DA DIV TOPO 👇 -->
+  <div class="topo">
+    <div class="topo-esq">
+      <h2>🎓 Escola Municipal Costa e Silva</h2>
+      <h2 id="textoLogado"></h2>
+    </div>
+    <button class="btn-sair" onclick="sair()">Sair</button>
+  </div>
+  <div class="container">
+
+    <div id="painelAdm" class="adm-box escondido">
+      <h3>👑 Painel do ADM - Criar Usuário</h3>
+      <input id="novoNome" placeholder="Nome do aluno">
+      <input id="novoEmail" type="email" placeholder="E-mail do aluno">
+      <input id="novaSenha" type="password" placeholder="Senha (mínimo 6)">
+      <select id="novoTipo"><option value="aluno">Aluno</option><option value="admin">Administrador</option></select>
+      <button class="btn-verde" onclick="criarUsuario()">+ Criar Usuário</button>
+      <p id="msgAdm" style="font-size:13px;margin-top:8px"></p>
+      <hr style="margin:12px 0">
+      <h3>👥 Usuários</h3><div id="listaUsuarios" style="font-size:13px"></div>
+      <hr style="margin:12px 0">
+      <h3>📝 Gabaritos Enviados</h3>
+      <button class="btn-azul" onclick="carregarGabaritos()">Atualizar lista</button>
+      <button class="btn-verde" onclick="baixarGabaritos()">⬇ Baixar Gabaritos (CSV)</button>
+      <div id="listaGabaritos" style="font-size:13px;margin-top:10px"></div>
+    </div>
+
+    <!-- 👇 ATIVIDADE ATUAL - TU SÓ COLA O TXT AQUI DENTRO 👇 -->
+<div id="atividadeAtual">**RECUPERAÇÃO DE CIÊNCIAS - 6º ANO**
+**1º e 2º BIMESTRES**
+  
+**QUESTÃO 1**
+Todo ser vivo é formado por unidades microscópicas que realizam as funções vitais do organismo. Como são chamadas essas unidades básicas da vida?
+a) Átomos.
+b) Moléculas.
+c) Células.
+d) Tecidos.
+e) Órgãos.
+  
+**QUESTÃO 2**
+Os seres vivos podem ser classificados de acordo com a quantidade de células que possuem. Como são chamados os organismos formados por uma única célula, como as bactérias?
+a) Pluricelulares.
+b) Unicelulares.
+c) Eucariontes.
+d) Autótrofos.
+e) Heterótrofos.
+  
+**QUESTÃO 3**
+Qual estrutura celular funciona como uma película protetora que envolve a célula e controla a entrada e a saída de substâncias?
+a) Núcleo.
+b) Citoplasma.
+c) Parede celular.
+d) Membrana plasmática.
+e) Mitocôndria.
+  
+**QUESTÃO 4**
+Nas células eucarióticas (como as dos animais e das plantas), onde fica guardado o material genético (DNA) responsável por comandar as atividades celulares?
+a) No citoplasma.
+b) Na membrana plasmática.
+c) No núcleo.
+d) No vacúolo.
+e) No cloroplasto.
+  
+**QUESTÃO 5**
+Qual estrutura está presente nas células vegetais (das plantas), mas não existe nas células animais, sendo responsável por realizar a fotossíntese?
+a) Cloroplasto.
+b) Membrana plasmática.
+c) Citoplasma.
+d) Núcleo.
+e) Mitocôndria. 
+      
+      
+    </div>
+    <!-- 👆 FIM DA ATIVIDADE - GABARITO EMBAIXO 👆 -->
+
+    <div id="telaGabarito" class="card">
+      <h3>📝 Gabarito</h3>
+      <p class="sub"></p>
+
+      <div class="campo-codigo">
+        <label>🔑 Código da Atividade:</label>
+        <input id="codigoAtividade" type="text" value="25M61PN126">
+        <label><br>🎓Profº João Batista</label>
+      </div>
+
+      <!-- 👇 ALUNO LOGADO - ENTRE CÓDIGO E QUESTÕES 👇 -->
+      <div id="alunoLogado" class="aluno-logado">👤  <b id="nomeAlunoLogado">Carregando...</b></div>
+
+      <div id="questoes"></div>
+      <button class="btn-verde" onclick="enviarGabarito()">Enviar Respostas</button>
+      <p id="msgGabarito" style="font-size:14px;text-align:center;margin-top:12px;min-height:20px"></p>
+    </div>
+
+    <button style="display: none" class="btn-roxo" onclick="irParaPagina2()">📄 Ir para Página 2 →</button>
+
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDJ4ax6ZWdKHF5yYVRZxVrkhzlwjRG0JEw",
+  authDomain: "escola1-3a2e4.firebaseapp.com",
+  projectId: "escola1-3a2e4",
+  storageBucket: "escola1-3a2e4.firebasestorage.app",
+  messagingSenderId: "349777753153",
+  appId: "1:349777753153:web:ff7d35a8f6effb478f82c0"
+};
+
+let app, db, auth;
+try{
+  app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+  auth = getAuth(app);
+  document.getElementById('statusConexao').innerText = "✅ Config carregada";
+  document.getElementById('statusConexao').style.color = "green";
+}catch(e){ document.getElementById('statusConexao').innerText = "❌ Erro: " + e.message; }
+
+let usuarioAtual = null;
+
+// --- PRIMEIRA LETRA MAIÚSCULA: maria silva -> Maria Silva ---
+function formatarNome(nome){
+  if(!nome) return "";
+  return nome.trim().toLowerCase().split(/\s+/).map((p, i) => {
+    if(i > 0 && ["de","da","do","dos","das","e","em"].includes(p)) return p;
+    return p.charAt(0).toUpperCase() + p.slice(1);
+  }).join(" ");
+}
+
+// --- FORMATA A ATIVIDADE: LINK -> IMAGEM + **NEGRITO** + (a/b) FRAÇÃO ---
+function formatarAtividadeAtual(){
+  const el = document.getElementById('atividadeAtual');
+  if(!el) return;
+  let html = el.innerHTML;
+  html = html.replace(/link\[aut"(\d+)"larg"(\d+)"(https?:\/\/[^\]\s"']+)\]/g, (m, alt, larg, url) => {
+    return '<img src="' + url + '" style="width:' + larg + 'px;height:' + alt + 'px;max-width:100%;object-fit:contain;border-radius:10px;display:block;margin:10px auto;float:none;clear:both" alt="Imagem da atividade">';
+  });
+  html = html.replace(/(^|[\s>])((?:https?:\/\/)[^\s<>"']+)/g, (m, antes, url) => {
+    const limpo = url.replace(/[.,;!?)]+$/, '');
+    const resto = url.slice(limpo.length);
+    if(/\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?.*)?$/i.test(limpo)){
+      return antes + '<img src="' + limpo + '" style="width:100%;max-width:500px;height:auto;border-radius:10px;display:block;margin:10px auto;float:none;clear:both" alt="Imagem da atividade">' + resto;
+    } else {
+      return antes + '<a href="' + limpo + '" target="_blank" rel="noopener">' + limpo + '</a>' + resto;
+    }
+  });
+  html = html.replace(/\(([^()\/]+)\/([^()\/]+)\)/g, (m, num, den) => {
+    return '<span class="frac"><span class="num">' + num.trim() + '</span><span class="den">' + den.trim() + '</span></span>';
+  });
+  html = html.replace(/\*\*(.+?)\*\*/gs, '<strong>$1</strong>');
+  el.innerHTML = html;
+}
+formatarAtividadeAtual();
+
+window.fazerLogin = async function(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const senha = document.getElementById('loginSenha').value.trim();
+  if(!email || !senha) return document.getElementById('msgLogin').innerText = "Preencha e-mail e senha!";
+  document.getElementById('msgLogin').innerText = "Entrando...";
+  try{ await signInWithEmailAndPassword(auth, email, senha); }
+  catch(e){
+    if(e.code === 'auth/api-key-not-valid') document.getElementById('msgLogin').innerText = "❌ Chave inválida!";
+    else if(e.code === 'auth/user-not-found' || e.code === 'auth/invalid-credential') document.getElementById('msgLogin').innerText = "❌ Usuário não existe! Cria em Authentication > Adicionar usuário";
+    else if(e.code === 'auth/operation-not-allowed') document.getElementById('msgLogin').innerText = "❌ Liga o E-mail/senha em Authentication > Método de login!";
+    else document.getElementById('msgLogin').innerText = "❌ " + e.message;
+  }
+}
+
+window.sair = async function(){ await signOut(auth); location.reload(); }
+
+window.irParaPagina2 = function(){ location.href = 'pagina2.html'; }
+
+onAuthStateChanged(auth, async (user)=>{
+  if(!user){
+    document.getElementById('telaLogin').classList.remove('escondido');
+    document.getElementById('areaLogada').classList.add('escondido');
+    return;
+  }
+  try{
+    const snap = await getDoc(doc(db, "usuarios", user.uid));
+    if(!snap.exists()){
+      usuarioAtual = { nome: user.email.split('@')[0], email: user.email, tipo: "aluno", uid: user.uid };
+      try{ await setDoc(doc(db, "usuarios", user.uid), usuarioAtual); }catch(e){}
+    } else {
+      usuarioAtual = { ...snap.data(), uid: user.uid };
+    }
+  }catch(e){ usuarioAtual = { nome: user.email, email: user.email, tipo: "aluno", uid: user.uid }; }
+
+  // 👇 FORMATA O NOME ANTES DE MOSTRAR 👇
+  usuarioAtual.nome = formatarNome(usuarioAtual.nome);
+
+  document.getElementById('telaLogin').classList.add('escondido');
+  document.getElementById('areaLogada').classList.remove('escondido');
+  // 👇 DENTRO DA DIV TOPO - OLÁ ANTES DO NOME 👇
+  document.getElementById('textoLogado').innerText = "Olá 👋 " + usuarioAtual.nome + (usuarioAtual.tipo === 'admin' ? " (ADM)" : "");
+  // 👇 MOSTRA O ALUNO LOGADO ENTRE CÓDIGO E QUESTÕES 👇
+  const nomeEl = document.getElementById('nomeAlunoLogado');
+  if(nomeEl) nomeEl.innerText = usuarioAtual.nome + (usuarioAtual.tipo === 'admin' ? " (ADM)" : "");
+
+  criarGabarito();
+
+  if(usuarioAtual.tipo === 'admin'){
+    document.getElementById('painelAdm').classList.remove('escondido');
+    carregarUsuarios();
+    carregarGabaritos();
+  }
+});
+
+window.criarUsuario = async function(){
+  if(!usuarioAtual || usuarioAtual.tipo !== 'admin'){ alert("⛔ Só ADM!"); return; }
+  const nome = formatarNome(document.getElementById('novoNome').value.trim());
+  const email = document.getElementById('novoEmail').value.trim();
+  const senha = document.getElementById('novaSenha').value.trim();
+  const tipo = document.getElementById('novoTipo').value;
+  if(!nome || !email || !senha) return alert("Preencha tudo!");
+  if(senha.length < 6) return alert("Senha mínimo 6!");
+  try{
+    const cred = await createUserWithEmailAndPassword(auth, email, senha);
+    await setDoc(doc(db, "usuarios", cred.user.uid), { nome, email, tipo, criadoEm: serverTimestamp() });
+    alert("✅ Criado: " + nome + "\nFaça login de novo como ADM.");
+    await signOut(auth); location.reload();
+  }catch(e){ alert("Erro: " + e.message); }
+}
+
+async function carregarUsuarios(){
+  try{
+    const snap = await getDocs(query(collection(db, "usuarios"), orderBy("nome")));
+    const div = document.getElementById('listaUsuarios'); div.innerHTML = "";
+    snap.forEach(d=>{ const u = d.data(); div.innerHTML += `<div style="background:#f0f2f5;padding:8px;border-radius:8px;margin-bottom:5px">👤 <b>${formatarNome(u.nome)}</b> - ${u.email} [${u.tipo}]</div>`; });
+  }catch(e){}
+}
+
+// --- GABARITO 1 A 5 ---
+function criarGabarito(){
+  const div = document.getElementById('questoes');
+  div.innerHTML = '';
+  for(let i=1; i<=5; i++){
+    div.innerHTML += `
+    <div class="questao">
+      <b>Questão ${i}</b>
+      <div class="alts">
+        ${['A','B','C','D','E'].map(letra => `
+          <label><input type="radio" name="q${i}" value="${letra}"><span>${letra}</span></label>
+        `).join('')}
+      </div>
+    </div>`;
+  }
+  document.getElementById('msgGabarito').innerText = '';
+}
+
+window.enviarGabarito = async function(){
+  const codigo = document.getElementById('codigoAtividade').value.trim().toUpperCase();
+  if(!codigo){
+    const msg = document.getElementById('msgGabarito');
+    msg.innerText = '⚠️ Digite o Código da Atividade antes de enviar!';
+    msg.style.color = 'red';
+    document.getElementById('codigoAtividade').focus();
+    return;
+  }
+  const respostas = {};
+  for(let i=1; i<=5; i++){
+    const marcada = document.querySelector(`input[name="q${i}"]:checked`);
+    if(!marcada){
+      const msg = document.getElementById('msgGabarito');
+      msg.innerText = `⚠️ Marca a questão ${i} antes de enviar!`;
+      msg.style.color = 'red';
+      return;
+    }
+    respostas['q'+i] = marcada.value;
+  }
+  const msg = document.getElementById('msgGabarito');
+  msg.innerText = 'Enviando...';
+  msg.style.color = '#333';
+  try{
+    await addDoc(collection(db, "gabaritos"), {
+      nome: usuarioAtual.nome,
+      email: usuarioAtual.email,
+      uid: usuarioAtual.uid,
+      codigoAtividade: codigo,
+      respostas: respostas,
+      criadoEm: serverTimestamp()
+    });
+    msg.innerText = '✅ [' + codigo + '] enviada! Valeu, ' + usuarioAtual.nome;
+    msg.style.color = 'green';
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    document.getElementById('codigoAtividade').value = '';
+  }catch(e){
+    msg.innerText = '❌ Erro: ' + e.message;
+    msg.style.color = 'red';
+  }
+}
+
+window.carregarGabaritos = async function(){
+  try{
+    const snap = await getDocs(query(collection(db, "gabaritos"), orderBy("criadoEm", "desc")));
+    const div = document.getElementById('listaGabaritos');
+    if(snap.empty){ div.innerHTML = "Nenhum gabarito enviado ainda."; return; }
+    div.innerHTML = "";
+    snap.forEach(d=>{
+      const g = d.data();
+      const r = g.respostas || {};
+      div.innerHTML += `<div class="resposta-item">🔑 <b>${g.codigoAtividade || '?'}</b> - 👤 <b>${formatarNome(g.nome)}</b> - ${g.email}<br>1:${r.q1||'-'} &nbsp; 2:${r.q2||'-'} &nbsp; 3:${r.q3||'-'} &nbsp; 4:${r.q4||'-'} &nbsp; 5:${r.q5||'-'}</div>`;
+    });
+  }catch(e){
+    document.getElementById('listaGabaritos').innerText = "Erro: " + e.message;
+  }
+}
+
+window.baixarGabaritos = async function(){
+  try{
+    const snap = await getDocs(query(collection(db, "gabaritos"), orderBy("criadoEm", "desc")));
+    if(snap.empty) return alert("Nenhum gabarito ainda!");
+    let csv = "codigoAtividade;nome;email;q1;q2;q3;q4;q5;data\n";
+    snap.forEach(d=>{
+      const g = d.data();
+      const r = g.respostas || {};
+      const data = g.criadoEm?.toDate ? g.criadoEm.toDate().toLocaleString('pt-BR') : '';
+      csv += `${g.codigoAtividade||''};${formatarNome(g.nome)||''};${g.email||''};${r.q1||''};${r.q2||''};${r.q3||''};${r.q4||''};${r.q5||''};${data}\n`;
+    });
+    const hoje = new Date().toISOString().slice(0,10);
+    const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gabaritos-${hoje}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }catch(e){ alert("Erro: " + e.message); }
+}
+</script>
+</body>
+</html>
