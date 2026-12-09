@@ -7,11 +7,9 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
   body{background:#f0f2f5;padding-bottom:30px}
-  /* 👇 TOPO - ESCOLA NA ESQUERDA, SAIR NA DIREITA, TUDO DENTRO 👇 */
   .topo{background:#1877f2;color:white;padding:15px;position:relative;top:auto;z-index:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
   .topo-esq{flex:1;min-width:0}
   .topo h2{font-size:18px;line-height:1.3}
-  /* 👇 H2 TEXTO LOGADO - PRIMEIRA LETRA MAIÚSCULA 👇 */
   #textoLogado{font-size:14px;font-weight:400;line-height:1.3;margin-top:2px;text-transform:capitalize;opacity:.95}
   .topo p{font-size:13px;opacity:.95;margin-top:2px}
   .container{max-width:500px;margin:0 auto;padding:12px}
@@ -27,33 +25,20 @@
   .card{background:white;border-radius:12px;padding:16px;margin-bottom:14px}
   .card h3{text-align:center;margin-bottom:4px}
   .card p.sub{text-align:center;font-size:13px;color:#666;margin-bottom:14px}
-  .login-logo {
-  display: flex;
-  align-items: center;      /* alinha verticalmente */
-  justify-content: center;  /* alinha horizontalmente */
-  height: 300px;            /* mesma altura que o nome ocupava, ajusta se precisar */
-}
-
-.login-logo img {
-  max-height: 100%;
-  max-width: 99%;
-  object-fit: contain;
-}
-  /* 👇 ATIVIDADE ATUAL - SEM FLUTUAR 👇 */
+  .login-logo{display:flex;align-items:center;justify-content:center;height:300px}
+  .login-logo img{max-height:100%;max-width:99%;object-fit:contain}
   #atividadeAtual{background:white;border-radius:12px;padding:6px;margin-bottom:14px;font-size:18px;line-height:1.6;color:#333;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;float:none;position:relative;clear:both}
   #atividadeAtual *{float:none !important;position:static !important}
   #atividadeAtual strong{font-weight:bold;color:#000}
   #atividadeAtual img{max-width:100%;height:auto;border-radius:10px;margin:10px auto;display:block;float:none;clear:both}
   #atividadeAtual a{color:#1877f2;font-weight:bold;word-break:break-all}
   #atividadeAtual iframe{max-width:100%;border-radius:10px;margin:10px auto;display:block;float:none;clear:both}
-  /* 👇 FRAÇÃO (a/b) 👇 */
   #atividadeAtual .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.2;white-space:normal;float:none}
   #atividadeAtual .frac .num{border-bottom:1.5px solid #333;padding:0 5px}
   #atividadeAtual .frac .den{padding:0 5px}
   .campo-codigo{background:#eef3ff;border:1px solid #c7d7ff;border-radius:10px;padding:12px;margin-bottom:14px}
   .campo-codigo label{font-size:13px;font-weight:bold;color:#1877f2;display:block;margin-bottom:6px}
   .campo-codigo input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:16px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;outline:none;text-align:center}
-  /* 👇 ALUNO LOGADO - ENTRE CÓDIGO E QUESTÕES 👇 */
   .aluno-logado{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:12px;margin-bottom:14px;font-size:15px;text-align:center;color:#333}
   .aluno-logado b{color:#2e7d32;font-size:16px;text-transform:capitalize}
   .questao{border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:10px}
@@ -64,14 +49,26 @@
   .alts label:has(input:checked){background:#dbeafe;border-color:#1877f2;color:#1877f2}
   .resposta-item{background:#f0f2f5;padding:10px;border-radius:10px;margin-bottom:8px;font-size:14px}
   .resposta-item b{font-size:14px}
+  .nota-badge{background:#1877f2;color:white;padding:2px 10px;border-radius:20px;font-weight:bold;font-size:13px}
   .escondido{display:none !important}
+  /* 👇 CARD DA NOTA - aparece quando o João já respondeu 👇 */
+  .tela-nota{background:white;border:2px solid #42b72a;border-radius:14px;padding:20px;margin-bottom:14px;text-align:center}
+  .tela-nota .nota-grande{font-size:56px;font-weight:bold;color:#1877f2;line-height:1.1}
+  .tela-nota .acertos{font-size:16px;color:#333;margin-bottom:12px}
+  .tela-nota .linha-q{display:flex;justify-content:space-between;background:#f0f2f5;border-radius:10px;padding:10px 14px;margin-bottom:6px;font-size:15px}
+  .tela-nota .certa{color:#2e7d32;font-weight:bold}
+  .tela-nota .errada{color:#d32f2f;font-weight:bold}
+  .aviso-status{border-radius:12px;padding:14px;margin-bottom:14px;text-align:center;font-size:15px}
+  .aviso-aguardando{background:#fff8e1;border:1px solid #ffcc00;color:#5d4037}
+  .aviso-encerrada{background:#ffebee;border:1px solid #ef9a9a;color:#b71c1c}
+  .aviso-liberada{background:#e8f5e9;border:1px solid #a5d6a7;color:#2e7d32}
 </style>
 </head>
 <body>
 <div id="telaLogin" class="tela-login">
   <div class="login-logo">
-  <img src="logo3.png" alt="Logo da escola">
-</div>  
+    <img src="logo3.png" alt="Logo da escola">
+  </div>
   <input id="loginEmail" type="email" placeholder="Seu e-mail">
   <input id="loginSenha" type="password" placeholder="Sua senha">
   <button class="btn-azul" onclick="fazerLogin()">Entrar</button>
@@ -79,7 +76,6 @@
   <p id="statusConexao" style="font-size:12px;color:#888">Conectando...</p>
 </div>
 <div id="areaLogada" class="escondido">
-  <!-- 👇 TOPO - TUDO DENTRO DA DIV TOPO 👇 -->
   <div class="topo">
     <div class="topo-esq">
       <h2>🎓 Escola Municipal Costa e Silva</h2>
@@ -101,12 +97,14 @@
       <h3>👥 Usuários</h3><div id="listaUsuarios" style="font-size:13px"></div>
       <hr style="margin:12px 0">
       <h3>📝 Gabaritos Enviados</h3>
+      <input id="codigoCorrecao" type="text" placeholder="Código da atividade para corrigir" style="text-transform:uppercase;font-weight:bold;text-align:center">
+      <button class="btn-roxo" onclick="corrigirPeloJoao()">✏️ Corrigir pelo João (criar nota)</button>
+      <p id="msgCorrecao" style="font-size:13px;margin-top:8px"></p>
       <button class="btn-azul" onclick="carregarGabaritos()">Atualizar lista</button>
       <button class="btn-verde" onclick="baixarGabaritos()">⬇ Baixar Gabaritos (CSV)</button>
       <div id="listaGabaritos" style="font-size:13px;margin-top:10px"></div>
     </div>
 
-    <!-- 👇 ATIVIDADE ATUAL - TU SÓ COLA O TXT AQUI DENTRO 👇 -->
 <div id="atividadeAtual">**RECUPERAÇÃO DE CIÊNCIAS - 7º ANO**
 **1º e 2º BIMESTRES**
       
@@ -150,7 +148,10 @@ c) Primavera.
 d) Verão.
 e) Estação seca.  
     </div>
-    <!-- 👆 FIM DA ATIVIDADE - GABARITO EMBAIXO 👆 -->
+
+    <!-- 👇 STATUS / NOTA - controlado pelo monitoramento em tempo real 👇 -->
+    <div id="avisoStatus" class="aviso-status escondido"></div>
+    <div id="telaNota" class="tela-nota escondido"></div>
 
     <div id="telaGabarito" class="card">
       <h3>📝 Gabarito</h3>
@@ -158,11 +159,10 @@ e) Estação seca.
 
       <div class="campo-codigo">
         <label>🔑 Código da Atividade:</label>
-        <input id="codigoAtividade" type="text" value="21M61PN126">
+        <input id="codigoAtividade" type="text" value="21M61PN126" readonly>
         <label><br>🎓Profº João Batista</label>
       </div>
 
-      <!-- 👇 ALUNO LOGADO - ENTRE CÓDIGO E QUESTÕES 👇 -->
       <div id="alunoLogado" class="aluno-logado">👤  <b id="nomeAlunoLogado">Carregando...</b></div>
 
       <div id="questoes"></div>
@@ -177,7 +177,7 @@ e) Estação seca.
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
@@ -189,6 +189,8 @@ const firebaseConfig = {
   appId: "1:349777753153:web:ff7d35a8f6effb478f82c0"
 };
 
+const EMAIL_GABARITO = "joao@jb.com";
+
 let app, db, auth;
 try{
   app = initializeApp(firebaseConfig);
@@ -199,8 +201,10 @@ try{
 }catch(e){ document.getElementById('statusConexao').innerText = "❌ Erro: " + e.message; }
 
 let usuarioAtual = null;
+let pararMonitor = null;      // função que desliga o onSnapshot anterior
+let codigoMonitorado = "";    // código que está sendo ouvido agora
+let corrigindoAuto = false;   // trava pra correção automática não entrar em loop
 
-// --- PRIMEIRA LETRA MAIÚSCULA: maria silva -> Maria Silva ---
 function formatarNome(nome){
   if(!nome) return "";
   return nome.trim().toLowerCase().split(/\s+/).map((p, i) => {
@@ -209,7 +213,6 @@ function formatarNome(nome){
   }).join(" ");
 }
 
-// --- FORMATA A ATIVIDADE: LINK -> IMAGEM + **NEGRITO** + (a/b) FRAÇÃO ---
 function formatarAtividadeAtual(){
   const el = document.getElementById('atividadeAtual');
   if(!el) return;
@@ -248,12 +251,15 @@ window.fazerLogin = async function(){
   }
 }
 
-window.sair = async function(){ await signOut(auth); location.reload(); }
-
+window.sair = async function(){
+  if(pararMonitor) pararMonitor();
+  await signOut(auth); location.reload();
+}
 window.irParaPagina2 = function(){ location.href = 'pagina2.html'; }
 
 onAuthStateChanged(auth, async (user)=>{
   if(!user){
+    if(pararMonitor) pararMonitor();
     document.getElementById('telaLogin').classList.remove('escondido');
     document.getElementById('areaLogada').classList.add('escondido');
     return;
@@ -268,24 +274,35 @@ onAuthStateChanged(auth, async (user)=>{
     }
   }catch(e){ usuarioAtual = { nome: user.email, email: user.email, tipo: "aluno", uid: user.uid }; }
 
-  // 👇 FORMATA O NOME ANTES DE MOSTRAR 👇
   usuarioAtual.nome = formatarNome(usuarioAtual.nome);
 
   document.getElementById('telaLogin').classList.add('escondido');
   document.getElementById('areaLogada').classList.remove('escondido');
-  // 👇 DENTRO DA DIV TOPO - OLÁ ANTES DO NOME 👇
   document.getElementById('textoLogado').innerText = "Olá 👋 " + usuarioAtual.nome + (usuarioAtual.tipo === 'admin' ? " (ADM)" : "");
-  // 👇 MOSTRA O ALUNO LOGADO ENTRE CÓDIGO E QUESTÕES 👇
   const nomeEl = document.getElementById('nomeAlunoLogado');
   if(nomeEl) nomeEl.innerText = usuarioAtual.nome + (usuarioAtual.tipo === 'admin' ? " (ADM)" : "");
 
+  const codTela = document.getElementById('codigoAtividade').value.trim().toUpperCase();
+  const codCorr = document.getElementById('codigoCorrecao');
+  if(codCorr && codTela) codCorr.value = codTela;
+
   criarGabarito();
+
+  // 👇 começa a ouvir a atividade em tempo real 👇
+  iniciarMonitoramento();
 
   if(usuarioAtual.tipo === 'admin'){
     document.getElementById('painelAdm').classList.remove('escondido');
     carregarUsuarios();
     carregarGabaritos();
   }
+});
+
+// se trocar o código na tela, passa a monitorar o código novo
+let timerCodigo = null;
+document.getElementById('codigoAtividade').addEventListener('input', () => {
+  clearTimeout(timerCodigo);
+  timerCodigo = setTimeout(iniciarMonitoramento, 600);
 });
 
 window.criarUsuario = async function(){
@@ -312,7 +329,6 @@ async function carregarUsuarios(){
   }catch(e){}
 }
 
-// --- GABARITO 1 A 5 ---
 function criarGabarito(){
   const div = document.getElementById('questoes');
   div.innerHTML = '';
@@ -328,6 +344,203 @@ function criarGabarito(){
     </div>`;
   }
   document.getElementById('msgGabarito').innerText = '';
+}
+
+// ============================================================
+// 👀 MONITORAMENTO EM TEMPO REAL
+// Fica ouvindo a atividade do código. Quando o João responde,
+// a nota aparece pra quem fez e o gabarito some (display:none)
+// ============================================================
+function iniciarMonitoramento(){
+  if(!usuarioAtual) return;
+  const codigo = document.getElementById('codigoAtividade').value.trim().toUpperCase();
+  if(codigo === codigoMonitorado && pararMonitor) return;
+  if(pararMonitor) pararMonitor();
+  codigoMonitorado = codigo;
+
+  if(!codigo){
+    mostrarEstado(null, [], "");
+    return;
+  }
+
+  const q = query(collection(db, "gabaritos"), where("codigoAtividade", "==", codigo));
+  pararMonitor = onSnapshot(q, (snap) => {
+    const alunos = [];
+    snap.forEach(d => alunos.push({ id: d.id, ...d.data() }));
+    mostrarEstado(codigo, alunos);
+  }, (e) => {
+    console.log("Erro no monitoramento:", e.message);
+  });
+}
+
+function maisRecente(lista){
+  return lista.slice().sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0))[0] || null;
+}
+
+function calcularNota(respostas, gabarito){
+  const questoes = Object.keys(gabarito)
+    .filter(q => (gabarito[q] || "").toString().trim() !== "")
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  let acertos = 0;
+  questoes.forEach(q => {
+    const dele  = (respostas[q] || "").toString().trim().toUpperCase();
+    const certa = (gabarito[q]  || "").toString().trim().toUpperCase();
+    if(dele && dele === certa) acertos++;
+  });
+  const total = questoes.length;
+  const nota = total ? Number(((acertos / total) * 10).toFixed(1)) : 0;
+  return { questoes, acertos, total, nota };
+}
+
+async function mostrarEstado(codigo, alunos){
+  const telaGabarito = document.getElementById('telaGabarito');
+  const telaNota = document.getElementById('telaNota');
+  const aviso = document.getElementById('avisoStatus');
+  if(!usuarioAtual) return;
+
+  const souJoao = (usuarioAtual.email || "").toLowerCase() === EMAIL_GABARITO;
+  const souAdm = usuarioAtual.tipo === 'admin';
+  const livre = souJoao || souAdm; // ADM e João nunca perdem o gabarito
+
+  const joao = maisRecente(alunos.filter(a => (a.email || "").toLowerCase() === EMAIL_GABARITO));
+  const meuEnvio = maisRecente(alunos.filter(a =>
+    a.uid === usuarioAtual.uid || (a.email || "").toLowerCase() === (usuarioAtual.email || "").toLowerCase()
+  ));
+
+  // --- João ainda NÃO respondeu nessa atividade ---
+  if(!joao){
+    telaNota.classList.add('escondido');
+    telaGabarito.classList.remove('escondido');
+    if(meuEnvio && !livre){
+      aviso.className = "aviso-status aviso-aguardando";
+      aviso.innerHTML = "✅ Respostas enviadas na atividade <b>" + codigo + "</b>.<br>⏳ Aguardando a correção. Sua nota aparece aqui automaticamente.";
+      aviso.classList.remove('escondido');
+    } else {
+      aviso.classList.add('escondido');
+    }
+    return;
+  }
+
+  // --- João JÁ respondeu: correção liberada ---
+  const gabarito = joao.respostas || {};
+
+  // ADM/João: garante o campo nota criado em todo mundo, sem loop
+  if(livre && !corrigindoAuto){
+    const precisaCorrigir = alunos.some(a => {
+      const c = calcularNota(a.respostas || {}, gabarito);
+      return a.nota === null || a.nota === undefined || Number(a.nota) !== c.nota;
+    });
+    if(precisaCorrigir){
+      corrigindoAuto = true;
+      corrigirAtividade(codigo)
+        .catch(e => console.log("Correção automática:", e.message))
+        .finally(() => { corrigindoAuto = false; if(souAdm) carregarGabaritos(); });
+    }
+  }
+
+  if(livre){
+    telaGabarito.classList.remove('escondido');
+    telaNota.classList.add('escondido');
+    aviso.className = "aviso-status aviso-liberada";
+    aviso.innerHTML = "✅ João já respondeu a atividade <b>" + codigo + "</b>. Correção liberada: a nota já aparece pros alunos e o gabarito sumiu da tela deles.";
+    aviso.classList.remove('escondido');
+    return;
+  }
+
+  // Aluno comum: gabarito some
+  telaGabarito.classList.add('escondido');
+
+  if(!meuEnvio){
+    telaNota.classList.add('escondido');
+    aviso.className = "aviso-status aviso-encerrada";
+    aviso.innerHTML = "🔒 Atividade <b>" + codigo + "</b> encerrada.<br>A correção já foi liberada e não encontramos envio seu nessa atividade.";
+    aviso.classList.remove('escondido');
+    return;
+  }
+
+  aviso.classList.add('escondido');
+  const c = calcularNota(meuEnvio.respostas || {}, gabarito);
+
+  // cria/atualiza o campo nota no próprio documento do aluno
+  if(meuEnvio.nota === null || meuEnvio.nota === undefined || Number(meuEnvio.nota) !== c.nota){
+    updateDoc(doc(db, "gabaritos", meuEnvio.id), {
+      nota: c.nota, acertos: c.acertos, totalQuestoes: c.total,
+      gabaritoDe: EMAIL_GABARITO, corrigidoEm: serverTimestamp()
+    }).catch(e => console.log("Não consegui gravar a nota:", e.message));
+  }
+
+  const linhas = c.questoes.map(q => {
+    const dele  = ((meuEnvio.respostas || {})[q] || "-").toString().toUpperCase();
+    const certa = (gabarito[q] || "-").toString().toUpperCase();
+    const ok = dele === certa;
+    return `<div class="linha-q"><span>Questão ${q.replace('q','')}</span><span class="${ok ? 'certa' : 'errada'}">Você: ${dele} ${ok ? '✅' : '❌ certa: ' + certa}</span></div>`;
+  }).join('');
+
+  telaNota.innerHTML = `
+    <h3>🎓 Resultado - Atividade ${codigo}</h3>
+    <p>👤 <b>${formatarNome(usuarioAtual.nome)}</b></p>
+    <div class="nota-grande">${c.nota.toFixed(1).replace('.', ',')}</div>
+    <div class="acertos">Você acertou <b>${c.acertos}</b> de <b>${c.total}</b> questões</div>
+    ${linhas}
+  `;
+  telaNota.classList.remove('escondido');
+}
+
+// ============================================================
+// ✏️ CORREÇÃO PELO JOÃO - sempre associada ao código da atividade
+// ============================================================
+async function corrigirAtividade(codigoBruto){
+  const codigo = (codigoBruto || "").toString().trim().toUpperCase();
+  if(!codigo) throw new Error("Informe o código da atividade.");
+
+  const snap = await getDocs(query(
+    collection(db, "gabaritos"),
+    where("codigoAtividade", "==", codigo)
+  ));
+  if(snap.empty) throw new Error("Nenhuma resposta na atividade " + codigo + ".");
+
+  const alunos = [];
+  snap.forEach(d => alunos.push({ id: d.id, ...d.data() }));
+
+  const joao = maisRecente(alunos.filter(a => (a.email || "").toLowerCase() === EMAIL_GABARITO));
+  if(!joao) throw new Error("João (" + EMAIL_GABARITO + ") não respondeu a atividade " + codigo + ". Sem gabarito, ninguém foi corrigido.");
+
+  const gabarito = joao.respostas || {};
+  const resultados = [];
+  for(const aluno of alunos){
+    const c = calcularNota(aluno.respostas || {}, gabarito);
+    if(c.total === 0) throw new Error("O João está sem respostas na atividade " + codigo + ".");
+    await updateDoc(doc(db, "gabaritos", aluno.id), {
+      nota: c.nota,
+      acertos: c.acertos,
+      totalQuestoes: c.total,
+      gabaritoDe: EMAIL_GABARITO,
+      corrigidoEm: serverTimestamp()
+    });
+    resultados.push({ nome: formatarNome(aluno.nome), email: aluno.email, acertos: c.acertos, total: c.total, nota: c.nota });
+  }
+
+  resultados.sort((a, b) => b.nota - a.nota);
+  return { codigo, total: resultados[0]?.total || 0, resultados };
+}
+
+window.corrigirPeloJoao = async function(){
+  if(!usuarioAtual || usuarioAtual.tipo !== 'admin'){ alert("⛔ Só ADM!"); return; }
+  const codigo = document.getElementById('codigoCorrecao').value.trim().toUpperCase()
+              || document.getElementById('codigoAtividade').value.trim().toUpperCase();
+  const msg = document.getElementById('msgCorrecao');
+  msg.innerText = "Corrigindo atividade " + codigo + " pelo João...";
+  msg.style.color = "#333";
+  try{
+    const r = await corrigirAtividade(codigo);
+    msg.innerText = "✅ Atividade " + r.codigo + " corrigida! " + r.resultados.length + " aluno(s), " + r.total + " questões. Campo nota criado em todos.";
+    msg.style.color = "green";
+    console.table(r.resultados);
+    carregarGabaritos();
+  }catch(e){
+    msg.innerText = "❌ " + e.message;
+    msg.style.color = "red";
+  }
 }
 
 window.enviarGabarito = async function(){
@@ -360,12 +573,27 @@ window.enviarGabarito = async function(){
       uid: usuarioAtual.uid,
       codigoAtividade: codigo,
       respostas: respostas,
+      nota: null,
+      acertos: null,
+      totalQuestoes: null,
       criadoEm: serverTimestamp()
     });
-    msg.innerText = '✅ [' + codigo + '] enviada! Valeu, ' + usuarioAtual.nome;
+
+    if((usuarioAtual.email || "").toLowerCase() === EMAIL_GABARITO){
+      try{
+        const r = await corrigirAtividade(codigo);
+        msg.innerText = '✅ [' + codigo + '] enviada! Correção liberada: ' + r.resultados.length + ' aluno(s) corrigido(s). A nota já aparece na tela deles.';
+      }catch(e){
+        msg.innerText = '✅ [' + codigo + '] enviada! Mas a correção automática falhou: ' + e.message;
+      }
+    } else {
+      msg.innerText = '✅ [' + codigo + '] enviada! Valeu, ' + usuarioAtual.nome + '. Sua nota aparece aqui quando a correção for liberada.';
+    }
     msg.style.color = 'green';
     document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
-    document.getElementById('codigoAtividade').value = '';
+    // 👇 NÃO limpa o código: é ele que mantém o monitoramento da nota 👇
+    iniciarMonitoramento();
+    if(usuarioAtual.tipo === 'admin') carregarGabaritos();
   }catch(e){
     msg.innerText = '❌ Erro: ' + e.message;
     msg.style.color = 'red';
@@ -381,7 +609,10 @@ window.carregarGabaritos = async function(){
     snap.forEach(d=>{
       const g = d.data();
       const r = g.respostas || {};
-      div.innerHTML += `<div class="resposta-item">🔑 <b>${g.codigoAtividade || '?'}</b> - 👤 <b>${formatarNome(g.nome)}</b> - ${g.email}<br>1:${r.q1||'-'} &nbsp; 2:${r.q2||'-'} &nbsp; 3:${r.q3||'-'} &nbsp; 4:${r.q4||'-'} &nbsp; 5:${r.q5||'-'}</div>`;
+      const notaTxt = (g.nota === null || g.nota === undefined)
+        ? '<span class="nota-badge" style="background:#888">sem nota</span>'
+        : `<span class="nota-badge">Nota ${Number(g.nota).toFixed(1).replace('.', ',')}</span> (${g.acertos ?? '-'}/${g.totalQuestoes ?? '-'})`;
+      div.innerHTML += `<div class="resposta-item">🔑 <b>${g.codigoAtividade || '?'}</b> - 👤 <b>${formatarNome(g.nome)}</b> - ${g.email}<br>1:${r.q1||'-'} &nbsp; 2:${r.q2||'-'} &nbsp; 3:${r.q3||'-'} &nbsp; 4:${r.q4||'-'} &nbsp; 5:${r.q5||'-'}<br>${notaTxt}</div>`;
     });
   }catch(e){
     document.getElementById('listaGabaritos').innerText = "Erro: " + e.message;
@@ -392,12 +623,13 @@ window.baixarGabaritos = async function(){
   try{
     const snap = await getDocs(query(collection(db, "gabaritos"), orderBy("criadoEm", "desc")));
     if(snap.empty) return alert("Nenhum gabarito ainda!");
-    let csv = "codigoAtividade;nome;email;q1;q2;q3;q4;q5;data\n";
+    let csv = "codigoAtividade;nome;email;q1;q2;q3;q4;q5;acertos;totalQuestoes;nota;data\n";
     snap.forEach(d=>{
       const g = d.data();
       const r = g.respostas || {};
       const data = g.criadoEm?.toDate ? g.criadoEm.toDate().toLocaleString('pt-BR') : '';
-      csv += `${g.codigoAtividade||''};${formatarNome(g.nome)||''};${g.email||''};${r.q1||''};${r.q2||''};${r.q3||''};${r.q4||''};${r.q5||''};${data}\n`;
+      const nota = (g.nota === null || g.nota === undefined) ? '' : Number(g.nota).toFixed(1).replace('.', ',');
+      csv += `${g.codigoAtividade||''};${formatarNome(g.nome)||''};${g.email||''};${r.q1||''};${r.q2||''};${r.q3||''};${r.q4||''};${r.q5||''};${g.acertos ?? ''};${g.totalQuestoes ?? ''};${nota};${data}\n`;
     });
     const hoje = new Date().toISOString().slice(0,10);
     const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
