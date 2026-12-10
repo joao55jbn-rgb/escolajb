@@ -1,0 +1,15 @@
+{
+  "name": "DocxJB",
+  "short_name": "DocxJB",
+  "start_url": "impres-docx.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
