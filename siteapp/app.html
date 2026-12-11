@@ -6,11 +6,28 @@
   <title>Meu Primeiro App</title>
   <!-- Conecta o arquivo de configuração do App -->
   <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1a73e8">
+  <style>
+    body {
+      font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+      background:#f0f2f5; color:#333; margin:0; padding:20px;
+      text-align:center;
+    }
+    h1 { color:#1a73e8; font-size:1.5rem; }
+    .botao {
+      display:inline-block; background:#1a73e8; color:#fff;
+      text-decoration:none; font-size:18px; font-weight:bold;
+      padding:16px 28px; border-radius:8px; margin-top:20px;
+      box-shadow:0 2px 6px rgba(0,0,0,.2);
+    }
+    .botao:active { background:#1557b0; }
+  </style>
 </head>
 <body>
-  <h1>Olá! Este é meu App instalável.</h1>
-  <p>A Revolução Industrial foi o processo de transição do trabalho artesanal e agrícola para a produção mecânica e fabril, iniciado na Inglaterra na segunda metade do século XVIII (por volta de 1760). Ela consolidou o capitalismo e mudou profundamente a economia, as cidades e as relações de trabalho</p>
-  <p>João Batista</p>
+  <h1>Olá João!</h1>
+
+  <a class="botao" href="impres-docx.html">🖨️ Abrir o DocxJB</a>
+
   <script>
     // Ativa o Service Worker no navegador
     if ('serviceWorker' in navigator) {
