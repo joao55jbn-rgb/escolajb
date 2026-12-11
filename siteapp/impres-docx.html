@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  :root { --colunas:2; --linha:1px solid #bbb; }
+  :root { --colunas:2; --linha:1px solid #bbb; --altura-teclado:0px; }
     * { box-sizing:border-box; }
   body {
     font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
@@ -21,8 +21,38 @@
   }
   h2 { margin-top:0; color:#1a73e8; font-size:1.3rem; }
   textarea#textoEntrada {
-    width:100%; height:180px; padding:12px; border:1px solid #ccc;
-    border-radius:6px; font-size:14px; resize:vertical; margin-bottom:15px;
+    width:100%; height:700px; padding:12px; border:1px solid #ccc;
+    border-radius:6px; font-size:14px; resize:vertical; margin-bottom:8px;
+    tab-size:4;
+  }
+  /* Modo de edição no celular: cursor dentro da caixa, somem os campos */
+  @media (max-width:767px) {
+    body.editando .marca,
+    body.editando .instrucao,
+    body.editando .controles { display:none; }
+    body.editando .painel-controle { margin-bottom:12px; }
+  }
+  .barra-textarea {
+    display:flex; gap:8px; margin-bottom:15px; align-items:stretch;
+    justify-content:space-between;
+  }
+  /* Com o teclado aberto no celular, a barra flutua logo acima dele */
+  .barra-textarea.flutuando {
+    position:fixed; left:28px; right:28px;
+    bottom:calc(var(--altura-teclado) + 8px);
+    margin-bottom:0; padding:6px 0; z-index:999;
+    background:rgba(255,255,255,.96); border-radius:8px;
+    box-shadow:0 2px 12px rgba(0,0,0,.25);
+  }
+  button.botao-tab {
+    width:auto; padding:10px 18px; font-size:15px;
+    background:#e8f0fe; color:#1a73e8; border:1px solid #1a73e8;
+  }
+  button.botao-tab:hover { background:#d2e3fc; }
+  button.botao-tab:active { background:#aecbfa; }
+  button.botao-imprimir {
+    width:auto; padding:10px 18px; font-size:15px;
+    border:1px solid #1a73e8;
   }
   .controles { display:flex; flex-direction:column; gap:15px; }
   .config-grupo { display:flex; flex-wrap:wrap; align-items:center; gap:10px; width:100%; }
@@ -67,7 +97,7 @@
   .conteudo-colunas {
     column-count:var(--colunas); column-gap:15px; column-rule:var(--linha);
     text-align:justify; font-size:11pt; line-height:1.4;
-    white-space:pre-wrap; overflow-wrap:break-word;
+    white-space:pre-wrap; overflow-wrap:break-word; tab-size:4;
   }
   .marca {
     display:flex; align-items:center; gap:12px; margin-bottom:8px;
@@ -108,9 +138,14 @@
     <img src="logo8274.png" alt="Logo DocxJB">
     <h2>DocxJB</h2>
   </div>
-  <p>Cole seu texto gigante abaixo. A pré-visualização será atualizada automaticamente.</p>
+  <p class="instrucao">Cole ou digite seu texto...</p>
 
   <textarea id="textoEntrada" placeholder="Cole seu texto aqui... Escreva a/b para fração, ex: 3/4"></textarea>
+
+  <div class="barra-textarea" id="barraTextarea">
+    <button type="button" class="botao-tab" id="botaoTab" title="Inserir tabulação de 4 espaços onde o cursor estiver">⇥ Tab</button>
+    <button type="button" class="botao-imprimir" id="botaoImprimir" onclick="window.print()">🖨️ Imprimir</button>
+  </div>
 
   <div class="controles">
     <div class="config-grupo">
@@ -150,8 +185,6 @@
         <input type="file" id="imagemCabecalho" accept="image/*">
       </div>
     </div>
-
-    <button onclick="window.print()">🖨️ Imprimir</button>
   </div>
 </div>
 
@@ -176,6 +209,9 @@
   const cabecalho = document.getElementById('cabecalho');
   const imgCabecalho = document.getElementById('imgCabecalho');
   const imagemCabecalho = document.getElementById('imagemCabecalho');
+  const botaoTab = document.getElementById('botaoTab');
+  const botaoImprimir = document.getElementById('botaoImprimir');
+  const barraTextarea = document.getElementById('barraTextarea');
   const raiz = document.documentElement;
 
   imgCabecalho.addEventListener('error', () => cabecalho.classList.add('sem-imagem'));
@@ -215,6 +251,72 @@
     }, 300);
   });
 
+  // Botão Tab: insere uma tabulação (4 espaços) só dentro da textarea
+  function inserirTab() {
+    const inicio = textoEntrada.selectionStart;
+    const fim = textoEntrada.selectionEnd;
+    const valor = textoEntrada.value;
+
+    if (inicio === fim) {
+      // Sem seleção: tabulação bem onde o cursor está
+      textoEntrada.setRangeText('\t', inicio, fim, 'end');
+    } else {
+      // Com seleção: indenta todas as linhas selecionadas, sem apagar nada
+      const comecoLinha = valor.lastIndexOf('\n', inicio - 1) + 1;
+      let trecho = valor.slice(comecoLinha, fim);
+      const terminaEmQuebra = trecho.endsWith('\n');
+      if (terminaEmQuebra) trecho = trecho.slice(0, -1);
+      const indentado = '\t' + trecho.replace(/\n/g, '\n\t') + (terminaEmQuebra ? '\n' : '');
+      const quantos = indentado.length - trecho.length - (terminaEmQuebra ? 1 : 0);
+      textoEntrada.setRangeText(indentado, comecoLinha, fim, 'select');
+      textoEntrada.selectionStart = inicio + 1;
+      textoEntrada.selectionEnd = fim + quantos;
+    }
+
+    textoEntrada.focus({ preventScroll: true });
+    textoEntrada.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  // Não deixa os botões roubarem o foco da caixa, assim o cursor e o teclado ficam no lugar
+  botaoTab.addEventListener('mousedown', e => e.preventDefault());
+  botaoTab.addEventListener('click', inserirTab);
+  botaoImprimir.addEventListener('mousedown', e => e.preventDefault());
+
+  // Barra flutuante: acompanha o topo do teclado do celular
+  function atualizarBarraFlutuante() {
+    const vv = window.visualViewport;
+    if (!vv || !window.matchMedia('(max-width:767px)').matches) {
+      barraTextarea.classList.remove('flutuando');
+      document.body.classList.remove('teclado-aberto');
+      return;
+    }
+    const alturaTeclado = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    raiz.style.setProperty('--altura-teclado', alturaTeclado + 'px');
+    const aberto = alturaTeclado > 80 && document.activeElement === textoEntrada;
+    barraTextarea.classList.toggle('flutuando', aberto);
+    document.body.classList.toggle('teclado-aberto', aberto);
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', atualizarBarraFlutuante);
+    window.visualViewport.addEventListener('scroll', atualizarBarraFlutuante);
+  }
+  window.addEventListener('resize', atualizarBarraFlutuante);
+
+  // Modo de edição: cursor dentro da caixa esconde os campos, fora traz de volta
+  textoEntrada.addEventListener('focus', () => {
+    document.body.classList.add('editando');
+    setTimeout(atualizarBarraFlutuante, 300);
+  });
+  textoEntrada.addEventListener('blur', () => {
+    setTimeout(() => {
+      if (document.activeElement !== textoEntrada) {
+        document.body.classList.remove('editando');
+      }
+      atualizarBarraFlutuante();
+    }, 100);
+  });
+
   function aplicarColunas() {
     const uma = numeroColunas.value === '1';
     raiz.style.setProperty('--colunas', numeroColunas.value);
@@ -231,6 +333,10 @@
   alinhamentoTexto.addEventListener('change', () => {
     areaImpressao.style.textAlign = alinhamentoTexto.value;
   });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
 </script>
 </body>
 </html>
