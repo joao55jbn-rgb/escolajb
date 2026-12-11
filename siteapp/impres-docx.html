@@ -19,7 +19,7 @@
     font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
     background:#f0f2f5; color:#333; margin:0; padding:12px; overflow-x:hidden;
   }
-  body.paginador-aberto { overflow:hidden; }
+  body.paginador-aberto, body.desenho-aberto, body.trabalhos-aberto { overflow:hidden; }
   .painel-controle {
     max-width:900px; width:100%; margin:0 auto 20px; background:#fff;
     padding:16px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,.1);
@@ -55,6 +55,9 @@
     background:#f1f3f4; color:#333; border:1px solid #ccc; font-weight:normal;
   }
   .menu-topo button:active { background:#d2e3fc; }
+  .status-salvo {
+    font-size:13px; color:#188038; padding:2px 4px;
+  }
   /* Funções de formatação dentro do menu do topo direito */
   .menu-topo .controles {
     display:flex; flex-direction:column; gap:10px;
@@ -84,7 +87,7 @@
   #tituloDocumento:focus { background:#fff; }
   #tituloDocumento::placeholder { color:#999; font-size:12pt; }
 
-  /* Caixa de texto editável: texto e foto misturados, foto aparece na hora */
+  /* Caixa de texto editável: só texto puro e imagem do app, nada mais entra */
   #textoEntrada {
     width:100%; height:650px; padding:12px; border:none;
     font-size:14px; font-family:inherit;
@@ -155,6 +158,102 @@
     body { padding:20px; }
     button { width:auto; }
     .menu-topo button { width:100%; }
+  }
+
+  /* Meus trabalhos: lista dos rascunhos salvos, por cima de tudo */
+  #trabalhos {
+    display:none;
+    position:fixed; inset:0; z-index:2200;
+    background:#e8eaed;
+    flex-direction:column;
+  }
+  body.trabalhos-aberto #trabalhos { display:flex; }
+  .trabalhos-topo {
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
+    padding:14px 12px; font-size:18px; font-weight:bold; color:#1a73e8;
+  }
+  .lista-trabalhos {
+    flex:1; min-height:0; overflow-y:auto; padding:0 12px 12px;
+    display:flex; flex-direction:column; gap:10px;
+    max-width:900px; width:100%; margin:0 auto;
+  }
+  .trabalho-item {
+    background:#fff; border-radius:8px; padding:14px;
+    box-shadow:0 2px 8px rgba(0,0,0,.1);
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    cursor:pointer;
+  }
+  .trabalho-item.atual { border:2px solid #1a73e8; }
+  .trabalho-titulo { font-size:16px; font-weight:bold; color:#333; overflow-wrap:break-word; }
+  .trabalho-data { font-size:13px; color:#666; margin-top:4px; }
+  .trabalho-trecho { font-size:13px; color:#888; margin-top:4px; overflow-wrap:break-word; }
+  button.botao-excluir-trabalho {
+    width:auto; padding:10px 14px; font-size:15px; flex:none;
+    background:#fce8e6; color:#d93025; border:1px solid #d93025;
+  }
+  .trabalhos-vazio { text-align:center; color:#666; padding:30px 12px; font-size:15px; }
+  .trabalhos-barra {
+    background:#fff; box-shadow:0 -2px 8px rgba(0,0,0,.15);
+    padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+    display:flex; justify-content:space-between; gap:8px;
+  }
+  button.botao-novo-trabalho { width:auto; padding:12px 18px; font-size:15px; }
+  button.botao-fechar-trabalhos {
+    width:auto; padding:12px 16px; font-size:15px;
+    background:#e8f0fe; color:#1a73e8; border:1px solid #1a73e8;
+  }
+
+  /* Tela de desenho: por cima de tudo, igual o paginador */
+  #desenho {
+    display:none;
+    position:fixed; inset:0; z-index:2100;
+    background:#e8eaed;
+    flex-direction:column;
+  }
+  body.desenho-aberto #desenho { display:flex; }
+  .desenho-area {
+    flex:1; min-height:0; padding:12px;
+  }
+  #telaDesenho {
+    display:block; width:100%; height:100%;
+    background:#fff; border-radius:8px;
+    box-shadow:0 0 15px rgba(0,0,0,.15);
+    touch-action:none;
+  }
+  .desenho-barra {
+    background:#fff; box-shadow:0 -2px 8px rgba(0,0,0,.15);
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .desenho-linha {
+    display:flex; gap:8px; align-items:center;
+    flex-wrap:nowrap; overflow-x:auto; padding-bottom:2px;
+  }
+  .desenho-linha.acoes { justify-content:space-between; overflow-x:visible; }
+  .desenho-rotulo {
+    font-size:13px; font-weight:bold; color:#666; flex:none; min-width:92px;
+  }
+  button.cor-desenho, button.preenchimento-desenho {
+    width:34px; height:34px; padding:0; border-radius:50%;
+    border:2px solid #ccc; flex:none;
+    font-size:15px; color:#d93025; background:#fff;
+  }
+  button.cor-desenho.ativa, button.preenchimento-desenho.ativa {
+    border-color:#1a73e8; outline:2px solid #aecbfa;
+  }
+  button.ferramenta-desenho {
+    width:auto; padding:9px 12px; font-size:15px; flex:none;
+    background:#f1f3f4; color:#333; border:1px solid #ccc; font-weight:normal;
+  }
+  button.ferramenta-desenho.ativa {
+    background:#d2e3fc; border-color:#1a73e8; color:#1a73e8; font-weight:bold;
+  }
+  button.botao-inserir-desenho {
+    width:auto; padding:12px 18px; font-size:15px;
+  }
+  button.botao-cancelar-desenho {
+    width:auto; padding:12px 16px; font-size:15px;
+    background:#e8f0fe; color:#1a73e8; border:1px solid #1a73e8;
   }
 
   /* Paginador: janela por cima da tela inteira, não fica embaixo da página */
@@ -230,7 +329,7 @@
   @media print {
     @page { size:A4 portrait; margin:0; }
     body { background:none; padding:0; margin:0; overflow:visible; }
-    .painel-controle { display:none !important; }
+    .painel-controle, #desenho, #trabalhos { display:none !important; }
     #paginador {
       display:block !important; position:static;
       background:none; overflow:visible; padding:0;
@@ -257,9 +356,13 @@
         <img src="logo8274.png" alt="Logo DocxJB">
         <h2>DocxJB</h2>
       </div>
-      <button type="button" class="botao-menu" id="botaoMenu" title="Imagem, imprimir e formatação">⋮</button>
+      <button type="button" class="botao-menu" id="botaoMenu" title="Trabalhos, imagem, desenho, imprimir e formatação">⋮</button>
       <div class="menu-topo" id="menuTopo">
+        <div class="status-salvo" id="statusSalvo">💾 Salva sozinho</div>
+        <button type="button" id="botaoTrabalhos">📁 Meus trabalhos</button>
+        <button type="button" id="botaoNovoTrabalho">➕ Novo trabalho</button>
         <button type="button" id="botaoImagem">🖼️ Inserir imagem</button>
+        <button type="button" id="botaoDesenhar">✏️ Desenhar</button>
         <button type="button" id="botaoImprimir">🖨️ Imprimir</button>
         <div class="controles">
           <div class="config-grupo">
@@ -320,6 +423,70 @@
     </div>
   </div>
 
+  <div id="trabalhos">
+    <div class="trabalhos-topo">
+      <span>📁 Meus trabalhos</span>
+    </div>
+    <div class="lista-trabalhos" id="listaTrabalhos"></div>
+    <div class="trabalhos-barra">
+      <button type="button" class="botao-fechar-trabalhos" id="botaoFecharTrabalhos">✕ Fechar</button>
+      <button type="button" class="botao-novo-trabalho" id="botaoNovoTrabalhoLista">➕ Novo trabalho</button>
+    </div>
+  </div>
+
+  <div id="desenho">
+    <div class="desenho-area">
+      <canvas id="telaDesenho"></canvas>
+    </div>
+    <div class="desenho-barra">
+      <div class="desenho-linha">
+        <span class="desenho-rotulo">Forma:</span>
+        <button type="button" class="ferramenta-desenho ativa" data-ferramenta="livre" title="Desenho livre">✏️ Livre</button>
+        <button type="button" class="ferramenta-desenho" data-ferramenta="forma-livre" title="Forma livre fechada, com borda e preenchimento">✒️ Forma livre</button>
+        <button type="button" class="ferramenta-desenho" data-ferramenta="linha" title="Linha reta">╱ Linha</button>
+        <button type="button" class="ferramenta-desenho" data-ferramenta="retangulo" title="Retângulo">▭ Retângulo</button>
+        <button type="button" class="ferramenta-desenho" data-ferramenta="elipse" title="Elipse">○ Elipse</button>
+        <button type="button" class="ferramenta-desenho" data-ferramenta="triangulo" title="Triângulo">△ Triângulo</button>
+        <button type="button" class="ferramenta-desenho" data-ferramenta="seta" title="Seta">➜ Seta</button>
+        <button type="button" class="ferramenta-desenho" data-ferramenta="borracha" title="Borracha">🧽 Borracha</button>
+      </div>
+      <div class="desenho-linha">
+        <span class="desenho-rotulo">Borda:</span>
+        <button type="button" class="cor-desenho ativa" data-cor="#000000" style="background:#000000" title="Borda preta"></button>
+        <button type="button" class="cor-desenho" data-cor="#1a73e8" style="background:#1a73e8" title="Borda azul"></button>
+        <button type="button" class="cor-desenho" data-cor="#d93025" style="background:#d93025" title="Borda vermelha"></button>
+        <button type="button" class="cor-desenho" data-cor="#188038" style="background:#188038" title="Borda verde"></button>
+        <button type="button" class="cor-desenho" data-cor="#f9ab00" style="background:#f9ab00" title="Borda amarela"></button>
+        <button type="button" class="ferramenta-desenho" data-grossura="2" title="Borda fina">•</button>
+        <button type="button" class="ferramenta-desenho ativa" data-grossura="5" title="Borda média">●</button>
+        <button type="button" class="ferramenta-desenho" data-grossura="10" title="Borda grossa">⬤</button>
+        <button type="button" class="ferramenta-desenho ativa" data-estilo-borda="solida" title="Borda sólida">─ Sólida</button>
+        <button type="button" class="ferramenta-desenho" data-estilo-borda="tracejada" title="Borda tracejada">┄ Tracejada</button>
+        <button type="button" class="ferramenta-desenho" data-estilo-borda="pontilhada" title="Borda pontilhada">⋯ Pontilhada</button>
+        <button type="button" class="ferramenta-desenho" data-estilo-borda="nenhuma" title="Sem borda">∅ Sem borda</button>
+      </div>
+      <div class="desenho-linha">
+        <span class="desenho-rotulo">Preenchimento:</span>
+        <button type="button" class="preenchimento-desenho ativa" data-preenchimento="" title="Sem preenchimento">∅</button>
+        <button type="button" class="preenchimento-desenho" data-preenchimento="#ffffff" style="background:#ffffff" title="Preenchimento branco"></button>
+        <button type="button" class="preenchimento-desenho" data-preenchimento="#000000" style="background:#000000" title="Preenchimento preto"></button>
+        <button type="button" class="preenchimento-desenho" data-preenchimento="#aecbfa" style="background:#aecbfa" title="Preenchimento azul claro"></button>
+        <button type="button" class="preenchimento-desenho" data-preenchimento="#1a73e8" style="background:#1a73e8" title="Preenchimento azul"></button>
+        <button type="button" class="preenchimento-desenho" data-preenchimento="#f28b82" style="background:#f28b82" title="Preenchimento vermelho claro"></button>
+        <button type="button" class="preenchimento-desenho" data-preenchimento="#d93025" style="background:#d93025" title="Preenchimento vermelho"></button>
+        <button type="button" class="preenchimento-desenho" data-preenchimento="#a8dab5" style="background:#a8dab5" title="Preenchimento verde claro"></button>
+        <button type="button" class="preenchimento-desenho" data-preenchimento="#188038" style="background:#188038" title="Preenchimento verde"></button>
+        <button type="button" class="preenchimento-desenho" data-preenchimento="#fdd663" style="background:#fdd663" title="Preenchimento amarelo"></button>
+      </div>
+      <div class="desenho-linha acoes">
+        <button type="button" class="botao-cancelar-desenho" id="botaoCancelarDesenho">✕ Cancelar</button>
+        <button type="button" class="ferramenta-desenho" id="botaoDesfazerDesenho" title="Desfazer o último traço">↩ Desfazer</button>
+        <button type="button" class="ferramenta-desenho" id="botaoLimparDesenho" title="Apagar tudo">Limpar</button>
+        <button type="button" class="botao-inserir-desenho" id="botaoInserirDesenho">Inserir no texto</button>
+      </div>
+    </div>
+  </div>
+
   <div id="paginador">
     <div class="folha-preview" id="folhaPreview">
       <div class="pagina-wrap">
@@ -357,19 +524,38 @@
   const botaoTab = document.getElementById('botaoTab');
   const botaoMenu = document.getElementById('botaoMenu');
   const menuTopo = document.getElementById('menuTopo');
+  const statusSalvo = document.getElementById('statusSalvo');
+  const botaoTrabalhos = document.getElementById('botaoTrabalhos');
+  const botaoNovoTrabalho = document.getElementById('botaoNovoTrabalho');
+  const botaoNovoTrabalhoLista = document.getElementById('botaoNovoTrabalhoLista');
+  const botaoFecharTrabalhos = document.getElementById('botaoFecharTrabalhos');
+  const listaTrabalhos = document.getElementById('listaTrabalhos');
   const botaoImagem = document.getElementById('botaoImagem');
+  const botaoDesenhar = document.getElementById('botaoDesenhar');
   const botaoImprimir = document.getElementById('botaoImprimir');
   const botaoPaginador = document.getElementById('botaoPaginador');
   const botaoFecharPaginador = document.getElementById('botaoFecharPaginador');
   const imagemTexto = document.getElementById('imagemTexto');
+  const telaDesenho = document.getElementById('telaDesenho');
+  const botaoDesfazerDesenho = document.getElementById('botaoDesfazerDesenho');
+  const botaoLimparDesenho = document.getElementById('botaoLimparDesenho');
+  const botaoCancelarDesenho = document.getElementById('botaoCancelarDesenho');
+  const botaoInserirDesenho = document.getElementById('botaoInserirDesenho');
   const raiz = document.documentElement;
   const imagensTexto = new Map();
   let contadorImagem = 0;
   let cursorSalvo = 0;
+  let cursorAgendado = false;
   let ultimoHTML = '';
   let esperaPaginacao;
   let ultimoEnter = 0;
   let inserindo = false;
+  let limpando = false;
+  let trabalhoAtualId = null;
+  let cabecalhoSalvo = '';
+  let carregandoTrabalho = false;
+  let esperaSalvar;
+  let bancoPromessa = null;
 
   imgCabecalho.addEventListener('error', () => {
     cabecalho.classList.add('sem-imagem');
@@ -377,14 +563,23 @@
   });
   imgCabecalho.addEventListener('load', agendarPaginacao);
 
-  imagemCabecalho.addEventListener('change', () => {
+  imagemCabecalho.addEventListener('change', async () => {
     const arquivo = imagemCabecalho.files[0];
-    if (!arquivo) return;
-    imgCabecalho.src = URL.createObjectURL(arquivo);
-    cabecalho.classList.remove('sem-imagem');
+    imagemCabecalho.value = '';
+    if (!arquivo || !arquivo.type.startsWith('image/')) return;
+    const reduzido = await reduzirImagem(arquivo, 1600);
+    const leitor = new FileReader();
+    leitor.onload = () => {
+      if (!String(leitor.result).startsWith('data:image/')) return;
+      cabecalhoSalvo = leitor.result;
+      imgCabecalho.src = cabecalhoSalvo;
+      cabecalho.classList.remove('sem-imagem');
+      agendarSalvar();
+    };
+    leitor.readAsDataURL(reduzido);
   });
 
-  // Menu do topo direito: imagem, imprimir e as funções de formatação
+  // Menu do topo direito: trabalhos, imagem, desenho, imprimir e formatação
   botaoMenu.addEventListener('click', (e) => {
     e.stopPropagation();
     document.body.classList.toggle('menu-aberto');
@@ -401,6 +596,7 @@
     tituloImpressao.textContent = titulo;
     tituloImpressao.classList.toggle('sem-titulo', titulo.trim() === '');
     agendarPaginacao();
+    agendarSalvar();
   }
   tituloDocumento.addEventListener('input', sincronizarTitulo);
 
@@ -408,8 +604,18 @@
     return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
 
-  // Lê a caixa como texto puro, com [imagem:N] no lugar de cada foto.
-  // Só leitura: digitar, Enter e colar quem faz é o próprio navegador
+  // Validação: na caixa só pode existir texto, quebra de linha
+  // e imagem que o próprio app inseriu. Qualquer outra coisa é lixo
+  function imagemValida(no) {
+    return no.tagName === 'IMG' && imagensTexto.has(no.dataset.id);
+  }
+  function caixaTemLixo() {
+    return [...textoEntrada.querySelectorAll('*')]
+      .some(el => el.tagName !== 'BR' && !imagemValida(el));
+  }
+
+  // Lê a caixa como texto puro, com [imagem:N] no lugar de cada foto ou desenho.
+  // Elemento estranho vira só o texto dele, nunca é lido como código
   function extrairTexto() {
     let texto = '';
     const percorrer = (no) => {
@@ -417,10 +623,10 @@
         if (filho.nodeType === 3) {
           texto += filho.textContent.replace(/\u00a0/g, ' ');
         } else if (filho.tagName === 'IMG') {
-          texto += '[imagem:' + (filho.dataset.id || '') + ']';
+          if (imagemValida(filho)) texto += '[imagem:' + filho.dataset.id + ']';
         } else if (filho.tagName === 'BR') {
           texto += '\n';
-        } else {
+        } else if (filho.nodeType === 1) {
           percorrer(filho);
           if ((filho.tagName === 'DIV' || filho.tagName === 'P') &&
               texto && !texto.endsWith('\n')) texto += '\n';
@@ -431,9 +637,53 @@
     return texto.replace(/\n+$/, '');
   }
 
+  // Monta a caixa a partir do texto puro, recolocando as imagens no lugar.
+  // Serve pra faxina e pra abrir um trabalho salvo
+  function montarCaixa(texto) {
+    const fragmento = document.createDocumentFragment();
+    String(texto ?? '').split(/(\[imagem:\d+\])/g).forEach(parte => {
+      const achado = parte.match(/^\[imagem:(\d+)\]$/);
+      if (achado && imagensTexto.has(achado[1])) {
+        const img = document.createElement('img');
+        img.src = imagensTexto.get(achado[1]);
+        img.alt = 'Imagem inserida';
+        img.dataset.id = achado[1];
+        img.contentEditable = 'false';
+        img.draggable = false;
+        fragmento.appendChild(img);
+      } else if (parte) {
+        fragmento.appendChild(document.createTextNode(parte));
+      }
+    });
+    limpando = true;
+    textoEntrada.replaceChildren(fragmento);
+    limpando = false;
+    atualizarVazio();
+  }
+
+  // Faxina: se entrou alguma coisa que não é texto nem imagem nossa,
+  // remonta a caixa só com texto puro e as imagens válidas, cursor no lugar
+  function limparCaixa() {
+    const { inicio, fim } = selecaoNoTexto();
+    const texto = extrairTexto();
+    montarCaixa(texto);
+    if (document.activeElement === textoEntrada) {
+      posicionarCursor(Math.min(inicio, texto.length),
+                       Math.min(fim, texto.length));
+    }
+  }
+
+  function atualizarVazio() {
+    textoEntrada.classList.toggle('vazio',
+      !textoEntrada.querySelector('img') &&
+      textoEntrada.textContent.replace(/\u00a0/g, ' ').trim() === '');
+  }
+
   function comprimentoNo(no) {
     if (no.nodeType === 3) return no.textContent.length;
-    if (no.tagName === 'IMG') return ('[imagem:' + (no.dataset.id || '') + ']').length;
+    if (no.tagName === 'IMG') {
+      return imagemValida(no) ? ('[imagem:' + no.dataset.id + ']').length : 0;
+    }
     if (no.tagName === 'BR') return 1;
     let total = 0;
     no.childNodes.forEach(filho => { total += comprimentoNo(filho); });
@@ -455,7 +705,8 @@
       }
       if (atual.nodeType === 3) { total += atual.textContent.length; return; }
       if (atual.tagName === 'IMG') {
-        total += ('[imagem:' + (atual.dataset.id || '') + ']').length; return;
+        if (imagemValida(atual)) total += ('[imagem:' + atual.dataset.id + ']').length;
+        return;
       }
       if (atual.tagName === 'BR') { total += 1; return; }
       [...atual.childNodes].forEach(percorrer);
@@ -477,12 +728,19 @@
     return { inicio: Math.min(a, b), fim: Math.max(a, b) };
   }
 
-  // Guarda onde o cursor tá, pra inserir a imagem mesmo pelo menu do topo
+  // Guarda onde o cursor tá, sem recalcular sem parar a cada movimento
   document.addEventListener('selectionchange', () => {
+    if (cursorAgendado) return;
     const selecao = window.getSelection();
-    if (selecao.rangeCount && textoEntrada.contains(selecao.anchorNode)) {
-      cursorSalvo = selecaoNoTexto().fim;
-    }
+    if (!selecao.rangeCount || !textoEntrada.contains(selecao.anchorNode)) return;
+    cursorAgendado = true;
+    requestAnimationFrame(() => {
+      cursorAgendado = false;
+      const atual = window.getSelection();
+      if (atual.rangeCount && textoEntrada.contains(atual.anchorNode)) {
+        cursorSalvo = selecaoNoTexto().fim;
+      }
+    });
   });
 
   function pontoNaCaixa(deslocamento) {
@@ -514,9 +772,19 @@
     selecao.addRange(intervalo);
   }
 
+  // Todo texto que entra passa por aqui: só texto puro, limpo
+  function textoPuro(t) {
+    return String(t ?? '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/\u00a0/g, ' ')
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+  }
+
   // Insere texto pelo comando nativo do navegador, igual digitar:
   // o cursor, a rolagem e o teclado se comportam sozinhos
   function inserirTexto(inserido) {
+    inserido = textoPuro(inserido);
+    if (!inserido) return;
     textoEntrada.focus({ preventScroll: true });
     inserindo = true;
     const ok = document.execCommand('insertText', false, inserido);
@@ -649,7 +917,10 @@
     });
   }
 
+  // Só monta as folhas quando as Páginas tão abertas ou na hora de imprimir.
+  // Digitando, não converte nada: é isso que pesava e travava a caixa
   function atualizarPrevia() {
+    if (!document.body.classList.contains('paginador-aberto')) return;
     const valor = extrairTexto();
     ultimoHTML = valor.trim() === ''
       ? '<span class="texto-placeholder">Seu texto aparecerá aqui assim que você colar na caixa acima, em uma ou duas colunas conforme a opção escolhida...</span>'
@@ -674,7 +945,11 @@
   });
   botaoFecharPaginador.addEventListener('click', fecharPaginador);
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') fecharPaginador();
+    if (e.key === 'Escape') {
+      fecharPaginador();
+      fecharDesenho();
+      fecharTrabalhos();
+    }
   });
 
   // Imprimir pelo menu: monta as folhas e imprime
@@ -684,27 +959,36 @@
     setTimeout(() => window.print(), 80);
   });
 
-  let espera;
   textoEntrada.addEventListener('input', function () {
-    textoEntrada.classList.toggle('vazio', extrairTexto() === '');
-    clearTimeout(espera);
-    espera = setTimeout(atualizarPrevia, 300);
+    if (limpando) return;
+    if (caixaTemLixo()) limparCaixa();
+    else atualizarVazio();
+    agendarSalvar();
   });
 
   window.addEventListener('resize', aplicarEscala);
 
-  // Enter vira quebra de linha simples pelo comando nativo.
-  // O teclado do celular manda o Enter de jeitos diferentes conforme o aparelho,
-  // então escuta todos, menos o que o próprio app acabou de inserir
+  // Validação na porta de entrada: só texto puro, quebra de linha e apagar.
+  // Formatação, colar rico, arrastar e qualquer outra coisa é barrado aqui
   textoEntrada.addEventListener('beforeinput', (e) => {
-    if (inserindo) return;
-    if (e.inputType === 'insertParagraph' ||
-        e.inputType === 'insertLineBreak') {
+    if (inserindo || limpando) return;
+    const tipo = e.inputType || '';
+    if (tipo === 'insertParagraph' || tipo === 'insertLineBreak') {
       e.preventDefault();
       pularLinha();
-    } else if (e.inputType === 'insertText' && e.data && e.data.includes('\n')) {
+    } else if (tipo === 'insertText' || tipo === 'insertCompositionText' ||
+               tipo === 'insertReplacementText') {
+      const dados = e.data ?? '';
+      if (dados !== textoPuro(dados)) {
+        e.preventDefault();
+        inserirTexto(dados);
+      }
+    } else if (tipo.startsWith('insertFrom')) {
       e.preventDefault();
-      inserirTexto(e.data.replace(/\r\n?/g, '\n'));
+      if (e.dataTransfer) receberTransferencia(e.dataTransfer);
+      else if (e.data) inserirTexto(e.data);
+    } else if (tipo.startsWith('format')) {
+      e.preventDefault();
     }
   });
 
@@ -715,25 +999,34 @@
     } else if (e.key === 'Enter') {
       e.preventDefault();
       pularLinha();
+    } else if ((e.ctrlKey || e.metaKey) &&
+               ['b', 'i', 'u'].includes(e.key.toLowerCase())) {
+      e.preventDefault();
     }
   });
 
-  // Colar: texto entra puro pelo comando nativo, foto entra como foto na hora
-  textoEntrada.addEventListener('paste', (e) => {
-    const itemImagem = [...(e.clipboardData.items || [])]
-      .find(item => item.type.startsWith('image/'));
-    if (itemImagem) {
-      e.preventDefault();
-      inserirArquivoImagem(itemImagem.getAsFile());
+  // Colar ou arrastar: só entra foto ou texto puro.
+  // O HTML que vem junto é ignorado, nunca lido como código
+  function receberTransferencia(transferencia) {
+    const itemImagem = [...(transferencia.items || [])]
+      .find(item => item.kind === 'file' && item.type.startsWith('image/'));
+    const arquivoImagem = itemImagem?.getAsFile() ||
+      [...(transferencia.files || [])].find(f => f.type.startsWith('image/'));
+    if (arquivoImagem) {
+      inserirArquivoImagem(arquivoImagem);
       return;
     }
-    const colado = e.clipboardData.getData('text/plain');
-    if (colado) {
-      e.preventDefault();
-      inserirTexto(colado
-        .replace(/\r\n?/g, '\n')
-        .replace(/\u00a0/g, ' '));
-    }
+    const colado = transferencia.getData?.('text/plain') || '';
+    if (colado) inserirTexto(colado);
+  }
+  textoEntrada.addEventListener('paste', (e) => {
+    e.preventDefault();
+    receberTransferencia(e.clipboardData);
+  });
+  textoEntrada.addEventListener('dragover', (e) => e.preventDefault());
+  textoEntrada.addEventListener('drop', (e) => {
+    e.preventDefault();
+    receberTransferencia(e.dataTransfer);
   });
 
   // Botão Tab: tabulação no cursor, ou indenta as linhas selecionadas
@@ -758,11 +1051,39 @@
   botaoTab.addEventListener('mousedown', e => e.preventDefault());
   botaoTab.addEventListener('click', inserirTab);
 
-  // Insere a foto de verdade no cursor, em linha própria, aparecendo na hora
-  function inserirArquivoImagem(arquivo, posicao) {
-    if (!arquivo) return;
+  // Foto grande é reduzida antes de entrar: não enche a memória,
+  // não trava a caixa e o trabalho salvo fica leve
+  async function reduzirImagem(arquivo, maximo) {
+    try {
+      const bitmap = await createImageBitmap(arquivo);
+      const maior = Math.max(bitmap.width, bitmap.height);
+      if (maior <= maximo) { bitmap.close(); return arquivo; }
+      const escala = maximo / maior;
+      const tela = document.createElement('canvas');
+      tela.width = Math.round(bitmap.width * escala);
+      tela.height = Math.round(bitmap.height * escala);
+      const pincel = tela.getContext('2d');
+      pincel.fillStyle = '#ffffff';
+      pincel.fillRect(0, 0, tela.width, tela.height);
+      pincel.drawImage(bitmap, 0, 0, tela.width, tela.height);
+      bitmap.close();
+      const blob = await new Promise(resolver =>
+        tela.toBlob(resolver, 'image/jpeg', 0.85));
+      return blob || arquivo;
+    } catch {
+      return arquivo;
+    }
+  }
+
+  // Insere a foto ou o desenho de verdade no cursor, em linha própria, na hora.
+  // Só entra se for imagem mesmo
+  async function inserirArquivoImagem(arquivo, posicao) {
+    if (!arquivo || !arquivo.type.startsWith('image/')) return;
+    if (arquivo.size > 20 * 1024 * 1024) return;
+    const reduzido = await reduzirImagem(arquivo, 1400);
     const leitor = new FileReader();
     leitor.onload = () => {
+      if (!String(leitor.result).startsWith('data:image/')) return;
       contadorImagem++;
       const id = String(contadorImagem);
       imagensTexto.set(id, leitor.result);
@@ -796,7 +1117,7 @@
       img.scrollIntoView({ block: 'nearest' });
       textoEntrada.dispatchEvent(new Event('input', { bubbles: true }));
     };
-    leitor.readAsDataURL(arquivo);
+    leitor.readAsDataURL(reduzido);
   }
 
   // Inserir imagem pelo menu do topo: usa o cursor guardado
@@ -812,6 +1133,456 @@
     const arquivo = imagemTexto.files[0];
     imagemTexto.value = '';
     inserirArquivoImagem(arquivo, cursorSalvo);
+  });
+
+  // Trabalhos salvos: ficam guardados no próprio celular, vários de uma vez,
+  // salvando sozinho enquanto digita, pra continuar depois
+  function abrirBanco() {
+    if (!bancoPromessa) {
+      bancoPromessa = new Promise((resolver, rejeitar) => {
+        const pedido = indexedDB.open('docxjb', 1);
+        pedido.onupgradeneeded = () => {
+          pedido.result.createObjectStore('trabalhos', { keyPath: 'id' });
+        };
+        pedido.onsuccess = () => resolver(pedido.result);
+        pedido.onerror = () => rejeitar(pedido.error);
+      });
+    }
+    return bancoPromessa;
+  }
+  function operacaoBanco(modo, acao) {
+    return abrirBanco().then(banco => new Promise((resolver, rejeitar) => {
+      const transacao = banco.transaction('trabalhos', modo);
+      const pedido = acao(transacao.objectStore('trabalhos'));
+      pedido.onsuccess = () => resolver(pedido.result);
+      pedido.onerror = () => rejeitar(pedido.error);
+    }));
+  }
+  const listarTrabalhosSalvos = () => operacaoBanco('readonly', loja => loja.getAll());
+  const obterTrabalho = (id) => operacaoBanco('readonly', loja => loja.get(id));
+  const gravarTrabalho = (trabalho) => operacaoBanco('readwrite', loja => loja.put(trabalho));
+  const excluirTrabalhoSalvo = (id) => operacaoBanco('readwrite', loja => loja.delete(id));
+
+  function novoIdTrabalho() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function trabalhoDaCaixa() {
+    const texto = extrairTexto();
+    const imagens = {};
+    [...texto.matchAll(/\[imagem:(\d+)\]/g)].forEach(achado => {
+      if (imagensTexto.has(achado[1])) imagens[achado[1]] = imagensTexto.get(achado[1]);
+    });
+    return {
+      id: trabalhoAtualId,
+      titulo: tituloDocumento.value,
+      texto,
+      imagens,
+      contadorImagem,
+      cursor: cursorSalvo,
+      colunas: numeroColunas.value,
+      tamanhoFonte: tamanhoFonte.value,
+      alinhamento: alinhamentoTexto.value,
+      linha: linhaDivisoria.value,
+      cabecalho: cabecalhoSalvo,
+      atualizadoEm: Date.now()
+    };
+  }
+
+  async function salvarAtual() {
+    clearTimeout(esperaSalvar);
+    if (carregandoTrabalho || !trabalhoAtualId) return;
+    const trabalho = trabalhoDaCaixa();
+    if (!trabalho.titulo.trim() && !trabalho.texto.trim()) {
+      statusSalvo.textContent = '💾 Salva sozinho';
+      return;
+    }
+    statusSalvo.textContent = '💾 Salvando...';
+    try {
+      await gravarTrabalho(trabalho);
+      const hora = new Date(trabalho.atualizadoEm)
+        .toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      statusSalvo.textContent = '💾 Salvo às ' + hora;
+    } catch {
+      statusSalvo.textContent = '⚠️ Não consegui salvar';
+    }
+  }
+  function agendarSalvar() {
+    if (carregandoTrabalho) return;
+    clearTimeout(esperaSalvar);
+    esperaSalvar = setTimeout(salvarAtual, 700);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) salvarAtual();
+  });
+  window.addEventListener('pagehide', salvarAtual);
+
+  function carregarTrabalho(trabalho) {
+    carregandoTrabalho = true;
+    trabalhoAtualId = trabalho.id;
+    imagensTexto.clear();
+    Object.entries(trabalho.imagens || {}).forEach(([id, src]) => {
+      if (/^\d+$/.test(id) && String(src).startsWith('data:image/')) {
+        imagensTexto.set(id, src);
+      }
+    });
+    contadorImagem = Math.max(trabalho.contadorImagem || 0,
+      ...[...imagensTexto.keys()].map(Number), 0);
+    tituloDocumento.value = trabalho.titulo || '';
+    numeroColunas.value = trabalho.colunas || '2';
+    tamanhoFonte.value = trabalho.tamanhoFonte || '11pt';
+    alinhamentoTexto.value = trabalho.alinhamento || 'justify';
+    linhaDivisoria.value = trabalho.linha || '1px solid #bbb';
+    raiz.style.setProperty('--tamanho-fonte', tamanhoFonte.value);
+    raiz.style.setProperty('--alinhamento', alinhamentoTexto.value);
+    cabecalhoSalvo = String(trabalho.cabecalho || '').startsWith('data:image/')
+      ? trabalho.cabecalho : '';
+    imgCabecalho.src = cabecalhoSalvo || 'im827.png';
+    cabecalho.classList.remove('sem-imagem');
+    montarCaixa(textoPuro(trabalho.texto || ''));
+    cursorSalvo = Math.min(trabalho.cursor || 0, extrairTexto().length);
+    textoEntrada.scrollTop = 0;
+    aplicarColunas();
+    sincronizarTitulo();
+    carregandoTrabalho = false;
+    statusSalvo.textContent = '💾 Salva sozinho';
+  }
+
+  async function novoTrabalho() {
+    await salvarAtual();
+    carregarTrabalho({ id: novoIdTrabalho() });
+    fecharTrabalhos();
+    document.body.classList.remove('menu-aberto');
+    tituloDocumento.focus();
+  }
+  botaoNovoTrabalho.addEventListener('click', novoTrabalho);
+  botaoNovoTrabalhoLista.addEventListener('click', novoTrabalho);
+
+  async function abrirTrabalho(id) {
+    if (id === trabalhoAtualId) { fecharTrabalhos(); return; }
+    await salvarAtual();
+    const trabalho = await obterTrabalho(id);
+    if (trabalho) carregarTrabalho(trabalho);
+    fecharTrabalhos();
+  }
+
+  async function excluirTrabalho(id, titulo) {
+    if (!confirm('Excluir o trabalho "' + titulo + '"? Não tem como recuperar.')) return;
+    await excluirTrabalhoSalvo(id);
+    if (id === trabalhoAtualId) {
+      const restantes = (await listarTrabalhosSalvos())
+        .sort((a, b) => b.atualizadoEm - a.atualizadoEm);
+      carregarTrabalho(restantes[0] || { id: novoIdTrabalho() });
+    }
+    mostrarTrabalhos();
+  }
+
+  async function mostrarTrabalhos() {
+    listaTrabalhos.replaceChildren();
+    let trabalhos = [];
+    try {
+      trabalhos = (await listarTrabalhosSalvos())
+        .sort((a, b) => b.atualizadoEm - a.atualizadoEm);
+    } catch { trabalhos = []; }
+    if (!trabalhos.length) {
+      const vazio = document.createElement('div');
+      vazio.className = 'trabalhos-vazio';
+      vazio.textContent = 'Nenhum trabalho salvo ainda. Começa a digitar que ele salva sozinho.';
+      listaTrabalhos.appendChild(vazio);
+      return;
+    }
+    trabalhos.forEach(trabalho => {
+      const titulo = trabalho.titulo?.trim() || 'Sem título';
+      const item = document.createElement('div');
+      item.className = 'trabalho-item' + (trabalho.id === trabalhoAtualId ? ' atual' : '');
+      const info = document.createElement('div');
+      const tituloEl = document.createElement('div');
+      tituloEl.className = 'trabalho-titulo';
+      tituloEl.textContent = titulo + (trabalho.id === trabalhoAtualId ? ' (aberto agora)' : '');
+      const dataEl = document.createElement('div');
+      dataEl.className = 'trabalho-data';
+      dataEl.textContent = new Date(trabalho.atualizadoEm).toLocaleString('pt-BR',
+        { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const trechoEl = document.createElement('div');
+      trechoEl.className = 'trabalho-trecho';
+      trechoEl.textContent = (trabalho.texto || '')
+        .replace(/\[imagem:\d+\]/g, '🖼️').replace(/\s+/g, ' ').slice(0, 90);
+      info.append(tituloEl, dataEl, trechoEl);
+      const excluir = document.createElement('button');
+      excluir.type = 'button';
+      excluir.className = 'botao-excluir-trabalho';
+      excluir.textContent = '🗑️';
+      excluir.title = 'Excluir este trabalho';
+      excluir.addEventListener('click', (e) => {
+        e.stopPropagation();
+        excluirTrabalho(trabalho.id, titulo);
+      });
+      item.append(info, excluir);
+      item.addEventListener('click', () => abrirTrabalho(trabalho.id));
+      listaTrabalhos.appendChild(item);
+    });
+  }
+
+  async function abrirTrabalhos() {
+    await salvarAtual();
+    textoEntrada.blur();
+    document.body.classList.remove('editando', 'menu-aberto');
+    document.body.classList.add('trabalhos-aberto');
+    mostrarTrabalhos();
+  }
+  function fecharTrabalhos() {
+    document.body.classList.remove('trabalhos-aberto');
+  }
+  botaoTrabalhos.addEventListener('click', abrirTrabalhos);
+  botaoFecharTrabalhos.addEventListener('click', fecharTrabalhos);
+
+  // Desenho: folha branca por cima da tela, com formas, borda e preenchimento
+  const ctx = telaDesenho.getContext('2d');
+  let ferramenta = 'livre';
+  let corBorda = '#000000';
+  let corPreenchimento = '';
+  let estiloBorda = 'solida';
+  let grossuraDesenho = 5;
+  let desenhando = false;
+  let pontoInicial = null;
+  let ultimoPonto = null;
+  let pontosFormaLivre = [];
+  let fotoAntesForma = null;
+  let historicoDesenho = [];
+  let desenhoPronto = false;
+
+  function pintarFundoDesenho() {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, telaDesenho.width, telaDesenho.height);
+    ctx.restore();
+  }
+
+  function redesenharFoto(foto) {
+    const img = new Image();
+    img.onload = () => {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, telaDesenho.width, telaDesenho.height);
+      ctx.drawImage(img, 0, 0, telaDesenho.width, telaDesenho.height);
+      ctx.restore();
+    };
+    img.src = foto;
+  }
+
+  // Ajusta a folha ao tamanho da tela sem borrar o traço, guardando o que já tinha
+  function prepararDesenho() {
+    const retangulo = telaDesenho.getBoundingClientRect();
+    if (!retangulo.width || !retangulo.height) return;
+    const escala = window.devicePixelRatio || 1;
+    const largura = Math.round(retangulo.width * escala);
+    const altura = Math.round(retangulo.height * escala);
+    if (desenhoPronto && telaDesenho.width === largura && telaDesenho.height === altura) return;
+    const foto = desenhoPronto ? telaDesenho.toDataURL() : null;
+    telaDesenho.width = largura;
+    telaDesenho.height = altura;
+    ctx.setTransform(escala, 0, 0, escala, 0, 0);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    pintarFundoDesenho();
+    if (foto) redesenharFoto(foto);
+    desenhoPronto = true;
+  }
+
+  function guardarDesenho() {
+    historicoDesenho.push(telaDesenho.toDataURL());
+    if (historicoDesenho.length > 20) historicoDesenho.shift();
+  }
+
+  function abrirDesenho() {
+    if (document.activeElement === textoEntrada) {
+      cursorSalvo = selecaoNoTexto().fim;
+    }
+    textoEntrada.blur();
+    document.body.classList.remove('editando', 'menu-aberto');
+    document.body.classList.add('desenho-aberto');
+    requestAnimationFrame(prepararDesenho);
+  }
+  function fecharDesenho() {
+    document.body.classList.remove('desenho-aberto');
+  }
+  botaoDesenhar.addEventListener('click', abrirDesenho);
+  botaoCancelarDesenho.addEventListener('click', fecharDesenho);
+  window.addEventListener('resize', () => {
+    if (document.body.classList.contains('desenho-aberto')) prepararDesenho();
+  });
+
+  function ativarBotao(seletor, botao) {
+    document.querySelectorAll(seletor)
+      .forEach(b => b.classList.toggle('ativa', b === botao));
+  }
+  document.querySelectorAll('[data-ferramenta]').forEach(botao => {
+    botao.addEventListener('click', () => {
+      ferramenta = botao.dataset.ferramenta;
+      ativarBotao('[data-ferramenta]', botao);
+    });
+  });
+  document.querySelectorAll('.cor-desenho').forEach(botao => {
+    botao.addEventListener('click', () => {
+      corBorda = botao.dataset.cor;
+      ativarBotao('.cor-desenho', botao);
+    });
+  });
+  document.querySelectorAll('.preenchimento-desenho').forEach(botao => {
+    botao.addEventListener('click', () => {
+      corPreenchimento = botao.dataset.preenchimento;
+      ativarBotao('.preenchimento-desenho', botao);
+    });
+  });
+  document.querySelectorAll('[data-grossura]').forEach(botao => {
+    botao.addEventListener('click', () => {
+      grossuraDesenho = Number(botao.dataset.grossura);
+      ativarBotao('[data-grossura]', botao);
+    });
+  });
+  document.querySelectorAll('[data-estilo-borda]').forEach(botao => {
+    botao.addEventListener('click', () => {
+      estiloBorda = botao.dataset.estiloBorda;
+      ativarBotao('[data-estilo-borda]', botao);
+    });
+  });
+  botaoDesfazerDesenho.addEventListener('click', () => {
+    const foto = historicoDesenho.pop();
+    if (foto) redesenharFoto(foto);
+  });
+  botaoLimparDesenho.addEventListener('click', () => {
+    guardarDesenho();
+    pintarFundoDesenho();
+  });
+
+  // Aplica cor, grossura e estilo da borda, e o preenchimento quando tem
+  function aplicarEstiloForma() {
+    ctx.strokeStyle = corBorda;
+    ctx.fillStyle = corPreenchimento;
+    ctx.lineWidth = grossuraDesenho;
+    if (estiloBorda === 'tracejada') ctx.setLineDash([grossuraDesenho * 3, grossuraDesenho * 2]);
+    else if (estiloBorda === 'pontilhada') ctx.setLineDash([0.1, grossuraDesenho * 2]);
+    else ctx.setLineDash([]);
+  }
+  function pintarForma(fechada) {
+    if (fechada && corPreenchimento) ctx.fill();
+    if (estiloBorda !== 'nenhuma') ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Desenha a forma do ponto inicial até onde o dedo tá agora
+  function desenharForma(inicio, fim) {
+    aplicarEstiloForma();
+    const x = Math.min(inicio.x, fim.x);
+    const y = Math.min(inicio.y, fim.y);
+    const largura = Math.abs(fim.x - inicio.x);
+    const altura = Math.abs(fim.y - inicio.y);
+    ctx.beginPath();
+    if (ferramenta === 'linha') {
+      ctx.moveTo(inicio.x, inicio.y);
+      ctx.lineTo(fim.x, fim.y);
+      pintarForma(false);
+    } else if (ferramenta === 'retangulo') {
+      ctx.rect(x, y, largura, altura);
+      pintarForma(true);
+    } else if (ferramenta === 'elipse') {
+      ctx.ellipse(x + largura / 2, y + altura / 2,
+                  largura / 2, altura / 2, 0, 0, Math.PI * 2);
+      pintarForma(true);
+    } else if (ferramenta === 'triangulo') {
+      ctx.moveTo(x + largura / 2, y);
+      ctx.lineTo(x + largura, y + altura);
+      ctx.lineTo(x, y + altura);
+      ctx.closePath();
+      pintarForma(true);
+    } else if (ferramenta === 'seta') {
+      const angulo = Math.atan2(fim.y - inicio.y, fim.x - inicio.x);
+      const cabeca = Math.max(14, grossuraDesenho * 4);
+      ctx.moveTo(inicio.x, inicio.y);
+      ctx.lineTo(fim.x, fim.y);
+      pintarForma(false);
+      if (estiloBorda !== 'nenhuma') {
+        ctx.fillStyle = corBorda;
+        ctx.beginPath();
+        ctx.moveTo(fim.x, fim.y);
+        ctx.lineTo(fim.x - cabeca * Math.cos(angulo - Math.PI / 6),
+                   fim.y - cabeca * Math.sin(angulo - Math.PI / 6));
+        ctx.lineTo(fim.x - cabeca * Math.cos(angulo + Math.PI / 6),
+                   fim.y - cabeca * Math.sin(angulo + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (ferramenta === 'forma-livre') {
+      if (pontosFormaLivre.length < 2) return;
+      ctx.moveTo(pontosFormaLivre[0].x, pontosFormaLivre[0].y);
+      pontosFormaLivre.forEach(ponto => ctx.lineTo(ponto.x, ponto.y));
+      ctx.closePath();
+      pintarForma(true);
+    }
+  }
+
+  function pontoDesenho(e) {
+    const retangulo = telaDesenho.getBoundingClientRect();
+    return { x: e.clientX - retangulo.left, y: e.clientY - retangulo.top };
+  }
+  telaDesenho.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    prepararDesenho();
+    guardarDesenho();
+    desenhando = true;
+    pontoInicial = pontoDesenho(e);
+    ultimoPonto = pontoInicial;
+    telaDesenho.setPointerCapture(e.pointerId);
+    if (ferramenta === 'livre' || ferramenta === 'borracha') {
+      ctx.setLineDash([]);
+      ctx.strokeStyle = ferramenta === 'borracha' ? '#ffffff' : corBorda;
+      ctx.lineWidth = ferramenta === 'borracha' ? grossuraDesenho * 3 : grossuraDesenho;
+      ctx.beginPath();
+      ctx.moveTo(ultimoPonto.x, ultimoPonto.y);
+      ctx.lineTo(ultimoPonto.x + 0.1, ultimoPonto.y + 0.1);
+      ctx.stroke();
+    } else {
+      // Forma: guarda a folha como tava pra mostrar a prévia arrastando
+      fotoAntesForma = ctx.getImageData(0, 0, telaDesenho.width, telaDesenho.height);
+      pontosFormaLivre = [pontoInicial];
+      desenharForma(pontoInicial, pontoInicial);
+    }
+  });
+  telaDesenho.addEventListener('pointermove', (e) => {
+    if (!desenhando) return;
+    const ponto = pontoDesenho(e);
+    if (ferramenta === 'livre' || ferramenta === 'borracha') {
+      ctx.beginPath();
+      ctx.moveTo(ultimoPonto.x, ultimoPonto.y);
+      ctx.lineTo(ponto.x, ponto.y);
+      ctx.stroke();
+    } else {
+      if (ferramenta === 'forma-livre') pontosFormaLivre.push(ponto);
+      ctx.putImageData(fotoAntesForma, 0, 0);
+      desenharForma(pontoInicial, ponto);
+    }
+    ultimoPonto = ponto;
+  });
+  ['pointerup', 'pointercancel'].forEach(evento => {
+    telaDesenho.addEventListener(evento, () => {
+      if (desenhando && fotoAntesForma) {
+        ctx.putImageData(fotoAntesForma, 0, 0);
+        desenharForma(pontoInicial, ultimoPonto);
+      }
+      desenhando = false;
+      fotoAntesForma = null;
+      pontosFormaLivre = [];
+    });
+  });
+
+  // Inserir: o desenho vira imagem e entra no texto onde o cursor tava
+  botaoInserirDesenho.addEventListener('click', () => {
+    telaDesenho.toBlob((blob) => {
+      fecharDesenho();
+      if (blob) inserirArquivoImagem(blob, cursorSalvo);
+    }, 'image/png');
   });
 
   // Mede o teclado e a área visível, pra caixa fixa acompanhar
@@ -858,25 +1629,37 @@
     linhaDivisoria.disabled = uma;
     agendarPaginacao();
   }
-  numeroColunas.addEventListener('change', aplicarColunas);
-  linhaDivisoria.addEventListener('change', aplicarColunas);
+  numeroColunas.addEventListener('change', () => { aplicarColunas(); agendarSalvar(); });
+  linhaDivisoria.addEventListener('change', () => { aplicarColunas(); agendarSalvar(); });
 
   tamanhoFonte.addEventListener('change', () => {
     raiz.style.setProperty('--tamanho-fonte', tamanhoFonte.value);
     agendarPaginacao();
+    agendarSalvar();
   });
   alinhamentoTexto.addEventListener('change', () => {
     raiz.style.setProperty('--alinhamento', alinhamentoTexto.value);
     agendarPaginacao();
+    agendarSalvar();
   });
 
-  aplicarColunas();
-  sincronizarTitulo();
-  atualizarPrevia();
+  // Ao abrir, volta no último trabalho mexido, ou começa um limpo
+  (async () => {
+    aplicarColunas();
+    try {
+      const trabalhos = (await listarTrabalhosSalvos())
+        .sort((a, b) => b.atualizadoEm - a.atualizadoEm);
+      carregarTrabalho(trabalhos[0] || { id: novoIdTrabalho() });
+    } catch {
+      carregarTrabalho({ id: novoIdTrabalho() });
+      statusSalvo.textContent = '⚠️ Salvar não disponível aqui';
+    }
+    atualizarPrevia();
+  })();
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js');
   }
 </script>
 </body>
-</html>
+  </html>
