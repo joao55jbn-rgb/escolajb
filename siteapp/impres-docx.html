@@ -9,7 +9,10 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  :root { --colunas:2; --linha:1px solid #bbb; --altura-teclado:0px; }
+  :root {
+    --colunas:2; --linha:1px solid #bbb;
+    --altura-teclado:0px; --altura-visivel:100dvh; --deslocamento-topo:0px;
+  }
     * { box-sizing:border-box; }
   body {
     font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
@@ -25,18 +28,32 @@
     border-radius:6px; font-size:14px; resize:vertical; margin-bottom:8px;
     tab-size:4;
   }
-  /* Modo de edição no celular: cursor dentro da caixa, somem os campos */
+  /* Modo de edição no celular: cursor dentro da caixa, somem os campos
+     e a caixa fica fixa no topo, ocupando o espaço livre acima do teclado */
   @media (max-width:767px) {
+    body.editando { overflow:hidden; }
     body.editando .marca,
     body.editando .instrucao,
     body.editando .controles { display:none; }
-    body.editando .painel-controle { margin-bottom:12px; }
+    body.editando .painel-controle {
+      margin-bottom:12px;
+      height:calc(var(--altura-visivel) - 24px);
+    }
+    body.editando textarea#textoEntrada {
+      position:fixed;
+      top:calc(var(--deslocamento-topo) + 10px);
+      left:28px; right:28px; width:auto;
+      height:calc(var(--altura-visivel) - 84px);
+      min-height:180px;
+      margin-bottom:0; resize:none; z-index:998;
+      box-shadow:0 2px 12px rgba(0,0,0,.15);
+    }
   }
   .barra-textarea {
     display:flex; gap:8px; margin-bottom:15px; align-items:stretch;
     justify-content:space-between;
   }
-  /* Com o teclado aberto no celular, a barra flutua logo acima dele */
+  /* Editando no celular, a barra flutua logo acima do teclado */
   .barra-textarea.flutuando {
     position:fixed; left:28px; right:28px;
     bottom:calc(var(--altura-teclado) + 8px);
@@ -282,7 +299,7 @@
   botaoTab.addEventListener('click', inserirTab);
   botaoImprimir.addEventListener('mousedown', e => e.preventDefault());
 
-  // Barra flutuante: acompanha o topo do teclado do celular
+  // Mede o teclado e a área visível, pra caixa fixa e a barra acompanharem
   function atualizarBarraFlutuante() {
     const vv = window.visualViewport;
     if (!vv || !window.matchMedia('(max-width:767px)').matches) {
@@ -292,9 +309,11 @@
     }
     const alturaTeclado = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
     raiz.style.setProperty('--altura-teclado', alturaTeclado + 'px');
-    const aberto = alturaTeclado > 80 && document.activeElement === textoEntrada;
-    barraTextarea.classList.toggle('flutuando', aberto);
-    document.body.classList.toggle('teclado-aberto', aberto);
+    raiz.style.setProperty('--altura-visivel', Math.round(vv.height) + 'px');
+    raiz.style.setProperty('--deslocamento-topo', Math.round(vv.offsetTop) + 'px');
+    const editando = document.activeElement === textoEntrada;
+    barraTextarea.classList.toggle('flutuando', editando);
+    document.body.classList.toggle('teclado-aberto', alturaTeclado > 80 && editando);
   }
 
   if (window.visualViewport) {
@@ -303,9 +322,10 @@
   }
   window.addEventListener('resize', atualizarBarraFlutuante);
 
-  // Modo de edição: cursor dentro da caixa esconde os campos, fora traz de volta
+  // Modo de edição: cursor dentro da caixa fixa ela no topo e esconde os campos
   textoEntrada.addEventListener('focus', () => {
     document.body.classList.add('editando');
+    atualizarBarraFlutuante();
     setTimeout(atualizarBarraFlutuante, 300);
   });
   textoEntrada.addEventListener('blur', () => {
