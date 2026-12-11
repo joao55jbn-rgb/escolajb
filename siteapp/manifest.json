@@ -3,7 +3,7 @@
   "short_name": "MeuApp",
   "start_url": "app.html",
   "display": "standalone",
-  "background_color": "blue",
+  "background_color": "#12b0ff",
   "theme_color": "#ffffff",
   "icons": [
     {
