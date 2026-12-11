@@ -2,6 +2,9 @@ const NOME_CACHE = 'meu-app-v6';
 const ARQUIVOS_PARA_SALVAR = [
   'app.html',
   'manifest.json',
+  'im827.png',
+  'logo8274.png',
+  'impres-docx.html',
   'icone-512.png'
 ];
 
