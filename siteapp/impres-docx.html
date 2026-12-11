@@ -12,40 +12,96 @@
   :root {
     --colunas:2; --linha:1px solid #bbb;
     --altura-teclado:0px; --altura-visivel:100dvh; --deslocamento-topo:0px;
+    --tamanho-fonte:11pt; --alinhamento:justify;
   }
     * { box-sizing:border-box; }
   body {
     font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
     background:#f0f2f5; color:#333; margin:0; padding:12px; overflow-x:hidden;
   }
+  body.paginador-aberto { overflow:hidden; }
   .painel-controle {
     max-width:900px; width:100%; margin:0 auto 20px; background:#fff;
     padding:16px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,.1);
   }
   h2 { margin-top:0; color:#1a73e8; font-size:1.3rem; }
-  textarea#textoEntrada {
+
+  /* Topo: logo e nome na esquerda, botão de menu na direita */
+  .topo {
+    display:flex; justify-content:space-between; align-items:flex-start;
+    position:relative;
+  }
+  .marca {
+    display:flex; align-items:center; gap:12px; margin-bottom:8px;
+  }
+  .marca img {
+    width:38px; height:38px; object-fit:contain; border-radius:10px; flex:none;
+  }
+  .marca h2 { margin:0; }
+  button.botao-menu {
+    width:auto; padding:6px 14px; font-size:20px; line-height:1;
+    background:#e8f0fe; color:#1a73e8; border:1px solid #1a73e8;
+  }
+  .menu-topo {
+    display:none; position:absolute; right:0; top:48px; z-index:1001;
+    flex-direction:column; gap:6px; padding:8px;
+    background:#fff; border:1px solid #ddd; border-radius:8px;
+    box-shadow:0 4px 16px rgba(0,0,0,.2);
+  }
+  body.menu-aberto .menu-topo { display:flex; }
+  .menu-topo button {
+    width:190px; padding:12px; font-size:15px; text-align:left;
+    background:#f1f3f4; color:#333; border:1px solid #ccc; font-weight:normal;
+  }
+  .menu-topo button:active { background:#d2e3fc; }
+
+  /* Título do documento, embaixo do nome DocxJB */
+  #tituloDocumento {
+    width:100%; border:1px dashed #aaa; background:#f9f9f9; border-radius:4px;
+    padding:8px; margin-bottom:12px; font-size:12pt;
+    text-align:center; color:#000; line-height:1.3; min-height:1.3em;
+    overflow-wrap:break-word; outline:none;
+  }
+  #tituloDocumento:focus { border-color:#1a73e8; background:#fff; }
+  #tituloDocumento:empty::before {
+    content:attr(data-placeholder); color:#999; font-weight:normal; font-size:12pt;
+  }
+
+  /* Caixa de edição editável: aceita texto e imagem misturados */
+  #textoEntrada {
     width:100%; height:650px; padding:12px; border:1px solid #ccc;
-    border-radius:6px; font-size:14px; resize:vertical; margin-bottom:8px;
-    tab-size:4;
+    border-radius:6px; font-size:14px; margin-bottom:8px;
+    tab-size:4; background:#fff; color:#333; line-height:1.5;
+    overflow-y:auto; white-space:pre-wrap; overflow-wrap:break-word;
+    outline:none;
+  }
+  #textoEntrada:focus { border-color:#1a73e8; }
+  #textoEntrada:empty::before {
+    content:attr(data-placeholder); color:#999; pointer-events:none;
+  }
+  #textoEntrada img {
+    display:block; max-width:100%; max-height:100px;
+    width:auto; height:auto; margin:8px auto; cursor:pointer;
   }
   /* Modo de edição no celular: cursor dentro da caixa, somem os campos
      e a caixa fica fixa no topo, ocupando o espaço livre acima do teclado */
   @media (max-width:767px) {
     body.editando { overflow:hidden; }
-    body.editando .marca,
+    body.editando .topo,
+    body.editando #tituloDocumento,
     body.editando .instrucao,
     body.editando .controles { display:none; }
     body.editando .painel-controle {
       margin-bottom:12px;
       height:calc(var(--altura-visivel) - 24px);
     }
-    body.editando textarea#textoEntrada {
+    body.editando #textoEntrada {
       position:fixed;
       top:calc(var(--deslocamento-topo) + 10px);
       left:28px; right:28px; width:auto;
       height:calc(var(--altura-visivel) - 84px);
       min-height:180px;
-      margin-bottom:0; resize:none; z-index:998;
+      margin-bottom:0; z-index:998;
       box-shadow:0 2px 12px rgba(0,0,0,.15);
     }
   }
@@ -67,10 +123,11 @@
   }
   button.botao-tab:hover { background:#d2e3fc; }
   button.botao-tab:active { background:#aecbfa; }
-  button.botao-imprimir {
+  button.botao-paginador {
     width:auto; padding:10px 18px; font-size:15px;
     border:1px solid #1a73e8;
   }
+
   .controles { display:flex; flex-direction:column; gap:15px; }
   .config-grupo { display:flex; flex-wrap:wrap; align-items:center; gap:10px; width:100%; }
   .campo-item { display:flex; align-items:center; gap:6px; flex:1 1 140px; }
@@ -93,36 +150,60 @@
     select { width:auto; }
     button { width:auto; }
   }
-  .folha-preview {
-    max-width:210mm; width:100%; margin:0 auto; background:#fff;
-    padding:15px; box-shadow:0 0 15px rgba(0,0,0,.15);
+
+  /* Paginador: janela por cima da tela inteira, não fica embaixo da página */
+  #paginador {
+    display:none;
+    position:fixed; inset:0; z-index:2000;
+    background:#e8eaed; overflow-y:auto;
+    padding:14px 12px 88px;
   }
-  @media (min-width:768px) { .folha-preview { padding:15mm; } }
-  .cabecalho-imagem { width:100%; text-align:center; margin-bottom:10px; }
-  .cabecalho-imagem img { width:100%; max-width:100%; height:auto; display:block; margin:0 auto; }
+  body.paginador-aberto #paginador { display:block; }
+  /* Barrinha do paginador fixa no lado inferior da tela */
+  .paginador-topo {
+    position:fixed; left:0; right:0; bottom:0; z-index:2001;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+    background:#fff; box-shadow:0 -2px 8px rgba(0,0,0,.15);
+    font-size:17px; font-weight:bold; color:#1a73e8;
+  }
+  button.botao-fechar-paginador {
+    width:auto; padding:10px 16px; font-size:15px;
+    background:#e8f0fe; color:#1a73e8; border:1px solid #1a73e8;
+  }
+  .folha-preview { max-width:210mm; width:100%; margin:0 auto; }
+  .pagina-wrap { position:relative; margin-bottom:18px; }
+  .pagina-rotulo {
+    font-size:13px; color:#666; text-align:center; margin-bottom:6px;
+  }
+  .pagina {
+    position:absolute; left:0;
+    width:210mm; height:297mm; padding:12mm;
+    background:#fff; box-shadow:0 0 15px rgba(0,0,0,.15);
+    display:flex; flex-direction:column;
+    transform-origin:top left; overflow:hidden;
+  }
+  .cabecalho-imagem { width:100%; text-align:center; margin-bottom:4mm; flex:none; }
+  .cabecalho-imagem img {
+    width:100%; max-width:100%; height:auto; max-height:45mm;
+    object-fit:contain; display:block; margin:0 auto;
+  }
   .cabecalho-imagem.sem-imagem { display:none; }
-  .titulo-documento {
-    width:100%; border:1px dashed #aaa; background:#f9f9f9; border-radius:4px;
-    padding:8px; margin-bottom:15px; font-size:12pt;
-    text-align:center; color:#000; line-height:1.3; min-height:1.3em;
-    overflow-wrap:break-word;
+  .titulo-impressao {
+    width:100%; flex:none;
+    padding:0; margin-bottom:6mm; font-size:12pt;
+    text-align:center; color:#000; line-height:1.3;
+    overflow-wrap:break-word; white-space:pre-wrap;
   }
-  .titulo-documento:focus { outline:none; border-color:#1a73e8; background:#fff; }
-  .titulo-documento:empty::before {
-    content:attr(data-placeholder); color:#999; font-weight:normal; font-size:12pt;
-  }
+  .titulo-impressao.sem-titulo { display:none; }
   .conteudo-colunas {
-    column-count:var(--colunas); column-gap:15px; column-rule:var(--linha);
-    text-align:justify; font-size:11pt; line-height:1.4;
+    flex:1; min-height:0; overflow:hidden;
+    column-count:var(--colunas); column-gap:8mm; column-rule:var(--linha);
+    column-fill:auto;
+    text-align:var(--alinhamento); font-size:var(--tamanho-fonte); line-height:1.4;
     white-space:pre-wrap; overflow-wrap:break-word; tab-size:4;
   }
-  .marca {
-    display:flex; align-items:center; gap:12px; margin-bottom:8px;
-  }
-  .marca img {
-    width:38px; height:38px; object-fit:contain; border-radius:10px; flex:none;
-  }
-  .marca h2 { margin:0; }
+  .texto-placeholder { color:#999; }
 
   /* Fração: a/b, com a e b inteiros, vira a sobre b */
   .fracao {
@@ -133,105 +214,160 @@
   .fracao .num { border-bottom:1px solid currentColor; padding:0 .3em; }
   .fracao .den { padding:0 .3em; }
 
+  /* Imagem inserida no texto, no máximo 100px de altura */
+  .imagem-texto {
+    display:block; max-width:100%; max-height:100px;
+    width:auto; height:auto;
+    margin:8px auto; break-inside:avoid;
+  }
+
   @media print {
-    @page { size:A4 portrait; margin:12mm; }
-    body { background:none; padding:0; margin:0; }
+    @page { size:A4 portrait; margin:0; }
+    body { background:none; padding:0; margin:0; overflow:visible; }
     .painel-controle { display:none !important; }
-    .folha-preview { box-shadow:none; max-width:100%; width:100%; padding:0; margin:0; }
-    .cabecalho-imagem { margin-bottom:4mm; }
-    .cabecalho-imagem img { width:100%; height:auto; max-height:45mm; object-fit:contain; }
-    .titulo-documento {
-      border:none !important; background:transparent !important;
-      padding:0; margin-bottom:6mm;
+    #paginador {
+      display:block !important; position:static;
+      background:none; overflow:visible; padding:0;
     }
-    .titulo-documento:empty { display:none; }
-    .conteudo-colunas { column-count:var(--colunas); column-gap:8mm; column-rule:var(--linha); }
+    .paginador-topo { display:none; }
+    .folha-preview { max-width:none; width:auto; margin:0; }
+    .pagina-wrap { height:auto !important; margin:0; }
+    .pagina-rotulo { display:none; }
+    .pagina {
+      position:static; transform:none !important;
+      width:210mm; height:297mm; padding:12mm;
+      box-shadow:none; overflow:hidden;
+      page-break-after:always; break-after:page;
+    }
+    .pagina-wrap:last-child .pagina { page-break-after:auto; break-after:auto; }
+    .texto-placeholder { display:none; }
   }
 </style>
 </head>
 <body>
   <div class="painel-controle">
-    <div class="marca">
-    <img src="logo8274.png" alt="Logo DocxJB">
-    <h2>DocxJB</h2>
-  </div>
-  <p class="instrucao">Cole ou digite seu texto...</p>
+    <div class="topo">
+      <div class="marca">
+        <img src="logo8274.png" alt="Logo DocxJB">
+        <h2>DocxJB</h2>
+      </div>
+      <button type="button" class="botao-menu" id="botaoMenu" title="Inserir imagem e imprimir">⋮</button>
+      <div class="menu-topo" id="menuTopo">
+        <button type="button" id="botaoImagem">🖼️ Inserir imagem</button>
+        <button type="button" id="botaoImprimir">🖨️ Imprimir</button>
+      </div>
+    </div>
 
-  <textarea id="textoEntrada" placeholder="Cole seu texto aqui... Escreva a/b para fração, ex: 3/4"></textarea>
+    <div id="tituloDocumento" contenteditable="true"
+         data-placeholder="Digite aqui o título (ex: Trabalho de Matemática)..."></div>
 
-  <div class="barra-textarea" id="barraTextarea">
-    <button type="button" class="botao-tab" id="botaoTab" title="Inserir tabulação de 4 espaços onde o cursor estiver">⇥ Tab</button>
-    <button type="button" class="botao-imprimir" id="botaoImprimir" onclick="window.print()">🖨️ Imprimir</button>
-  </div>
+    <p style="display: none" class="instrucao">Cole ou digite seu texto...</p>
 
-  <div class="controles">
-    <div class="config-grupo">
-      <div class="campo-item">
-        <label for="numeroColunas">Colunas:</label>
-        <select id="numeroColunas">
-          <option value="1">1 coluna</option>
-          <option value="2" selected>2 colunas</option>
-        </select>
-      </div>
-      <div class="campo-item">
-        <label for="tamanhoFonte">Letra:</label>
-        <select id="tamanhoFonte">
-          <option value="9pt">Pequena (9pt)</option>
-          <option value="10pt">Média (10pt)</option>
-          <option value="11pt" selected>Normal (11pt)</option>
-          <option value="12pt">Grande (12pt)</option>
-        </select>
-      </div>
-      <div class="campo-item">
-        <label for="alinhamentoTexto">Alinhamento:</label>
-        <select id="alinhamentoTexto">
-          <option value="justify" selected>Justificado</option>
-          <option value="center">Centralizado</option>
-          <option value="left">À Esquerda</option>
-        </select>
-      </div>
-      <div class="campo-item">
-        <label for="linhaDivisoria">Linha no meio:</label>
-        <select id="linhaDivisoria">
-          <option value="1px solid #bbb" selected>Sim</option>
-          <option value="none">Não</option>
-        </select>
-      </div>
-      <div class="campo-item">
-        <label for="imagemCabecalho">Cabeçalho:</label>
-        <input type="file" id="imagemCabecalho" accept="image/*">
+    <div id="textoEntrada" contenteditable="true" role="textbox" aria-multiline="true"
+         data-placeholder="Cole seu texto aqui... Escreva a/b para fração, ex: 3/4"></div>
+
+    <div class="barra-textarea" id="barraTextarea">
+      <button type="button" class="botao-tab" id="botaoTab" title="Inserir tabulação de 4 espaços onde o cursor estiver">⇥Tab</button>
+      <input type="file" id="imagemTexto" accept="image/*" style="display:none">
+      <button type="button" class="botao-paginador" id="botaoPaginador" title="Ver as folhas como vão sair na impressora">📄 Páginas</button>
+    </div>
+
+    <div class="controles">
+      <div class="config-grupo">
+        <div class="campo-item">
+          <label for="numeroColunas">Colunas:</label>
+          <select id="numeroColunas">
+            <option value="1">1 coluna</option>
+            <option value="2" selected>2 colunas</option>
+          </select>
+        </div>
+        <div class="campo-item">
+          <label for="tamanhoFonte">Letra:</label>
+          <select id="tamanhoFonte">
+            <option value="9pt">Pequena (9pt)</option>
+            <option value="10pt">Média (10pt)</option>
+            <option value="11pt" selected>Normal (11pt)</option>
+            <option value="12pt">Grande (12pt)</option>
+          </select>
+        </div>
+        <div class="campo-item">
+          <label for="alinhamentoTexto">Alinhamento:</label>
+          <select id="alinhamentoTexto">
+            <option value="justify" selected>Justificado</option>
+            <option value="center">Centralizado</option>
+            <option value="left">À Esquerda</option>
+          </select>
+        </div>
+        <div class="campo-item">
+          <label for="linhaDivisoria">Linha no meio:</label>
+          <select id="linhaDivisoria">
+            <option value="1px solid #bbb" selected>Sim</option>
+            <option value="none">Não</option>
+          </select>
+        </div>
+        <div class="campo-item">
+          <label for="imagemCabecalho">Cabeçalho:</label>
+          <input type="file" id="imagemCabecalho" accept="image/*">
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<div class="folha-preview">
-  <div class="cabecalho-imagem" id="cabecalho">
-    <img id="imgCabecalho" src="im827.png" alt="Cabeçalho do Documento">
+  <div id="paginador">
+    <div class="folha-preview" id="folhaPreview">
+      <div class="pagina-wrap">
+        <div class="pagina-rotulo">Página 1 de 1</div>
+        <section class="pagina">
+          <div class="cabecalho-imagem" id="cabecalho">
+            <img id="imgCabecalho" src="im827.png" alt="Cabeçalho do Documento">
+          </div>
+
+          <div id="tituloImpressao" class="titulo-impressao sem-titulo"></div>
+
+          <div id="areaImpressao" class="conteudo-colunas"></div>
+        </section>
+      </div>
+    </div>
+    <div class="paginador-topo">
+      <span>📄 Páginas</span>
+      <button type="button" class="botao-fechar-paginador" id="botaoFecharPaginador">✕ Fechar</button>
+    </div>
   </div>
-
-  <div id="tituloDocumento" class="titulo-documento" contenteditable="true"
-       data-placeholder="Digite aqui o título (ex: Trabalho de Matemática)..."></div>
-
-  <div id="areaImpressao" class="conteudo-colunas">Seu texto aparecerá aqui assim que você colar na caixa acima, em uma ou duas colunas conforme a opção escolhida...</div>
-</div>
 
 <script>
   const textoEntrada = document.getElementById('textoEntrada');
-  const areaImpressao = document.getElementById('areaImpressao');
+  const paginador = document.getElementById('paginador');
+  const folhaPreview = document.getElementById('folhaPreview');
+  const cabecalho = document.getElementById('cabecalho');
+  const imgCabecalho = document.getElementById('imgCabecalho');
+  const tituloDocumento = document.getElementById('tituloDocumento');
+  const tituloImpressao = document.getElementById('tituloImpressao');
   const numeroColunas = document.getElementById('numeroColunas');
   const tamanhoFonte = document.getElementById('tamanhoFonte');
   const alinhamentoTexto = document.getElementById('alinhamentoTexto');
   const linhaDivisoria = document.getElementById('linhaDivisoria');
-  const cabecalho = document.getElementById('cabecalho');
-  const imgCabecalho = document.getElementById('imgCabecalho');
   const imagemCabecalho = document.getElementById('imagemCabecalho');
   const botaoTab = document.getElementById('botaoTab');
+  const botaoMenu = document.getElementById('botaoMenu');
+  const menuTopo = document.getElementById('menuTopo');
+  const botaoImagem = document.getElementById('botaoImagem');
   const botaoImprimir = document.getElementById('botaoImprimir');
+  const botaoPaginador = document.getElementById('botaoPaginador');
+  const botaoFecharPaginador = document.getElementById('botaoFecharPaginador');
+  const imagemTexto = document.getElementById('imagemTexto');
   const barraTextarea = document.getElementById('barraTextarea');
   const raiz = document.documentElement;
+  const imagensTexto = new Map();
+  let contadorImagem = 0;
+  let cursorSalvo = 0;
+  let ultimoHTML = '';
+  let esperaPaginacao;
 
-  imgCabecalho.addEventListener('error', () => cabecalho.classList.add('sem-imagem'));
+  imgCabecalho.addEventListener('error', () => {
+    cabecalho.classList.add('sem-imagem');
+    agendarPaginacao();
+  });
+  imgCabecalho.addEventListener('load', agendarPaginacao);
 
   imagemCabecalho.addEventListener('change', () => {
     const arquivo = imagemCabecalho.files[0];
@@ -240,8 +376,179 @@
     cabecalho.classList.remove('sem-imagem');
   });
 
+  // Menu do topo direito: inserir imagem e imprimir
+  botaoMenu.addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.body.classList.toggle('menu-aberto');
+  });
+  document.addEventListener('click', (e) => {
+    if (!menuTopo.contains(e.target)) {
+      document.body.classList.remove('menu-aberto');
+    }
+  });
+
+  // Título digitado embaixo do DocxJB, mostrado na primeira folha
+  function sincronizarTitulo() {
+    const titulo = tituloDocumento.innerText.replace(/\n+$/, '');
+    tituloImpressao.textContent = titulo;
+    tituloImpressao.classList.toggle('sem-titulo', titulo.trim() === '');
+    agendarPaginacao();
+  }
+  tituloDocumento.addEventListener('input', sincronizarTitulo);
+
   function escaparHTML(t) {
     return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // Lê a caixa editável como texto puro, com [imagem:N] no lugar de cada foto
+  function extrairTexto() {
+    let texto = '';
+    const percorrer = (no) => {
+      no.childNodes.forEach(filho => {
+        if (filho.nodeType === 3) {
+          texto += filho.textContent.replace(/\u00a0/g, ' ');
+        } else if (filho.tagName === 'IMG') {
+          texto += '[imagem:' + (filho.dataset.id || '') + ']';
+        } else if (filho.tagName === 'BR') {
+          texto += '\n';
+        } else {
+          percorrer(filho);
+          if ((filho.tagName === 'DIV' || filho.tagName === 'P') &&
+              texto && !texto.endsWith('\n')) texto += '\n';
+        }
+      });
+    };
+    percorrer(textoEntrada);
+    return texto.replace(/\n+$/, '');
+  }
+
+  function comprimentoNo(no) {
+    if (no.nodeType === 3) return no.textContent.length;
+    if (no.tagName === 'IMG') return ('[imagem:' + (no.dataset.id || '') + ']').length;
+    if (no.tagName === 'BR') return 1;
+    let total = 0;
+    no.childNodes.forEach(filho => { total += comprimentoNo(filho); });
+    if ((no.tagName === 'DIV' || no.tagName === 'P') && no !== textoEntrada) total += 1;
+    return total;
+  }
+
+  // Posição do cursor contada no texto puro, com a foto valendo o tamanho do código
+  function posicaoNoTexto(no, deslocamento) {
+    let total = 0;
+    let achou = false;
+    const percorrer = (atual) => {
+      if (achou) return;
+      if (atual === no) {
+        if (atual.nodeType === 3) total += deslocamento;
+        else [...atual.childNodes].slice(0, deslocamento)
+          .forEach(filho => { total += comprimentoNo(filho); });
+        achou = true;
+        return;
+      }
+      if (atual.nodeType === 3) { total += atual.textContent.length; return; }
+      if (atual.tagName === 'IMG') {
+        total += ('[imagem:' + (atual.dataset.id || '') + ']').length; return;
+      }
+      if (atual.tagName === 'BR') { total += 1; return; }
+      [...atual.childNodes].forEach(percorrer);
+      if (!achou && (atual.tagName === 'DIV' || atual.tagName === 'P') &&
+          atual !== textoEntrada) total += 1;
+    };
+    percorrer(textoEntrada);
+    return total;
+  }
+
+  function selecaoNoTexto() {
+    const selecao = window.getSelection();
+    if (!selecao.rangeCount || !textoEntrada.contains(selecao.anchorNode)) {
+      const fim = extrairTexto().length;
+      return { inicio: fim, fim: fim };
+    }
+    const a = posicaoNoTexto(selecao.anchorNode, selecao.anchorOffset);
+    const b = posicaoNoTexto(selecao.focusNode, selecao.focusOffset);
+    return { inicio: Math.min(a, b), fim: Math.max(a, b) };
+  }
+
+  // Guarda onde o cursor tá, pra inserir a imagem mesmo pelo menu do topo
+  document.addEventListener('selectionchange', () => {
+    const selecao = window.getSelection();
+    if (selecao.rangeCount && textoEntrada.contains(selecao.anchorNode)) {
+      cursorSalvo = selecaoNoTexto().fim;
+    }
+  });
+
+  function pontoNaCaixa(deslocamento) {
+    let acumulado = 0;
+    const filhos = [...textoEntrada.childNodes];
+    for (let i = 0; i < filhos.length; i++) {
+      const filho = filhos[i];
+      const tamanho = comprimentoNo(filho);
+      if (filho.nodeType === 3 && deslocamento <= acumulado + tamanho) {
+        return [filho, deslocamento - acumulado];
+      }
+      if (filho.tagName === 'IMG' && deslocamento <= acumulado + tamanho) {
+        return deslocamento - acumulado < tamanho / 2
+          ? [textoEntrada, i] : [textoEntrada, i + 1];
+      }
+      acumulado += tamanho;
+    }
+    return [textoEntrada, filhos.length];
+  }
+
+  function posicionarCursor(inicio, fim) {
+    const [noInicio, posInicio] = pontoNaCaixa(inicio);
+    const [noFim, posFim] = pontoNaCaixa(fim === undefined ? inicio : fim);
+    const intervalo = document.createRange();
+    intervalo.setStart(noInicio, posInicio);
+    intervalo.setEnd(noFim, posFim);
+    const selecao = window.getSelection();
+    selecao.removeAllRanges();
+    selecao.addRange(intervalo);
+    rolarCursorPraVista(intervalo);
+  }
+
+  function rolarCursorPraVista(intervalo) {
+    const retangulo = intervalo.getBoundingClientRect();
+    const caixa = textoEntrada.getBoundingClientRect();
+    if (!retangulo.height && !retangulo.width) return;
+    if (retangulo.bottom > caixa.bottom - 8) {
+      textoEntrada.scrollTop += retangulo.bottom - caixa.bottom + 24;
+    } else if (retangulo.top < caixa.top + 8) {
+      textoEntrada.scrollTop -= caixa.top - retangulo.top + 24;
+    }
+  }
+
+  // Remonta a caixa a partir do texto puro, com as fotos de verdade no lugar dos códigos
+  function renderizarEditor(texto, inicio, fim) {
+    textoEntrada.innerHTML = '';
+    texto.split(/(\[imagem:\d+\])/g).forEach(parte => {
+      const achado = parte.match(/^\[imagem:(\d+)\]$/);
+      if (achado && imagensTexto.has(achado[1])) {
+        const img = document.createElement('img');
+        img.src = imagensTexto.get(achado[1]);
+        img.alt = 'Imagem inserida';
+        img.dataset.id = achado[1];
+        img.contentEditable = 'false';
+        img.draggable = false;
+        textoEntrada.appendChild(img);
+      } else if (parte) {
+        textoEntrada.appendChild(document.createTextNode(parte));
+      }
+    });
+    textoEntrada.focus({ preventScroll: true });
+    posicionarCursor(inicio, fim);
+  }
+
+  function aplicarTexto(novo, inicio, fim) {
+    renderizarEditor(novo, inicio, fim);
+    textoEntrada.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function substituirSelecao(inserido) {
+    const { inicio, fim } = selecaoNoTexto();
+    const texto = extrairTexto();
+    aplicarTexto(texto.slice(0, inicio) + inserido + texto.slice(fim),
+                 inicio + inserido.length);
   }
 
   // Reconhece a/b com a e b inteiros: 3/4, -12/5, 7 / -8, +3/4
@@ -254,50 +561,226 @@
       const den = b.replace('−', '-').replace(/^\+/, '');
       return '<span class="fracao"><span class="num">' + num +
              '</span><span class="den">' + den + '</span></span>';
+    }).replace(/\[imagem:(\d+)\]/g, (trecho, id) => {
+      const src = imagensTexto.get(id);
+      return src ? '<img class="imagem-texto" src="' + src + '" alt="Imagem inserida">' : trecho;
     });
   }
+
+  // Paginador: distribui o conteúdo em folhas A4, palavra por palavra
+  function criarPagina(primeira) {
+    const wrap = document.createElement('div');
+    wrap.className = 'pagina-wrap';
+    const rotulo = document.createElement('div');
+    rotulo.className = 'pagina-rotulo';
+    const pagina = document.createElement('section');
+    pagina.className = 'pagina';
+    if (primeira) {
+      pagina.appendChild(cabecalho);
+      pagina.appendChild(tituloImpressao);
+    }
+    const conteudo = document.createElement('div');
+    conteudo.className = 'conteudo-colunas';
+    if (primeira) conteudo.id = 'areaImpressao';
+    pagina.appendChild(conteudo);
+    wrap.appendChild(rotulo);
+    wrap.appendChild(pagina);
+    folhaPreview.appendChild(wrap);
+    return conteudo;
+  }
+
+  function transbordou(conteudo) {
+    return conteudo.scrollWidth > conteudo.clientWidth + 1 ||
+           conteudo.scrollHeight > conteudo.clientHeight + 1;
+  }
+
+  function paginar() {
+    if (!document.body.classList.contains('paginador-aberto')) return;
+    folhaPreview.innerHTML = '';
+    let conteudo = criarPagina(true);
+
+    const modelo = document.createElement('template');
+    modelo.innerHTML = ultimoHTML;
+    const atomos = [];
+    modelo.content.childNodes.forEach(no => {
+      if (no.nodeType === 3) {
+        (no.textContent.match(/\s+|[^\s]+/g) || [])
+          .forEach(parte => atomos.push(document.createTextNode(parte)));
+      } else {
+        atomos.push(no.cloneNode(true));
+      }
+    });
+
+    atomos.forEach(atomo => {
+      const ehEspaco = atomo.nodeType === 3 && /^\s+$/.test(atomo.textContent);
+      if (ehEspaco && conteudo.childNodes.length === 0) return;
+      conteudo.appendChild(atomo);
+      if (atomo.tagName === 'IMG' && !atomo.complete) {
+        atomo.addEventListener('load', agendarPaginacao, { once: true });
+      }
+      if (transbordou(conteudo) && conteudo.childNodes.length > 1) {
+        conteudo.removeChild(atomo);
+        conteudo = criarPagina(false);
+        if (!ehEspaco) conteudo.appendChild(atomo);
+      }
+    });
+
+    const wraps = [...folhaPreview.querySelectorAll('.pagina-wrap')];
+    wraps.forEach((wrap, i) => {
+      wrap.querySelector('.pagina-rotulo').textContent =
+        'Página ' + (i + 1) + ' de ' + wraps.length;
+    });
+    aplicarEscala();
+  }
+
+  function agendarPaginacao() {
+    clearTimeout(esperaPaginacao);
+    esperaPaginacao = setTimeout(paginar, 60);
+  }
+
+  // Encolhe a folha A4 inteira pra caber na largura da tela, sem mudar as quebras
+  function aplicarEscala() {
+    folhaPreview.querySelectorAll('.pagina-wrap').forEach(wrap => {
+      const pagina = wrap.querySelector('.pagina');
+      const rotulo = wrap.querySelector('.pagina-rotulo');
+      const largura = wrap.clientWidth;
+      if (!largura) return;
+      const escala = Math.min(1, largura / pagina.offsetWidth);
+      pagina.style.transform = 'scale(' + escala + ')';
+      pagina.style.top = rotulo.offsetHeight + 'px';
+      pagina.style.left =
+        Math.max(0, (largura - pagina.offsetWidth * escala) / 2) + 'px';
+      wrap.style.height =
+        (rotulo.offsetHeight + pagina.offsetHeight * escala) + 'px';
+    });
+  }
+
+  function atualizarPrevia() {
+    const valor = extrairTexto();
+    ultimoHTML = valor.trim() === ''
+      ? '<span class="texto-placeholder">Seu texto aparecerá aqui assim que você colar na caixa acima, em uma ou duas colunas conforme a opção escolhida...</span>'
+      : converterFracoes(valor);
+    paginar();
+  }
+
+  // Paginador: aparece e desaparece no botão, por cima da tela
+  function abrirPaginador() {
+    textoEntrada.blur();
+    document.body.classList.remove('editando', 'menu-aberto');
+    document.body.classList.add('paginador-aberto');
+    atualizarPrevia();
+    paginador.scrollTop = 0;
+  }
+  function fecharPaginador() {
+    document.body.classList.remove('paginador-aberto');
+  }
+  botaoPaginador.addEventListener('click', () => {
+    if (document.body.classList.contains('paginador-aberto')) fecharPaginador();
+    else abrirPaginador();
+  });
+  botaoFecharPaginador.addEventListener('click', fecharPaginador);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') fecharPaginador();
+  });
+
+  // Imprimir pelo menu: monta as folhas e imprime
+  botaoImprimir.addEventListener('click', () => {
+    document.body.classList.remove('menu-aberto');
+    abrirPaginador();
+    setTimeout(() => window.print(), 80);
+  });
 
   let espera;
   textoEntrada.addEventListener('input', function () {
     clearTimeout(espera);
-    const valor = this.value;
-    espera = setTimeout(() => {
-      areaImpressao.innerHTML = valor.trim() === ''
-        ? 'Seu texto aparecerá aqui assim que você colar na caixa acima, em uma ou duas colunas conforme a opção escolhida...'
-        : converterFracoes(valor);
-    }, 300);
+    espera = setTimeout(atualizarPrevia, 300);
   });
 
-  // Botão Tab: insere uma tabulação (4 espaços) só dentro da textarea
+  window.addEventListener('resize', aplicarEscala);
+
+  // Enter vira quebra de linha simples, igual na textarea
+  textoEntrada.addEventListener('beforeinput', (e) => {
+    if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') {
+      e.preventDefault();
+      substituirSelecao('\n');
+    }
+  });
+
+  // Colar: texto entra puro, sem formatação; imagem colada entra como foto
+  textoEntrada.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const itemImagem = [...(e.clipboardData.items || [])]
+      .find(item => item.type.startsWith('image/'));
+    if (itemImagem) {
+      inserirArquivoImagem(itemImagem.getAsFile(), selecaoNoTexto().fim);
+      return;
+    }
+    substituirSelecao(e.clipboardData.getData('text/plain'));
+  });
+
+  // Botão Tab: tabulação no cursor, ou indenta as linhas selecionadas
   function inserirTab() {
-    const inicio = textoEntrada.selectionStart;
-    const fim = textoEntrada.selectionEnd;
-    const valor = textoEntrada.value;
+    const { inicio, fim } = selecaoNoTexto();
+    const valor = extrairTexto();
 
     if (inicio === fim) {
-      // Sem seleção: tabulação bem onde o cursor está
-      textoEntrada.setRangeText('\t', inicio, fim, 'end');
-    } else {
-      // Com seleção: indenta todas as linhas selecionadas, sem apagar nada
-      const comecoLinha = valor.lastIndexOf('\n', inicio - 1) + 1;
-      let trecho = valor.slice(comecoLinha, fim);
-      const terminaEmQuebra = trecho.endsWith('\n');
-      if (terminaEmQuebra) trecho = trecho.slice(0, -1);
-      const indentado = '\t' + trecho.replace(/\n/g, '\n\t') + (terminaEmQuebra ? '\n' : '');
-      const quantos = indentado.length - trecho.length - (terminaEmQuebra ? 1 : 0);
-      textoEntrada.setRangeText(indentado, comecoLinha, fim, 'select');
-      textoEntrada.selectionStart = inicio + 1;
-      textoEntrada.selectionEnd = fim + quantos;
+      substituirSelecao('\t');
+      return;
     }
-
-    textoEntrada.focus({ preventScroll: true });
-    textoEntrada.dispatchEvent(new Event('input', { bubbles: true }));
+    const comecoLinha = valor.lastIndexOf('\n', inicio - 1) + 1;
+    let trecho = valor.slice(comecoLinha, fim);
+    const terminaEmQuebra = trecho.endsWith('\n');
+    if (terminaEmQuebra) trecho = trecho.slice(0, -1);
+    const indentado = '\t' + trecho.replace(/\n/g, '\n\t') + (terminaEmQuebra ? '\n' : '');
+    const quantos = indentado.length - trecho.length - (terminaEmQuebra ? 1 : 0);
+    aplicarTexto(valor.slice(0, comecoLinha) + indentado + valor.slice(fim),
+                 inicio + 1, fim + quantos);
   }
 
-  // Não deixa os botões roubarem o foco da caixa, assim o cursor e o teclado ficam no lugar
+  textoEntrada.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      inserirTab();
+    }
+  });
+
+  // Não deixa o botão roubar o foco da caixa, assim o cursor e o teclado ficam no lugar
   botaoTab.addEventListener('mousedown', e => e.preventDefault());
   botaoTab.addEventListener('click', inserirTab);
-  botaoImprimir.addEventListener('mousedown', e => e.preventDefault());
+
+  // Insere a foto no lugar do cursor, em linha própria
+  function inserirArquivoImagem(arquivo, posicao) {
+    if (!arquivo) return;
+    const leitor = new FileReader();
+    leitor.onload = () => {
+      contadorImagem++;
+      imagensTexto.set(String(contadorImagem), leitor.result);
+      const marcador = '[imagem:' + contadorImagem + ']';
+      const valor = extrairTexto();
+      const pos = Math.min(posicao, valor.length);
+      const antes = pos > 0 && valor[pos - 1] !== '\n' ? '\n' : '';
+      const depois = pos < valor.length && valor[pos] !== '\n' ? '\n' : '';
+      const inserido = antes + marcador + depois;
+      aplicarTexto(valor.slice(0, pos) + inserido + valor.slice(pos),
+                   pos + inserido.length);
+    };
+    leitor.readAsDataURL(arquivo);
+  }
+
+  // Inserir imagem pelo menu do topo: usa o cursor guardado
+  botaoImagem.addEventListener('click', () => {
+    document.body.classList.remove('menu-aberto');
+    if (document.activeElement === textoEntrada) {
+      cursorSalvo = selecaoNoTexto().fim;
+    }
+    imagemTexto.click();
+  });
+
+  imagemTexto.addEventListener('change', () => {
+    const arquivo = imagemTexto.files[0];
+    imagemTexto.value = '';
+    inserirArquivoImagem(arquivo, cursorSalvo);
+  });
 
   // Mede o teclado e a área visível, pra caixa fixa e a barra acompanharem
   function atualizarBarraFlutuante() {
@@ -325,6 +808,7 @@
   // Modo de edição: cursor dentro da caixa fixa ela no topo e esconde os campos
   textoEntrada.addEventListener('focus', () => {
     document.body.classList.add('editando');
+    document.body.classList.remove('menu-aberto');
     atualizarBarraFlutuante();
     setTimeout(atualizarBarraFlutuante, 300);
   });
@@ -342,21 +826,27 @@
     raiz.style.setProperty('--colunas', numeroColunas.value);
     raiz.style.setProperty('--linha', uma ? 'none' : linhaDivisoria.value);
     linhaDivisoria.disabled = uma;
+    agendarPaginacao();
   }
   numeroColunas.addEventListener('change', aplicarColunas);
   linhaDivisoria.addEventListener('change', aplicarColunas);
-  aplicarColunas();
 
   tamanhoFonte.addEventListener('change', () => {
-    areaImpressao.style.fontSize = tamanhoFonte.value;
+    raiz.style.setProperty('--tamanho-fonte', tamanhoFonte.value);
+    agendarPaginacao();
   });
   alinhamentoTexto.addEventListener('change', () => {
-    areaImpressao.style.textAlign = alinhamentoTexto.value;
+    raiz.style.setProperty('--alinhamento', alinhamentoTexto.value);
+    agendarPaginacao();
   });
+
+  aplicarColunas();
+  sincronizarTitulo();
+  atualizarPrevia();
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js');
   }
 </script>
 </body>
-</html>
+  </html>
