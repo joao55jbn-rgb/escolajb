@@ -26,10 +26,12 @@
     /* tudo acima dos hinos colado no topo: nome, logo e campo de busca */
     .topo-fixo {
       position: sticky;
-      top: 10px;
+      top: 0;
       z-index: 10;
       background-color: #f4f6f8;
-      padding-bottom: 16px;
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      padding: 10px max(10px, calc((100vw - 720px) / 2)) 16px;
     }
 
     /* lendo o hino a busca some, fica só o cabeçalho encolhido */
@@ -55,12 +57,12 @@
 
     /* Lendo o hino: h1 50% menor */
     header.modo-leitor {
-      padding: 10px 18px;
+      padding: 14px 18px;
       margin-bottom: 0;
     }
 
     header.modo-leitor h1 {
-      font-size: 16px;
+      font-size: 20px;
     }
 
     /* nome + logo lado a lado, só na tela inicial */
@@ -173,26 +175,82 @@
       transform: translateY(-50%);
       background-color: #ffffff;
       color: #0b3c5d;
-      padding: 7px 12px;
-      font-size: 14px;
+      padding: 10px 16px;
+      font-size: 16px;
     }
 
     header.modo-leitor #btnVoltarTopo {
       display: block;
     }
 
-    /* botões de fonte: lado esquerdo, só aparecem lendo o hino */
-    #controleFonte {
+    /* menuzinho no canto esquerdo, só aparece lendo o hino */
+    #menuLeitura {
       display: none;
       position: absolute;
-      left: 12px;
+      left: 5px;
       top: 50%;
       transform: translateY(-50%);
+    }
+
+    header.modo-leitor #menuLeitura {
+      display: block;
+    }
+
+    #menuOpcoes {
+      display: none;
+      position: absolute;
+      left: 0;
+      top: calc(100% + 10px);
+      background-color: #ffffff;
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+      flex-direction: column;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    #menuOpcoes.aberto {
+      display: flex;
+    }
+
+    .menu-linha {
+      display: flex;
       gap: 6px;
     }
 
-    header.modo-leitor #controleFonte {
-      display: flex;
+    #btnModoEscuro {
+      white-space: nowrap;
+    }
+
+    /* modo escuro de leitura */
+    body.modo-escuro {
+      background-color: #121212;
+      color: #eeeeee;
+    }
+
+    body.modo-escuro .topo-fixo {
+      background-color: #121212;
+    }
+
+    body.modo-escuro .leitor h2 {
+      color: #90caf9;
+    }
+
+    body.modo-escuro .hino-item {
+      background-color: #1e1e1e;
+      border-color: #333333;
+      color: #eeeeee;
+    }
+
+    body.modo-escuro .busca-box input {
+      background-color: #1e1e1e;
+      border-color: #333333;
+      color: #eeeeee;
+    }
+
+    body.modo-escuro #menuOpcoes {
+      background-color: #1e1e1e;
     }
 
     .btn-fonte {
@@ -202,8 +260,8 @@
       border-radius: 6px;
       font-weight: bold;
       cursor: pointer;
-      padding: 7px 10px;
-      font-size: 14px;
+      padding: 10px 14px;
+      font-size: 16px;
     }
 
     .btn-fonte:active {
@@ -229,9 +287,15 @@
   <div class="container">
     <div class="topo-fixo">
       <header id="cabecalhoPrincipal">
-        <div id="controleFonte">
-          <button type="button" id="btnFonteMenor" class="btn-fonte">A-</button>
-          <button type="button" id="btnFonteMaior" class="btn-fonte">A+</button>
+        <div id="menuLeitura">
+          <button type="button" id="btnMenu" class="btn-fonte">☰</button>
+          <div id="menuOpcoes">
+            <div class="menu-linha">
+              <button type="button" id="btnFonteMenor" class="btn-fonte">A-</button>
+              <button type="button" id="btnFonteMaior" class="btn-fonte">A+</button>
+            </div>
+            <button type="button" id="btnModoEscuro" class="btn-fonte">🌙 Modo escuro</button>
+          </div>
         </div>
         <div class="titulo-box">
           <h1>Hinário Adventista</h1>
@@ -279,133 +343,133 @@
         letra: "Insira aqui a letra completa do hino 3."
       },
       {
-        numero: 10,
+        numero: 4,
         titulo: "Louvamos-Te, ó Deus",
         letra: "Insira aqui a letra completa do hino 10."
       },
         {
-        numero: 1,
+        numero: 5,
         titulo: "Ó Mestre, o Mar Se Revolta",
         letra: "Ó Mestre, o mar se revolta, as ondas nos dão pavor!\nO céu se reveste de trevas, não temos um salvador!\nNão se te dá que morramos? Podes assim dormir\nSe a cada momento nos vemos já prestes a submergir?\n\nAs ondas atendem ao meu mandar: Sossegai!\nQuer seja este revolto mar\nA ira dos homens, o gênio do mal\nTais águas não podem a naufragar\nQue leva o Senhor, Rei do céu e mar\nPois todos ouvem o meu mandar\nSossegai! Sossegai!\nConvosco estou para vos salvar\nSim, sossegai\n\nMestre, na minha tristeza estou quase a sucumbir\nA dor que perturba minh'alma, eu peço-Te, vem banir!\nDe ondas do mar que me encobrem, quem me fará sair?\nPereço sem Ti, ó meu Mestre! Vem logo, vem me acudir!\n\nAs ondas atendem ao meu mandar: Sossegai!\nQuer seja este revolto mar\nA ira dos homens, o gênio do mal\nTais águas não podem a nau tragar\nQue leva o Senhor, Rei do céu e mar\nPois todos ouvem o meu mandar\nSossegai! Sossegai!\nConvosco estou para vos salvar\nSim, sossegai\n\nMestre, chegou a bonança, em paz eis o céu e o mar!\nO meu coração goza calma que não poderá findar\nFica comigo, ó meu Mestre, dono da terra e céu\nE assim chegarei bem seguro ao porto, destino meu."
       },
       {
-        numero: 2,
+        numero: 6,
         titulo: "Achei Um Grande Amigo",
         letra: "Achei um grande amigo\nJesus, o salvador\nContarei quão grandes coisas fez por mim\nEstando eu perdido, indigno pecador\nResgatou-me e agora eu sirvo a Ele enfim\n\nE em Seu amor imenso, por mim, morreu na cruz\nE o perdão dos meus pecados outorgou\nAssim me regozijo, vivendo em Sua luz\nAleluia, Jesus Cristo me salvou\n\nPor este grande amigo, desejo aqui viver\nE com Ele sempre estar em comunhão\nServi-lo fielmente, seguindo Seu querer\nVou a Cristo consagrar meu coração\n\nSe o mundo me persegue, se tenho tentação\nCom Jesus em minha vida, vencerei\nE a cada dia Cristo conduz-me pela mão\nE na Sua graça sempre confiarei\n\nJá vem chegando o dia\nA Bíblia assim o diz\nEm que Cristo a este mundo voltará\nMomento mui alegre, que dia tão feliz\nSim, que dia esplendoroso, então, será!\n\nE assim, com Ele sempre, no céu habitarei\nJá liberto do pecado e da dor\nE lá, constantemente, Seu rosto então verei\nE estarei pra sempre junto ao salvador"
       },
       {
-        numero: 3,
+        numero: 7,
         titulo: "O Deus Eterno Reina",
         letra: "Insira aqui a letra completa do hino 3."
       },
       {
-        numero: 10,
+        numero: 8,
         titulo: "Louvamos-Te, ó Deus",
         letra: "Insira aqui a letra completa do hino 10."
       },
       {
-        numero: 1,
+        numero: 8,
         titulo: "Ó Mestre, o Mar Se Revolta",
         letra: "Ó Mestre, o mar se revolta, as ondas nos dão pavor!\nO céu se reveste de trevas, não temos um salvador!\nNão se te dá que morramos? Podes assim dormir\nSe a cada momento nos vemos já prestes a submergir?\n\nAs ondas atendem ao meu mandar: Sossegai!\nQuer seja este revolto mar\nA ira dos homens, o gênio do mal\nTais águas não podem a naufragar\nQue leva o Senhor, Rei do céu e mar\nPois todos ouvem o meu mandar\nSossegai! Sossegai!\nConvosco estou para vos salvar\nSim, sossegai\n\nMestre, na minha tristeza estou quase a sucumbir\nA dor que perturba minh'alma, eu peço-Te, vem banir!\nDe ondas do mar que me encobrem, quem me fará sair?\nPereço sem Ti, ó meu Mestre! Vem logo, vem me acudir!\n\nAs ondas atendem ao meu mandar: Sossegai!\nQuer seja este revolto mar\nA ira dos homens, o gênio do mal\nTais águas não podem a nau tragar\nQue leva o Senhor, Rei do céu e mar\nPois todos ouvem o meu mandar\nSossegai! Sossegai!\nConvosco estou para vos salvar\nSim, sossegai\n\nMestre, chegou a bonança, em paz eis o céu e o mar!\nO meu coração goza calma que não poderá findar\nFica comigo, ó meu Mestre, dono da terra e céu\nE assim chegarei bem seguro ao porto, destino meu."
       },
       {
-        numero: 2,
+        numero: 10,
         titulo: "Achei Um Grande Amigo",
         letra: "Achei um grande amigo\nJesus, o salvador\nContarei quão grandes coisas fez por mim\nEstando eu perdido, indigno pecador\nResgatou-me e agora eu sirvo a Ele enfim\n\nE em Seu amor imenso, por mim, morreu na cruz\nE o perdão dos meus pecados outorgou\nAssim me regozijo, vivendo em Sua luz\nAleluia, Jesus Cristo me salvou\n\nPor este grande amigo, desejo aqui viver\nE com Ele sempre estar em comunhão\nServi-lo fielmente, seguindo Seu querer\nVou a Cristo consagrar meu coração\n\nSe o mundo me persegue, se tenho tentação\nCom Jesus em minha vida, vencerei\nE a cada dia Cristo conduz-me pela mão\nE na Sua graça sempre confiarei\n\nJá vem chegando o dia\nA Bíblia assim o diz\nEm que Cristo a este mundo voltará\nMomento mui alegre, que dia tão feliz\nSim, que dia esplendoroso, então, será!\n\nE assim, com Ele sempre, no céu habitarei\nJá liberto do pecado e da dor\nE lá, constantemente, Seu rosto então verei\nE estarei pra sempre junto ao salvador"
       },
       {
-        numero: 3,
+        numero: 11,
         titulo: "O Deus Eterno Reina",
         letra: "Insira aqui a letra completa do hino 3."
       },
       {
-        numero: 10,
+        numero: 12,
         titulo: "Louvamos-Te, ó Deus",
         letra: "Insira aqui a letra completa do hino 10."
       },
       {
-        numero: 1,
+        numero: 13,
         titulo: "Ó Mestre, o Mar Se Revolta",
         letra: "Ó Mestre, o mar se revolta, as ondas nos dão pavor!\nO céu se reveste de trevas, não temos um salvador!\nNão se te dá que morramos? Podes assim dormir\nSe a cada momento nos vemos já prestes a submergir?\n\nAs ondas atendem ao meu mandar: Sossegai!\nQuer seja este revolto mar\nA ira dos homens, o gênio do mal\nTais águas não podem a naufragar\nQue leva o Senhor, Rei do céu e mar\nPois todos ouvem o meu mandar\nSossegai! Sossegai!\nConvosco estou para vos salvar\nSim, sossegai\n\nMestre, na minha tristeza estou quase a sucumbir\nA dor que perturba minh'alma, eu peço-Te, vem banir!\nDe ondas do mar que me encobrem, quem me fará sair?\nPereço sem Ti, ó meu Mestre! Vem logo, vem me acudir!\n\nAs ondas atendem ao meu mandar: Sossegai!\nQuer seja este revolto mar\nA ira dos homens, o gênio do mal\nTais águas não podem a nau tragar\nQue leva o Senhor, Rei do céu e mar\nPois todos ouvem o meu mandar\nSossegai! Sossegai!\nConvosco estou para vos salvar\nSim, sossegai\n\nMestre, chegou a bonança, em paz eis o céu e o mar!\nO meu coração goza calma que não poderá findar\nFica comigo, ó meu Mestre, dono da terra e céu\nE assim chegarei bem seguro ao porto, destino meu."
       },
       {
-        numero: 2,
+        numero: 14,
         titulo: "Achei Um Grande Amigo",
         letra: "Achei um grande amigo\nJesus, o salvador\nContarei quão grandes coisas fez por mim\nEstando eu perdido, indigno pecador\nResgatou-me e agora eu sirvo a Ele enfim\n\nE em Seu amor imenso, por mim, morreu na cruz\nE o perdão dos meus pecados outorgou\nAssim me regozijo, vivendo em Sua luz\nAleluia, Jesus Cristo me salvou\n\nPor este grande amigo, desejo aqui viver\nE com Ele sempre estar em comunhão\nServi-lo fielmente, seguindo Seu querer\nVou a Cristo consagrar meu coração\n\nSe o mundo me persegue, se tenho tentação\nCom Jesus em minha vida, vencerei\nE a cada dia Cristo conduz-me pela mão\nE na Sua graça sempre confiarei\n\nJá vem chegando o dia\nA Bíblia assim o diz\nEm que Cristo a este mundo voltará\nMomento mui alegre, que dia tão feliz\nSim, que dia esplendoroso, então, será!\n\nE assim, com Ele sempre, no céu habitarei\nJá liberto do pecado e da dor\nE lá, constantemente, Seu rosto então verei\nE estarei pra sempre junto ao salvador"
       },
       {
-        numero: 3,
+        numero: 15,
         titulo: "O Deus Eterno Reina",
         letra: "Insira aqui a letra completa do hino 3."
       },
       {
-        numero: 10,
+        numero: 16,
         titulo: "Louvamos-Te, ó Deus",
         letra: "Insira aqui a letra completa do hino 10."
       },
       {
-        numero: 1,
+        numero: 17,
         titulo: "Ó Mestre, o Mar Se Revolta",
         letra: "Ó Mestre, o mar se revolta, as ondas nos dão pavor!\nO céu se reveste de trevas, não temos um salvador!\nNão se te dá que morramos? Podes assim dormir\nSe a cada momento nos vemos já prestes a submergir?\n\nAs ondas atendem ao meu mandar: Sossegai!\nQuer seja este revolto mar\nA ira dos homens, o gênio do mal\nTais águas não podem a naufragar\nQue leva o Senhor, Rei do céu e mar\nPois todos ouvem o meu mandar\nSossegai! Sossegai!\nConvosco estou para vos salvar\nSim, sossegai\n\nMestre, na minha tristeza estou quase a sucumbir\nA dor que perturba minh'alma, eu peço-Te, vem banir!\nDe ondas do mar que me encobrem, quem me fará sair?\nPereço sem Ti, ó meu Mestre! Vem logo, vem me acudir!\n\nAs ondas atendem ao meu mandar: Sossegai!\nQuer seja este revolto mar\nA ira dos homens, o gênio do mal\nTais águas não podem a nau tragar\nQue leva o Senhor, Rei do céu e mar\nPois todos ouvem o meu mandar\nSossegai! Sossegai!\nConvosco estou para vos salvar\nSim, sossegai\n\nMestre, chegou a bonança, em paz eis o céu e o mar!\nO meu coração goza calma que não poderá findar\nFica comigo, ó meu Mestre, dono da terra e céu\nE assim chegarei bem seguro ao porto, destino meu."
       },
       {
-        numero: 2,
+        numero: 18,
         titulo: "Achei Um Grande Amigo",
         letra: "Achei um grande amigo\nJesus, o salvador\nContarei quão grandes coisas fez por mim\nEstando eu perdido, indigno pecador\nResgatou-me e agora eu sirvo a Ele enfim\n\nE em Seu amor imenso, por mim, morreu na cruz\nE o perdão dos meus pecados outorgou\nAssim me regozijo, vivendo em Sua luz\nAleluia, Jesus Cristo me salvou\n\nPor este grande amigo, desejo aqui viver\nE com Ele sempre estar em comunhão\nServi-lo fielmente, seguindo Seu querer\nVou a Cristo consagrar meu coração\n\nSe o mundo me persegue, se tenho tentação\nCom Jesus em minha vida, vencerei\nE a cada dia Cristo conduz-me pela mão\nE na Sua graça sempre confiarei\n\nJá vem chegando o dia\nA Bíblia assim o diz\nEm que Cristo a este mundo voltará\nMomento mui alegre, que dia tão feliz\nSim, que dia esplendoroso, então, será!\n\nE assim, com Ele sempre, no céu habitarei\nJá liberto do pecado e da dor\nE lá, constantemente, Seu rosto então verei\nE estarei pra sempre junto ao salvador"
       },
       {
-        numero: 3,
+        numero: 19,
         titulo: "O Deus Eterno Reina",
         letra: "Insira aqui a letra completa do hino 3."
       },
       {
-        numero: 10,
+        numero: 20,
         titulo: "Louvamos-Te, ó Deus",
         letra: "Insira aqui a letra completa do hino 10."
       },
       {
-        numero: 1,
+        numero: 21,
         titulo: "Ó Mestre, o Mar Se Revolta",
         letra: "Ó Mestre, o mar se revolta, as ondas nos dão pavor!\nO céu se reveste de trevas, não temos um salvador!\nNão se te dá que morramos? Podes assim dormir\nSe a cada momento nos vemos já prestes a submergir?\n\nAs ondas atendem ao meu mandar: Sossegai!\nQuer seja este revolto mar\nA ira dos homens, o gênio do mal\nTais águas não podem a naufragar\nQue leva o Senhor, Rei do céu e mar\nPois todos ouvem o meu mandar\nSossegai! Sossegai!\nConvosco estou para vos salvar\nSim, sossegai\n\nMestre, na minha tristeza estou quase a sucumbir\nA dor que perturba minh'alma, eu peço-Te, vem banir!\nDe ondas do mar que me encobrem, quem me fará sair?\nPereço sem Ti, ó meu Mestre! Vem logo, vem me acudir!\n\nAs ondas atendem ao meu mandar: Sossegai!\nQuer seja este revolto mar\nA ira dos homens, o gênio do mal\nTais águas não podem a nau tragar\nQue leva o Senhor, Rei do céu e mar\nPois todos ouvem o meu mandar\nSossegai! Sossegai!\nConvosco estou para vos salvar\nSim, sossegai\n\nMestre, chegou a bonança, em paz eis o céu e o mar!\nO meu coração goza calma que não poderá findar\nFica comigo, ó meu Mestre, dono da terra e céu\nE assim chegarei bem seguro ao porto, destino meu."
       },
       {
-        numero: 2,
+        numero: 22,
         titulo: "Achei Um Grande Amigo",
         letra: "Achei um grande amigo\nJesus, o salvador\nContarei quão grandes coisas fez por mim\nEstando eu perdido, indigno pecador\nResgatou-me e agora eu sirvo a Ele enfim\n\nE em Seu amor imenso, por mim, morreu na cruz\nE o perdão dos meus pecados outorgou\nAssim me regozijo, vivendo em Sua luz\nAleluia, Jesus Cristo me salvou\n\nPor este grande amigo, desejo aqui viver\nE com Ele sempre estar em comunhão\nServi-lo fielmente, seguindo Seu querer\nVou a Cristo consagrar meu coração\n\nSe o mundo me persegue, se tenho tentação\nCom Jesus em minha vida, vencerei\nE a cada dia Cristo conduz-me pela mão\nE na Sua graça sempre confiarei\n\nJá vem chegando o dia\nA Bíblia assim o diz\nEm que Cristo a este mundo voltará\nMomento mui alegre, que dia tão feliz\nSim, que dia esplendoroso, então, será!\n\nE assim, com Ele sempre, no céu habitarei\nJá liberto do pecado e da dor\nE lá, constantemente, Seu rosto então verei\nE estarei pra sempre junto ao salvador"
       },
       {
-        numero: 3,
+        numero: 23,
         titulo: "O Deus Eterno Reina",
         letra: "Insira aqui a letra completa do hino 3."
       },
       {
-        numero: 10,
+        numero: 24,
         titulo: "Louvamos-Te, ó Deus",
         letra: "Insira aqui a letra completa do hino 10."
       },
       {
-        numero: 1,
+        numero: 25,
         titulo: "Ó Mestre, o Mar Se Revolta",
         letra: "Ó Mestre, o mar se revolta, as ondas nos dão pavor!\nO céu se reveste de trevas, não temos um salvador!\nNão se te dá que morramos? Podes assim dormir\nSe a cada momento nos vemos já prestes a submergir?\n\nAs ondas atendem ao meu mandar: Sossegai!\nQuer seja este revolto mar\nA ira dos homens, o gênio do mal\nTais águas não podem a naufragar\nQue leva o Senhor, Rei do céu e mar\nPois todos ouvem o meu mandar\nSossegai! Sossegai!\nConvosco estou para vos salvar\nSim, sossegai\n\nMestre, na minha tristeza estou quase a sucumbir\nA dor que perturba minh'alma, eu peço-Te, vem banir!\nDe ondas do mar que me encobrem, quem me fará sair?\nPereço sem Ti, ó meu Mestre! Vem logo, vem me acudir!\n\nAs ondas atendem ao meu mandar: Sossegai!\nQuer seja este revolto mar\nA ira dos homens, o gênio do mal\nTais águas não podem a nau tragar\nQue leva o Senhor, Rei do céu e mar\nPois todos ouvem o meu mandar\nSossegai! Sossegai!\nConvosco estou para vos salvar\nSim, sossegai\n\nMestre, chegou a bonança, em paz eis o céu e o mar!\nO meu coração goza calma que não poderá findar\nFica comigo, ó meu Mestre, dono da terra e céu\nE assim chegarei bem seguro ao porto, destino meu."
       },
       {
-        numero: 2,
+        numero: 26,
         titulo: "Achei Um Grande Amigo",
         letra: "Achei um grande amigo\nJesus, o salvador\nContarei quão grandes coisas fez por mim\nEstando eu perdido, indigno pecador\nResgatou-me e agora eu sirvo a Ele enfim\n\nE em Seu amor imenso, por mim, morreu na cruz\nE o perdão dos meus pecados outorgou\nAssim me regozijo, vivendo em Sua luz\nAleluia, Jesus Cristo me salvou\n\nPor este grande amigo, desejo aqui viver\nE com Ele sempre estar em comunhão\nServi-lo fielmente, seguindo Seu querer\nVou a Cristo consagrar meu coração\n\nSe o mundo me persegue, se tenho tentação\nCom Jesus em minha vida, vencerei\nE a cada dia Cristo conduz-me pela mão\nE na Sua graça sempre confiarei\n\nJá vem chegando o dia\nA Bíblia assim o diz\nEm que Cristo a este mundo voltará\nMomento mui alegre, que dia tão feliz\nSim, que dia esplendoroso, então, será!\n\nE assim, com Ele sempre, no céu habitarei\nJá liberto do pecado e da dor\nE lá, constantemente, Seu rosto então verei\nE estarei pra sempre junto ao salvador"
       },
       {
-        numero: 3,
+        numero: 27,
         titulo: "O Deus Eterno Reina",
         letra: "Insira aqui a letra completa do hino 3."
       },
       {
-        numero: 10,
+        numero: 28,
         titulo: "Louvamos-Te, ó Deus",
         letra: "Insira aqui a letra completa do hino 10."
       },
 
       {
-        numero: 56,
+        numero: 29,
         titulo: "Louvamos-Te, ó Deus",
         letra: "Insira aqui a letra completa do hino 10."
       }
@@ -422,6 +486,17 @@
     const btnVoltarBaixo = document.getElementById("btnVoltarBaixo");
     const btnFonteMenor = document.getElementById("btnFonteMenor");
     const btnFonteMaior = document.getElementById("btnFonteMaior");
+    const btnMenu = document.getElementById("btnMenu");
+    const menuOpcoes = document.getElementById("menuOpcoes");
+    const btnModoEscuro = document.getElementById("btnModoEscuro");
+
+    function aplicarTema(escuro) {
+      document.body.classList.toggle("modo-escuro", escuro);
+      btnModoEscuro.textContent = escuro ? "☀️ Modo claro" : "🌙 Modo escuro";
+      localStorage.setItem("temaHino", escuro ? "escuro" : "claro");
+    }
+
+    aplicarTema(localStorage.getItem("temaHino") === "escuro");
 
     let tamanhoFonte = Number(localStorage.getItem("fonteHino")) || 17;
     letraHino.style.fontSize = tamanhoFonte + "px";
@@ -452,6 +527,7 @@
     function voltarParaLista() {
       telaLeitor.style.display = "none";
       cabecalhoPrincipal.classList.remove("modo-leitor");
+      menuOpcoes.classList.remove("aberto");
       telaLista.style.display = "block";
       window.scrollTo(0, 0);
     }
@@ -500,6 +576,19 @@
     btnVoltarBaixo.addEventListener("click", voltarParaLista);
     btnFonteMenor.addEventListener("click", () => ajustarFonte(-2));
     btnFonteMaior.addEventListener("click", () => ajustarFonte(2));
+
+    btnMenu.addEventListener("click", (e) => {
+      e.stopPropagation();
+      menuOpcoes.classList.toggle("aberto");
+    });
+
+    btnModoEscuro.addEventListener("click", () => {
+      aplicarTema(!document.body.classList.contains("modo-escuro"));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!menuOpcoes.contains(e.target)) menuOpcoes.classList.remove("aberto");
+    });
 
     renderizarLista();
   </script>
