@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hinário Adventista</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f8;
+      color: #1f2933;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      background-color: #0b3c5d;
+      color: #ffffff;
+      padding: 18px;
+      border-radius: 10px;
+      text-align: center;
+      margin-bottom: 16px;
+      transition: padding 0.3s ease;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 32px;
+      transition: font-size 0.3s ease;
+    }
+
+    /* Lendo o hino: h1 50% menor */
+    header.modo-leitor {
+      padding: 10px 18px;
+    }
+
+    header.modo-leitor h1 {
+      font-size: 16px;
+    }
+
+    /* nome + logo lado a lado, só na tela inicial */
+    .titulo-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    #logoIasd {
+      height: 60px;
+      width: auto;
+      border-radius: 8px;
+      background-color: #ffffff;
+      padding: 3px;
+    }
+
+    /* lendo o hino a logo some, o canto é do botão Voltar */
+    header.modo-leitor #logoIasd {
+      display: none;
+    }
+
+    .busca-box {
+      margin-bottom: 16px;
+    }
+
+    .busca-box input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1px solid #cbd2d9;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .busca-box input:focus {
+      border-color: #0b3c5d;
+    }
+
+    .lista-hinos {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hino-item {
+      background-color: #ffffff;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #e4e7eb;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hino-item:hover {
+      background-color: #eaf2f8;
+    }
+
+    .hino-numero {
+      background-color: #0b3c5d;
+      color: #ffffff;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 6px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .leitor {
+      display: none;
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid #e4e7eb;
+    }
+
+    .leitor h2 {
+      color: #0b3c5d;
+      text-align: right;
+      margin-bottom: 14px;
+    }
+
+    .letra {
+      white-space: pre-line;
+      line-height: 1.7;
+      font-size: 17px;
+      margin-bottom: 18px;
+    }
+
+    .btn-voltar {
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* botão de cima: do lado do nome, só aparece lendo o hino */
+    #btnVoltarTopo {
+      display: none;
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background-color: #ffffff;
+      color: #0b3c5d;
+      padding: 7px 12px;
+      font-size: 14px;
+    }
+
+    header.modo-leitor #btnVoltarTopo {
+      display: block;
+    }
+
+    /* botões de fonte: lado esquerdo, só aparecem lendo o hino */
+    #controleFonte {
+      display: none;
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      gap: 6px;
+    }
+
+    header.modo-leitor #controleFonte {
+      display: flex;
+    }
+
+    .btn-fonte {
+      background-color: #ffffff;
+      color: #0b3c5d;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 7px 10px;
+      font-size: 14px;
+    }
+
+    .btn-fonte:active {
+      transform: scale(0.93);
+    }
+
+    /* botão de baixo: no fim da letra */
+    #btnVoltarBaixo {
+      background-color: #0b3c5d;
+      color: #ffffff;
+      padding: 10px 16px;
+      font-size: 15px;
+    }
+
+    .vazio {
+      text-align: center;
+      color: #616e7c;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header id="cabecalhoPrincipal">
+      <div id="controleFonte">
+        <button type="button" id="btnFonteMenor" class="btn-fonte">A-</button>
+        <button type="button" id="btnFonteMaior" class="btn-fonte">A+</button>
+      </div>
+      <div class="titulo-box">
+        <h1>Hinário Adventista</h1>
+        <img id="logoIasd" src="logo-iasd.jpg" alt="Logo IASD">
+      </div>
+      <button type="button" id="btnVoltarTopo" class="btn-voltar">Voltar</button>
+    </header>
+
+    <div id="telaLista">
+      <div class="busca-box">
+        <input
+          type="text"
+          id="campoBusca"
+          placeholder="Buscar por número ou nome do hino..."
+          autocomplete="off"
+        >
+      </div>
+      <ul id="listaHinos" class="lista-hinos"></ul>
+    </div>
+
+    <div id="telaLeitor" class="leitor">
+      <h2 id="tituloHino"></h2>
+      <div id="letraHino" class="letra"></div>
+      <button type="button" id="btnVoltarBaixo" class="btn-voltar">Voltar</button>
+    </div>
+  </div>
+
+  <script>
+    const hinos = [
+      {
+        numero: 1,
+        titulo: "Ó Mestre, o Mar Se Revolta",
+        letra: "Ó Mestre, o mar se revolta, as ondas nos dão pavor!\nO céu se reveste de trevas, não temos um salvador!\nNão se te dá que morramos? Podes assim dormir\nSe a cada momento nos vemos já prestes a submergir?\n\nAs ondas atendem ao meu mandar: Sossegai!\nQuer seja este revolto mar\nA ira dos homens, o gênio do mal\nTais águas não podem a naufragar\nQue leva o Senhor, Rei do céu e mar\nPois todos ouvem o meu mandar\nSossegai! Sossegai!\nConvosco estou para vos salvar\nSim, sossegai\n\nMestre, na minha tristeza estou quase a sucumbir\nA dor que perturba minh'alma, eu peço-Te, vem banir!\nDe ondas do mar que me encobrem, quem me fará sair?\nPereço sem Ti, ó meu Mestre! Vem logo, vem me acudir!\n\nAs ondas atendem ao meu mandar: Sossegai!\nQuer seja este revolto mar\nA ira dos homens, o gênio do mal\nTais águas não podem a nau tragar\nQue leva o Senhor, Rei do céu e mar\nPois todos ouvem o meu mandar\nSossegai! Sossegai!\nConvosco estou para vos salvar\nSim, sossegai\n\nMestre, chegou a bonança, em paz eis o céu e o mar!\nO meu coração goza calma que não poderá findar\nFica comigo, ó meu Mestre, dono da terra e céu\nE assim chegarei bem seguro ao porto, destino meu."
+      },
+      {
+        numero: 2,
+        titulo: "Achei Um Grande Amigo",
+        letra: "Achei um grande amigo\nJesus, o salvador\nContarei quão grandes coisas fez por mim\nEstando eu perdido, indigno pecador\nResgatou-me e agora eu sirvo a Ele enfim\n\nE em Seu amor imenso, por mim, morreu na cruz\nE o perdão dos meus pecados outorgou\nAssim me regozijo, vivendo em Sua luz\nAleluia, Jesus Cristo me salvou\n\nPor este grande amigo, desejo aqui viver\nE com Ele sempre estar em comunhão\nServi-lo fielmente, seguindo Seu querer\nVou a Cristo consagrar meu coração\n\nSe o mundo me persegue, se tenho tentação\nCom Jesus em minha vida, vencerei\nE a cada dia Cristo conduz-me pela mão\nE na Sua graça sempre confiarei\n\nJá vem chegando o dia\nA Bíblia assim o diz\nEm que Cristo a este mundo voltará\nMomento mui alegre, que dia tão feliz\nSim, que dia esplendoroso, então, será!\n\nE assim, com Ele sempre, no céu habitarei\nJá liberto do pecado e da dor\nE lá, constantemente, Seu rosto então verei\nE estarei pra sempre junto ao salvador"
+      },
+      {
+        numero: 3,
+        titulo: "O Deus Eterno Reina",
+        letra: "Insira aqui a letra completa do hino 3."
+      },
+      {
+        numero: 10,
+        titulo: "Louvamos-Te, ó Deus",
+        letra: "Insira aqui a letra completa do hino 10."
+      },
+      {
+        numero: 56,
+        titulo: "Louvamos-Te, ó Deus",
+        letra: "Insira aqui a letra completa do hino 10."
+      }
+    ];
+
+    const cabecalhoPrincipal = document.getElementById("cabecalhoPrincipal");
+    const campoBusca = document.getElementById("campoBusca");
+    const listaHinos = document.getElementById("listaHinos");
+    const telaLista = document.getElementById("telaLista");
+    const telaLeitor = document.getElementById("telaLeitor");
+    const tituloHino = document.getElementById("tituloHino");
+    const letraHino = document.getElementById("letraHino");
+    const btnVoltarTopo = document.getElementById("btnVoltarTopo");
+    const btnVoltarBaixo = document.getElementById("btnVoltarBaixo");
+    const btnFonteMenor = document.getElementById("btnFonteMenor");
+    const btnFonteMaior = document.getElementById("btnFonteMaior");
+
+    let tamanhoFonte = Number(localStorage.getItem("fonteHino")) || 17;
+    letraHino.style.fontSize = tamanhoFonte + "px";
+
+    function ajustarFonte(passo) {
+      tamanhoFonte = Math.max(13, Math.min(32, tamanhoFonte + passo));
+      letraHino.style.fontSize = tamanhoFonte + "px";
+      localStorage.setItem("fonteHino", tamanhoFonte);
+    }
+
+    function normalizar(texto) {
+      return texto
+        .toString()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function abrirHino(hino) {
+      tituloHino.textContent = hino.titulo;
+      letraHino.textContent = hino.letra;
+      cabecalhoPrincipal.classList.add("modo-leitor");
+      telaLista.style.display = "none";
+      telaLeitor.style.display = "block";
+      window.scrollTo(0, 0);
+    }
+
+    function voltarParaLista() {
+      telaLeitor.style.display = "none";
+      cabecalhoPrincipal.classList.remove("modo-leitor");
+      telaLista.style.display = "block";
+      window.scrollTo(0, 0);
+    }
+
+    function renderizarLista(filtro = "") {
+      const termo = normalizar(filtro.trim());
+      listaHinos.innerHTML = "";
+
+      const filtrados = hinos.filter((hino) => {
+        const numTexto = String(hino.numero);
+        const tituloNorm = normalizar(hino.titulo);
+        return numTexto.includes(termo) || tituloNorm.includes(termo);
+      });
+
+      if (filtrados.length === 0) {
+        const vazio = document.createElement("li");
+        vazio.className = "vazio";
+        vazio.textContent = "Nenhum hino encontrado.";
+        listaHinos.appendChild(vazio);
+        return;
+      }
+
+      filtrados.forEach((hino) => {
+        const item = document.createElement("li");
+        item.className = "hino-item";
+
+        const badge = document.createElement("span");
+        badge.className = "hino-numero";
+        badge.textContent = hino.numero;
+
+        const nome = document.createElement("span");
+        nome.textContent = hino.titulo;
+
+        item.appendChild(badge);
+        item.appendChild(nome);
+        item.addEventListener("click", () => abrirHino(hino));
+        listaHinos.appendChild(item);
+      });
+    }
+
+    campoBusca.addEventListener("input", (e) => {
+      renderizarLista(e.target.value);
+    });
+
+    btnVoltarTopo.addEventListener("click", voltarParaLista);
+    btnVoltarBaixo.addEventListener("click", voltarParaLista);
+    btnFonteMenor.addEventListener("click", () => ajustarFonte(-2));
+    btnFonteMaior.addEventListener("click", () => ajustarFonte(2));
+
+    renderizarLista();
+  </script>
+</body>
+</html>
