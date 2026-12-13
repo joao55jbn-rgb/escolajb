@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visualizador de PDFs</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    padding: 16px;
+  }
+  h1 { font-size: 20px; text-align: center; margin-bottom: 12px; }
+
+  /* faixinha horizontal dos botões (mais alta) */
+  .caixa-botoes {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto 12px;
+    border: 2px solid #34a853;
+    border-radius: 12px;
+    background: #fff;
+    padding: 14px 10px;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 10px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .caixa-botoes::-webkit-scrollbar { display: none; }
+  .caixa-botoes button {
+    flex: 0 0 auto;
+    padding: 14px 22px;
+    border: none;
+    border-radius: 26px;
+    background: #e8f0fe;
+    color: #1a73e8;
+    font-size: 16px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .caixa-botoes button.ativo { background: #1a73e8; color: #fff; }
+
+  /* caixa do PDF */
+  .caixa-pdf {
+    width: 100%;
+    max-width: 800px;
+    height: 60vh;
+    margin: 0 auto;
+    border: 2px solid #1a73e8;
+    border-radius: 12px;
+    overflow-y: auto;
+    background: #555;
+    padding: 8px;
+  }
+  .caixa-pdf canvas {
+    display: block;
+    width: 100%;
+    margin-bottom: 8px;
+    background: #fff;
+  }
+  .caixa-pdf.expandida {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+    z-index: 999;
+    padding-bottom: 80px;
+  }
+
+  /* botões embaixo do PDF, só com desenhos */
+  .acoes {
+    width: 100%;
+    max-width: 800px;
+    margin: 12px auto 0;
+    display: flex;
+    gap: 8px;
+  }
+  .acoes button, .acoes a {
+    flex: 1;
+    padding: 14px 4px;
+    border: none;
+    border-radius: 8px;
+    background: #1a73e8;
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .acoes svg {
+    width: 30px;
+    height: 30px;
+    display: block;
+    margin: 0 auto;
+  }
+  #btnImprimir { background: #f29900; }
+  /* em tela cheia, o Imprimir flutua embaixo no meio */
+  body.expandido #btnImprimir {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    flex: none;
+    padding: 14px 34px;
+    border-radius: 26px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.4);
+  }
+  .acoes a { background: #34a853; }
+
+  #btnFechar {
+    display: none;
+    position: fixed;
+    top: 12px; right: 12px;
+    z-index: 1000;
+    width: 44px; height: 44px;
+    border: none; border-radius: 50%;
+    background: rgba(0,0,0,.6);
+    color: #fff; font-size: 20px;
+    cursor: pointer;
+  }
+
+  /* impressão: folha A4 sem margem, página colada no topo, sem folha em branco */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  @media print {
+    body { padding: 0; background: #fff; }
+    body > *:not(#caixaPdf) { display: none !important; }
+    #caixaPdf {
+      position: static !important;
+      width: 100%;
+      max-width: none;
+      height: auto;
+      overflow: visible;
+      border: none;
+      border-radius: 0;
+      background: #fff;
+      padding: 0;
+    }
+    #caixaPdf canvas {
+      display: block;
+      width: 210mm;
+      height: 296mm;
+      object-fit: contain;
+      object-position: top center;
+      margin: 0;
+      page-break-after: always;
+      page-break-inside: avoid;
+    }
+    #caixaPdf canvas:last-child { page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+  <h1>Meus Documentos</h1>
+
+  <div class="caixa-botoes" id="caixaBotoes"></div>
+
+  <div class="caixa-pdf" id="caixaPdf"></div>
+
+  <div class="acoes">
+    <button onclick="expandir()" aria-label="Tela cheia" title="Tela cheia">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3"/>
+        <path d="M16 3h3a2 2 0 0 1 2 2v3"/>
+        <path d="M8 21H5a2 2 0 0 1-2-2v-3"/>
+        <path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+      </svg>
+    </button>
+    <button id="btnImprimir" onclick="window.print()" aria-label="Imprimir" title="Imprimir">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9V3h12v6"/>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+        <rect x="6" y="14" width="12" height="8"/>
+      </svg>
+    </button>
+    <a id="btnBaixar" href="#" download aria-label="Baixar PDF" title="Baixar PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12"/>
+        <path d="m7 11 5 5 5-5"/>
+        <path d="M4 21h16"/>
+      </svg>
+    </a>
+  </div>
+
+  <button id="btnFechar" onclick="reduzir()">✕</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  // ===== AQUI tu coloca teus PDFs =====
+  const listaPdfs = [
+    { nome: 'Documento 5', arquivo: 'doc5.PDF' },
+    { nome: 'Documento 6', arquivo: 'doc6.PDF' },
+    { nome: 'Documento 7', arquivo: 'doc7.PDF' },
+    { nome: 'Documento 8', arquivo: 'doc8.PDF' },
+    { nome: 'Documento 9', arquivo: 'doc9.PDF' },
+    { nome: 'Documento 10', arquivo: 'doc10.PDF' },
+  ];
+  // ====================================
+
+  const caixa = document.getElementById('caixaPdf');
+  const caixaBotoes = document.getElementById('caixaBotoes');
+  const btnBaixar = document.getElementById('btnBaixar');
+  let pdfDoc = null;
+  let desenhoAtual = 0;
+
+  listaPdfs.forEach((item, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = item.nome;
+    btn.onclick = () => abrirPdf(item.arquivo, btn);
+    caixaBotoes.appendChild(btn);
+    if (i === 0) abrirPdf(item.arquivo, btn);
+  });
+
+  async function abrirPdf(arquivo, btnClicado) {
+    caixaBotoes.querySelectorAll('button').forEach(b => b.classList.remove('ativo'));
+    btnClicado.classList.add('ativo');
+    btnClicado.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    btnBaixar.href = arquivo;
+    caixa.innerHTML = '<p style="color:#fff;text-align:center;padding:20px;">Carregando...</p>';
+    try {
+      pdfDoc = await pdfjsLib.getDocument(arquivo).promise;
+      await desenhar();
+      caixa.scrollTop = 0;
+    } catch (e) {
+      caixa.innerHTML = '<p style="color:#fff;text-align:center;padding:20px;">Não achei o arquivo ' + arquivo + '</p>';
+    }
+  }
+
+  async function desenhar() {
+    if (!pdfDoc) return;
+    const meuDesenho = ++desenhoAtual;
+    caixa.innerHTML = '';
+    const largura = caixa.clientWidth - 16;
+    for (let n = 1; n <= pdfDoc.numPages; n++) {
+      if (meuDesenho !== desenhoAtual) return;
+      const pagina = await pdfDoc.getPage(n);
+      const base = pagina.getViewport({ scale: 1 });
+      const escala = (largura / base.width) * 2;
+      const vp = pagina.getViewport({ scale: escala });
+      const canvas = document.createElement('canvas');
+      canvas.width = vp.width;
+      canvas.height = vp.height;
+      caixa.appendChild(canvas);
+      await pagina.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+    }
+  }
+
+  function expandir() {
+    caixa.classList.add('expandida');
+    document.body.classList.add('expandido');
+    document.getElementById('btnFechar').style.display = 'block';
+    desenhar();
+  }
+  function reduzir() {
+    caixa.classList.remove('expandida');
+    document.body.classList.remove('expandido');
+    document.getElementById('btnFechar').style.display = 'none';
+    desenhar();
+  }
+</script>
+
+</body>
+</html>
