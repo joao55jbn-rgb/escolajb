@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="AprovaJá">
+<meta name="apple-mobile-web-app-title" content="MaisUm">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,Arial,sans-serif}
   body{background:#ffffff;color:#1e293b}
@@ -79,10 +79,19 @@
   .frac{display: inline-flex;flex-direction: column;vertical-align: middle;text-align: center;line-height: 1.1;font-size: 0.85em;margin: 0 2px;}
   .frac .num{border-bottom: 1.5px solid #1e293b;padding: 0 4px;}
   .frac .den{padding: 0 4px;}
+    /* ===== BOTÃO ANOTAÇÕES ===== */
+  .btn-anotacoes{display:flex;align-items:center;gap:1rem;width:100%;text-decoration:none;background:linear-gradient(135deg,#172554 0%,#1e3a8a 55%,#16a34a 130%);border:none;border-radius:16px;padding:1.1rem 1.2rem;margin-bottom:1.2rem;box-shadow:0 10px 25px rgba(23,37,84,.25);cursor:pointer;transition:.2s}
+  .btn-anotacoes:active{transform:scale(.98)}
+  .btn-anotacoes .icone{font-size:2rem;background:rgba(255,255,255,.15);width:56px;height:56px;min-width:56px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+  .btn-anotacoes .texto{flex:1;text-align:left}
+  .btn-anotacoes .titulo{display:block;color:#fff;font-size:1.25rem;font-weight:800;letter-spacing:.3px}
+  .btn-anotacoes .sub{display:block;color:#cbd5e1;font-size:.85rem;margin-top:.15rem;line-height:1.35}
+  .btn-anotacoes .seta{color:#fff;font-size:1.6rem;font-weight:800}
+  @media (max-width:600px){.btn-anotacoes{margin-left:.8rem;margin-right:.8rem;width:calc(100% - 1.6rem)}}
 </style>
 </head>
 <body>
-<header style="display: none";><h1>🎓 AprovaJá - Área do Aluno</h1><p id="headerSub">Entre para ver seu conteúdo</p></header>
+<header style="display: none";><h1>🎓 MaisUm - Área do Aluno</h1><p id="headerSub">Entre para ver seu conteúdo</p></header>
 <div class="cont7"><img src="apst46.jpg" alt="" width="30%"></div>
 <div id="overlayMenu" class="overlay-menu" onclick="fecharMenuCursos()"></div>
 <div id="sidebarCursos" class="sidebar-cursos">
@@ -130,6 +139,16 @@
         <p id="textoProgresso" style="font-size:.85rem;font-weight:700">Progresso: 0% concluído</p>
       </div>
     </div>
+    
+    <a class="btn-anotacoes" href="anotacoes.html" onclick="return abrirAnotacoes(event)">
+      <span class="icone">📓</span>
+      <span class="texto">
+        <span class="titulo">Anotações</span>
+        <span class="sub">Meu caderno de estudos: cola os trechos importantes e revisa todo dia</span>
+      </span>
+      <span class="seta">›</span>
+    </a>    
+    
     <div id="listaModulos"></div>
     <div class="card" style="text-align:center;border-color:#fde68a"><p>😤 Teve algum problema? Reclama aqui que a gente resolve</p><br><button class="btn btn-reclamacao" onclick="fazerReclamacao()">⚠️ Fazer uma Reclamação</button></div>
   </div>
@@ -147,7 +166,7 @@
 </main>
 <div id="modal-instalar-android" onclick="if(event.target.id==='modal-instalar-android') this.style.display='none'">
   <div>
-    <h3 style="margin:0 0 5px">📲 Instalar o AprovaJá</h3>
+    <h3 style="margin:0 0 5px">📲 Instalar o MaisUm</h3>
     <p style="color:#64748b;font-size:14px;margin:0 0 10px">Instala igual um app pra entrar mais rápido:</p>
     <div class="passo-instalar"><b>1.</b> Toque nos <b>3 pontinhos ⋮</b> lá em cima no Chrome</div>
     <div class="passo-instalar"><b>2.</b> Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></div>
@@ -190,6 +209,8 @@ function desconectarPorOutroAparelho(){
   jaDesconectou = true;
   if(cancelarVigiaSessao) cancelarVigiaSessao();
   localStorage.removeItem('sessao_aprovaja');
+  localStorage.removeItem('sessao_anotacoes');
+  localStorage.removeItem('curso_atual_aprovaja');
   alert('⚠️ Sua conta foi acessada em outro aparelho.\n\nVocê foi desconectado deste aparelho. Só é permitido 1 aparelho por vez.');
   location.reload();
 }
@@ -345,6 +366,9 @@ function renderizarBotoesCursos(){
 function atualizarLabelCurso(){
   const el = document.getElementById('cursoAtualLabel');
   if(el) el.innerText = filtroProdutoAtual==="Todos" ? "Todos os cursos" : filtroProdutoAtual;
+  if(filtroProdutoAtual && filtroProdutoAtual !== "Todos"){
+    localStorage.setItem('curso_atual_aprovaja', filtroProdutoAtual);
+  }
 }
 window.selecionarProduto = function(p){ filtroProdutoAtual=p; renderizarModulos(); atualizarLabelCurso(); }
 window.fazerReclamacao = function(){
@@ -518,7 +542,7 @@ function atualizarProgresso(){
   document.getElementById('barraProgresso').style.width = pct+'%';
   document.getElementById('textoProgresso').innerText = `Progresso: ${pct}% concluído (${feitos} de ${total} aulas)` + (filtroProdutoAtual!=="Todos" ? ` • ${filtroProdutoAtual}` : '');
 }
-window.sair = function(){ if(cancelarVigiaSessao) cancelarVigiaSessao(); localStorage.removeItem('sessao_aprovaja'); location.reload(); }
+window.sair = function(){ if(cancelarVigiaSessao) cancelarVigiaSessao(); localStorage.removeItem('sessao_aprovaja'); localStorage.removeItem('sessao_anotacoes'); localStorage.removeItem('curso_atual_aprovaja'); location.reload(); }
 const sessaoSalva = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null');
 if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){
   (async () => {
@@ -541,6 +565,40 @@ if(sessaoSalva && sessaoSalva.usuario && sessaoSalva.token_aparelho){
     }catch(e){ mostrarConteudo(sessaoSalva); }
   })();
 }
+</script>
+<script>
+  // ===== BOTÃO ANOTAÇÕES: ENTREGA O LOGIN JÁ FEITO PRO CADERNO =====
+  window.abrirAnotacoes = function(ev){
+    ev.preventDefault();
+    var bruto = localStorage.getItem('sessao_aprovaja');
+    if(!bruto){ alert('🔐 Entra na Área do Aluno primeiro, com seu e-mail e senha.'); return false; }
+    var s;
+    try{ s = JSON.parse(bruto); }catch(e){ alert('🔐 Entra na Área do Aluno primeiro, com seu e-mail e senha.'); return false; }
+    if(!s.usuario || !s.id || !s.token_aparelho){
+      alert('🔐 Sua sessão expirou. Sai e entra de novo na Área do Aluno.');
+      return false;
+    }
+    var curso = document.getElementById('cursoAtualLabel').innerText.trim();
+    if(curso === 'Todos os cursos' || curso === 'Todos' || !curso){
+      alert('📓 Escolhe um curso primeiro em Meus Cursos.\n\nO caderno é separado por curso: anotação de Vigia fica só em Vigia, anotação de Agente Administrativo fica só em Agente Administrativo.');
+      return false;
+    }
+    var pacote = {
+      usuario: s.usuario,
+      id: s.id,
+      token_aparelho: s.token_aparelho,
+      produtos: s.produtos || [],
+      produto: s.produto || '',
+      produto2: s.produto2 || '',
+      ultimoProduto: curso
+    };
+    localStorage.setItem('sessao_anotacoes', JSON.stringify(pacote));
+    localStorage.setItem('curso_atual_aprovaja', curso);
+    var codigo = btoa(unescape(encodeURIComponent(JSON.stringify(pacote))))
+      .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    location.href = 'anotacoes.html?s=' + codigo + '&c=' + encodeURIComponent(curso);
+    return false;
+  };
 </script>
 </body>
 </html>

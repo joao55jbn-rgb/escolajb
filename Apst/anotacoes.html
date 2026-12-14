@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anotações - MaisUm</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MaisUm">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,Arial,sans-serif}
+  body{background:#ffffff;color:#1e293b}
+  .container{max-width:800px;margin:0 auto;padding:1.5rem 1.2rem}
+  .cont7{display:flex;justify-content:center;background:white}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:1.5rem;box-shadow:0 10px 25px rgba(0,0,0,.05);margin-bottom:1.2rem}
+  .hidden{display:none!important}
+  .btn{width:100%;background:#16a34a;color:#fff;border:none;padding:.95rem;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer}
+  .btn-outline{background:#f1f5f9;color:#334155}
+  .btn:active{transform:scale(.98)}
+  .cabecalho{background:linear-gradient(135deg,#172554 0%,#1e3a8a 55%,#16a34a 130%);border-radius:16px;padding:1.3rem 1.2rem;margin-bottom:1rem;box-shadow:0 10px 25px rgba(23,37,84,.25);display:flex;align-items:center;gap:1rem}
+  .cabecalho .icone{font-size:2rem;background:rgba(255,255,255,.15);width:56px;height:56px;min-width:56px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+  .cabecalho h1{color:#fff;font-size:1.35rem;line-height:1.15}
+  .cabecalho p{color:#cbd5e1;font-size:.85rem;margin-top:.2rem;word-break:break-all}
+  .curso-travado{display:inline-block;background:rgba(255,255,255,.18);color:#fff;font-weight:800;font-size:.82rem;padding:.3rem .7rem;border-radius:20px;margin-top:.45rem}
+  .cargos-titulo{font-size:.85rem;font-weight:800;color:#172554;margin-bottom:.5rem}
+  .cargos{display:flex;gap:.5rem;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin-bottom:1rem;padding:.2rem .1rem .6rem;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .cargos::-webkit-scrollbar{height:6px}
+  .cargos::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:20px}
+  .btn-cargo{flex:0 0 auto;width:165px;background:#f8fafc;border:1px solid #e2e8f0;color:#172554;padding:.85rem .7rem;border-radius:12px;font-weight:800;cursor:pointer;font-size:.95rem;scroll-snap-align:start}
+  .btn-cargo span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn-cargo:active{transform:scale(.97)}
+  .btn-cargo.ativo{background:#172554;color:#fff;border-color:#172554;box-shadow:0 6px 16px rgba(23,37,84,.25)}
+  .btn-cargo small{display:block;font-weight:600;font-size:.75rem;margin-top:.2rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn-cargo.ativo small{color:#bbf7d0}
+  .ferramentas{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem}
+  .btn-ferramenta{flex:1;min-width:100px;border:none;padding:.75rem .6rem;border-radius:10px;font-weight:800;cursor:pointer;font-size:.9rem}
+  .btn-ferramenta:active{transform:scale(.96)}
+  .btn-colar{background:#172554;color:#fff}
+  .btn-copiar{background:#f1f5f9;color:#334155;border:1px solid #e2e8f0}
+  .btn-baixar{background:#f1f5f9;color:#334155;border:1px solid #e2e8f0}
+  .zoom{display:flex;gap:.4rem}
+  .btn-zoom{background:#fff;border:1px solid #cbd5e1;color:#172554;padding:.75rem .8rem;border-radius:10px;font-weight:800;cursor:pointer;font-size:.95rem;min-width:48px}
+  .btn-zoom:active{transform:scale(.96)}
+  #campoAnotacoes{width:100%;min-height:55vh;padding:1rem 1rem 1rem 1.2rem;border:1px solid #cbd5e1;border-left:4px solid #16a34a;border-radius:12px;font-size:16px;line-height:1.7;color:#1e293b;background:repeating-linear-gradient(#fff,#fff 26px,#f1f5f9 27px);resize:vertical;outline:none}
+  #campoAnotacoes:focus{border-color:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.15)}
+  #campoAnotacoes:disabled{background:#f8fafc;color:#94a3b8}
+  .rodape{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin-top:.6rem;flex-wrap:wrap}
+  #status{font-size:.85rem;font-weight:700;color:#16a34a}
+  #contador{font-size:.8rem;color:#94a3b8}
+  .dica{color:#64748b;font-size:.85rem;line-height:1.5;margin-bottom:.8rem}
+  .bloqueio{text-align:center;padding:2.5rem 1.5rem}
+  .bloqueio .cadeado{font-size:3.5rem}
+  .bloqueio h2{color:#172554;margin:.8rem 0 .4rem}
+  .bloqueio p{color:#64748b;font-size:.95rem;line-height:1.5;margin-bottom:1.2rem;white-space:pre-line}
+  @media (max-width:600px){
+    .container{max-width:100%;width:100%;padding:.8rem}
+    .card{padding:1rem}
+    #campoAnotacoes{min-height:58vh}
+  }
+</style>
+</head>
+<body>
+<div class="cont7"><img src="apst46.jpg" alt="" width="30%"></div>
+<main class="container">
+
+  <div id="telaVerificando" class="card bloqueio">
+    <div class="cadeado">⏳</div>
+    <h2>Abrindo seu caderno...</h2>
+    <p>Conferindo seu login e seu curso, só um instante.</p>
+  </div>
+
+  <div id="telaBloqueio" class="card bloqueio hidden">
+    <div class="cadeado">🔐</div>
+    <h2>Caderno protegido</h2>
+    <p id="msgBloqueio">Volta pra Área do Aluno, entra com seu e-mail e senha, escolhe o curso e aperta Anotações de lá.</p>
+    <button class="btn" onclick="voltarParaAulas()">← Voltar para as aulas</button>
+  </div>
+
+  <div id="telaCaderno" class="hidden">
+    <div class="cabecalho">
+      <span class="icone">📓</span>
+      <div>
+        <h1>Meu Caderno de Anotações</h1>
+        <p id="emailAluno">-</p>
+        <span class="curso-travado" id="cursoTravado">-</span>
+      </div>
+    </div>
+
+    <p class="cargos-titulo">🎓 Teus cargos: arrasta pro lado e clica num cargo, a anotação vai pra área dele 👉</p>
+    <div class="cargos" id="listaCargos"></div>
+
+    <div class="card">
+      <p class="dica" id="dicaCaderno">Copiou um trecho interessante da aula? Cola aqui. Salva sozinho no seu login, não precisa apertar nada.</p>
+
+      <div class="ferramentas">
+        <button class="btn-ferramenta btn-colar" onclick="colarNoCaderno()">📋 Colar</button>
+        <button class="btn-ferramenta btn-copiar" onclick="copiarCaderno()">📄 Copiar tudo</button>
+        <button class="btn-ferramenta btn-baixar" onclick="baixarCaderno()">⬇️ Baixar</button>
+        <div class="zoom">
+          <button class="btn-zoom" onclick="ajustarLetra(-1)" title="Diminuir letra">A-</button>
+          <button class="btn-zoom" onclick="ajustarLetra(1)" title="Aumentar letra">A+</button>
+        </div>
+      </div>
+
+      <textarea id="campoAnotacoes" placeholder="Carregando seu caderno..." disabled></textarea>
+
+      <div class="rodape">
+        <span id="status">Carregando...</span>
+        <span id="contador">0 caracteres</span>
+      </div>
+    </div>
+
+    <button class="btn btn-outline" id="btnVoltar" onclick="voltarParaAulas()">← Voltar para as aulas</button>
+  </div>
+
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = { apiKey: "AIzaSyOD3G6fQcsaBmzQUXjJYwFD19pvDHkGg", authDomain: "sistemajb-851ed.firebaseapp.com", projectId: "sistemajb-851ed", storageBucket: "sistemajb-851ed.firebasestorage.app", messagingSenderId: "451561597613", appId: "1:451561597613:web:10fbda857bd9c2ab33b424", measurementId: "G-9Q7883MJQT" };
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const campo = document.getElementById('campoAnotacoes');
+let sessao = null;
+let cursoAtual = null;
+let ultimoCargoAnotado = null;
+let cargosComprados = [];
+let cadernoCarregado = false;
+let timerSalvar = null;
+let tamanhoLetra = parseInt(localStorage.getItem('letra_caderno') || '16');
+
+function mostrar(id){
+  ['telaVerificando','telaBloqueio','telaCaderno'].forEach(t => {
+    document.getElementById(t).classList.toggle('hidden', t !== id);
+  });
+}
+function bloquear(mensagem){
+  if(mensagem) document.getElementById('msgBloqueio').innerText = mensagem;
+  mostrar('telaBloqueio');
+}
+
+// ===== ÚLTIMO CARGO ANOTADO: É PRA ELE QUE O VOLTAR TEM QUE CAIR =====
+function registrarUltimoCargo(cargo){
+  if(!cargo) return;
+  ultimoCargoAnotado = cargo;
+  sessionStorage.setItem('curso_anotacoes_aberto', cargo);
+  localStorage.setItem('curso_atual_aprovaja', cargo);
+  localStorage.setItem('ultimo_cargo_anotado', cargo);
+  try{
+    const s = JSON.parse(localStorage.getItem('sessao_aprovaja') || 'null');
+    if(s){ s.ultimoProduto = cargo; localStorage.setItem('sessao_aprovaja', JSON.stringify(s)); }
+  }catch(e){}
+  try{
+    const s2 = JSON.parse(localStorage.getItem('sessao_anotacoes') || 'null');
+    if(s2){ s2.ultimoProduto = cargo; localStorage.setItem('sessao_anotacoes', JSON.stringify(s2)); }
+  }catch(e){}
+  const btn = document.getElementById('btnVoltar');
+  if(btn) btn.innerText = '← Voltar para as aulas de ' + cargo;
+}
+window.voltarParaAulas = async function(){
+  const cargo = ultimoCargoAnotado || cursoAtual || localStorage.getItem('ultimo_cargo_anotado') || localStorage.getItem('curso_atual_aprovaja');
+  if(cargo) registrarUltimoCargo(cargo);
+  if(timerSalvar){ clearTimeout(timerSalvar); timerSalvar = null; }
+  if(cadernoCarregado && cursoAtual){
+    localStorage.setItem(chaveLocalCaderno(cursoAtual), campo.value);
+    try{ await salvarAgora(cursoAtual, campo.value); }catch(e){}
+  }
+  let destino = 'index.html';
+  if(document.referrer && document.referrer.includes(location.host)){
+    try{ destino = new URL(document.referrer).pathname; }catch(e){}
+  }
+  if(cargo) destino += '?curso=' + encodeURIComponent(cargo);
+  location.href = destino;
+};
+function atualizarRodape(status, cor){
+  const elStatus = document.getElementById('status');
+  const elContador = document.getElementById('contador');
+  if(elStatus){ elStatus.innerText = status; elStatus.style.color = cor || '#16a34a'; }
+  if(elContador) elContador.innerText = campo.value.length.toLocaleString('pt-BR') + ' caracteres';
+}
+function aplicarLetra(){
+  tamanhoLetra = Math.min(24, Math.max(14, tamanhoLetra));
+  campo.style.fontSize = tamanhoLetra + 'px';
+  localStorage.setItem('letra_caderno', String(tamanhoLetra));
+}
+window.ajustarLetra = function(delta){ tamanhoLetra += delta; aplicarLetra(); };
+aplicarLetra();
+
+function slugCurso(nome){
+  return String(nome || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase().trim()
+    .replace(/[^a-z0-9]+/g,'-')
+    .replace(/^-+|-+$/g,'') || 'curso';
+}
+function idDocumentoCaderno(curso){
+  return sessao.id + '__' + slugCurso(curso || cursoAtual);
+}
+function chaveLocalCaderno(curso){
+  return 'caderno_' + sessao.usuario + '_' + slugCurso(curso || cursoAtual);
+}
+function getProdutos(obj){
+  let lista = [];
+  if(!obj) return lista;
+  if(Array.isArray(obj.produtos)) lista.push(...obj.produtos);
+  if(Array.isArray(obj.produto)) lista.push(...obj.produto);
+  else if(typeof obj.produto === 'string' && obj.produto.trim()) lista.push(...obj.produto.split(',').map(s=>s.trim()).filter(Boolean));
+  if(obj.produto2) lista.push(...String(obj.produto2).split(',').map(s=>s.trim()).filter(Boolean));
+  return [...new Set(lista.map(s=>String(s).trim()).filter(Boolean))];
+}
+function normalizarEmail(s){ return String(s ?? "").trim().toLowerCase(); }
+
+function lerSessaoDoBotao(){
+  const params = new URLSearchParams(location.search || location.hash.replace(/^#/, ''));
+  const codigo = params.get('s');
+  const curso = params.get('c');
+  if(!codigo) return null;
+  try{
+    let b64 = codigo.replace(/-/g,'+').replace(/_/g,'/');
+    while(b64.length % 4) b64 += '=';
+    const s = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    if(s && s.usuario && s.id && s.token_aparelho){
+      sessionStorage.setItem('sessao_anotacoes_aberta', JSON.stringify(s));
+      if(curso) sessionStorage.setItem('curso_anotacoes_aberto', curso);
+      history.replaceState(null, '', location.pathname);
+      return s;
+    }
+  }catch(e){ console.log('Sessão do botão inválida:', e.message); }
+  return null;
+}
+function lerSessao(){
+  const doBotao = lerSessaoDoBotao();
+  if(doBotao) return doBotao;
+  try{
+    const s = JSON.parse(sessionStorage.getItem('sessao_anotacoes_aberta') || 'null');
+    if(s && s.usuario && s.id && s.token_aparelho) return s;
+  }catch(e){}
+  return null;
+}
+function definirCurso(cursosComprados){
+  const cursoDaTela = sessionStorage.getItem('curso_anotacoes_aberto') || localStorage.getItem('curso_atual_aprovaja');
+  if(cursoDaTela && cursoDaTela !== 'Todos' && cursoDaTela !== 'Todos os cursos'){
+    if(!cursosComprados.length) return cursoDaTela;
+    const achado = cursosComprados.find(c => slugCurso(c) === slugCurso(cursoDaTela));
+    if(achado) return achado;
+  }
+  return cursosComprados.length ? cursosComprados[0] : null;
+}
+
+async function validarLoginEabrir(){
+  sessao = lerSessao();
+  if(!sessao){
+    bloquear('Volta pra Área do Aluno, entra com seu e-mail e senha, escolhe o curso em Meus Cursos e aperta Anotações de lá.\n\nO caderno só abre já logado, direto do botão. Por aqui não tem login.');
+    return;
+  }
+  try{
+    const snapAluno = await getDoc(doc(db, "alunos_aprovaja", sessao.id));
+    if(!snapAluno.exists()){
+      bloquear('Sua conta não foi encontrada.\n\nVolta pra Área do Aluno e entra de novo com seu e-mail e senha.');
+      return;
+    }
+    const dados = snapAluno.data();
+    const emailBanco = normalizarEmail(dados.usuario || dados.email || '');
+    if(emailBanco && emailBanco !== normalizarEmail(sessao.usuario)){
+      bloquear('Login não confere.\n\nVolta pra Área do Aluno e entra de novo com seu e-mail e senha.');
+      return;
+    }
+    if(dados.sessao_ativa && dados.sessao_ativa !== sessao.token_aparelho){
+      bloquear('⚠️ Sua conta foi acessada em outro aparelho. Só é permitido 1 aparelho por vez.\n\nVolta pra Área do Aluno e entra de novo neste aparelho.');
+      return;
+    }
+    cargosComprados = [...new Set([...getProdutos(sessao), ...getProdutos(dados)])];
+    cursoAtual = definirCurso(cargosComprados);
+    if(!cursoAtual){
+      bloquear('📓 Nenhum cargo encontrado na tua compra.\n\nVolta pra Área do Aluno e confere em Meus Cursos.');
+      return;
+    }
+    onSnapshot(doc(db, "alunos_aprovaja", sessao.id), (snap) => {
+      if(!snap.exists()) return;
+      const token = snap.data().sessao_ativa;
+      if(token && token !== sessao.token_aparelho){
+        campo.disabled = true;
+        sessionStorage.removeItem('sessao_anotacoes_aberta');
+        bloquear('⚠️ Sua conta foi acessada em outro aparelho. Você foi desconectado deste aparelho. Só é permitido 1 aparelho por vez.');
+      }
+    });
+  }catch(e){
+    console.log('Sem internet pra conferir login:', e.message);
+    cargosComprados = getProdutos(sessao);
+    cursoAtual = definirCurso(cargosComprados);
+    if(!cursoAtual){
+      bloquear('📓 Escolhe um curso primeiro em Meus Cursos, lá nas aulas, e aperta Anotações de lá.');
+      return;
+    }
+  }
+  abrirCaderno();
+}
+
+function renderizarCargos(){
+  const box = document.getElementById('listaCargos');
+  box.innerHTML = '';
+  cargosComprados.forEach(cargo => {
+    const b = document.createElement('button');
+    b.className = 'btn-cargo' + (slugCurso(cargo) === slugCurso(cursoAtual) ? ' ativo' : '');
+    b.title = cargo;
+    const nome = document.createElement('span');
+    nome.textContent = '🎓 ' + cargo;
+    const sub = document.createElement('small');
+    sub.textContent = slugCurso(cargo) === slugCurso(cursoAtual) ? '✅ Anotando aqui agora' : 'Clica pra anotar aqui';
+    b.appendChild(nome);
+    b.appendChild(sub);
+    b.onclick = () => trocarCargo(cargo);
+    box.appendChild(b);
+  });
+  // Rola a fileira até o cargo ativo ficar no centro, sem rolar a página
+  const ativo = box.querySelector('.btn-cargo.ativo');
+  if(ativo){
+    requestAnimationFrame(() => {
+      box.scrollTo({left: ativo.offsetLeft - (box.clientWidth / 2) + (ativo.clientWidth / 2), behavior:'smooth'});
+    });
+  }
+}
+async function trocarCargo(novoCargo){
+  if(slugCurso(novoCargo) === slugCurso(cursoAtual)) return;
+  if(timerSalvar){ clearTimeout(timerSalvar); timerSalvar = null; }
+  if(cadernoCarregado){
+    localStorage.setItem(chaveLocalCaderno(cursoAtual), campo.value);
+    await salvarAgora(cursoAtual, campo.value);
+  }
+  cursoAtual = novoCargo;
+  registrarUltimoCargo(cursoAtual);
+  abrirCaderno();
+}
+
+function abrirCaderno(){
+  registrarUltimoCargo(cursoAtual);
+  document.getElementById('emailAluno').innerText = sessao.usuario;
+  document.getElementById('cursoTravado').innerText = '🎓 ' + cursoAtual;
+  document.getElementById('dicaCaderno').innerHTML =
+    'Este caderno é <b>só de ' + cursoAtual + '</b>. O que tu anotar aqui fica salvo só neste cargo e não aparece nos outros. Pra anotar em outro cargo, arrasta os botões aqui em cima e clica nele. Ao voltar, tu cai nas aulas de <b>' + cursoAtual + '</b>.';
+  renderizarCargos();
+  mostrar('telaCaderno');
+  carregarCaderno();
+}
+
+async function carregarCaderno(){
+  cadernoCarregado = false;
+  campo.disabled = true;
+  campo.value = '';
+  atualizarRodape('Carregando caderno de ' + cursoAtual + '...', '#64748b');
+  let texto = localStorage.getItem(chaveLocalCaderno()) || '';
+  try{
+    const snap = await getDoc(doc(db, "anotacoes_maisum", idDocumentoCaderno()));
+    if(snap.exists() && typeof snap.data().texto === 'string'){
+      texto = snap.data().texto;
+    }
+    localStorage.setItem(chaveLocalCaderno(), texto);
+  }catch(e){ console.log('Erro ao carregar caderno:', e.message); }
+  campo.value = texto;
+  campo.placeholder = 'Cola aqui os trechos importantes de ' + cursoAtual + ' e anota do teu jeito. Revisa todo dia neste mesmo lugar...';
+  campo.disabled = false;
+  cadernoCarregado = true;
+  campo.scrollTop = campo.scrollHeight;
+  atualizarRodape(texto ? '✅ Caderno de ' + cursoAtual + ' carregado' : '📓 Caderno de ' + cursoAtual + ' vazio, começa a anotar');
+}
+function agendarSalvar(){
+  if(!cadernoCarregado || !sessao || !cursoAtual) return;
+  registrarUltimoCargo(cursoAtual);
+  const cursoDoTexto = cursoAtual;
+  const textoAtual = campo.value;
+  localStorage.setItem(chaveLocalCaderno(cursoDoTexto), textoAtual);
+  atualizarRodape('✏️ Salvando em ' + cursoDoTexto + '...', '#d97706');
+  clearTimeout(timerSalvar);
+  timerSalvar = setTimeout(() => salvarAgora(cursoDoTexto, textoAtual), 1000);
+}
+async function salvarAgora(curso, texto){
+  curso = curso || cursoAtual;
+  texto = (texto !== undefined) ? texto : campo.value;
+  if(!sessao || !curso) return;
+  try{
+    await setDoc(doc(db, "anotacoes_maisum", idDocumentoCaderno(curso)), {
+      texto: texto,
+      usuario: sessao.usuario,
+      alunoId: sessao.id,
+      curso: curso,
+      atualizadoEm: serverTimestamp()
+    }, { merge: true });
+    if(slugCurso(curso) === slugCurso(cursoAtual)){
+      const hora = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+      atualizarRodape('✅ Salvo às ' + hora + ' só em ' + curso);
+    }
+  }catch(e){
+    console.log('Erro ao salvar caderno:', e.message);
+    if(slugCurso(curso) === slugCurso(cursoAtual)){
+      atualizarRodape('⚠️ Sem internet: guardado no aparelho, salva quando voltar', '#dc2626');
+    }
+  }
+}
+campo.addEventListener('input', agendarSalvar);
+window.addEventListener('pagehide', () => {
+  if(cursoAtual) registrarUltimoCargo(ultimoCargoAnotado || cursoAtual);
+  if(timerSalvar){ clearTimeout(timerSalvar); salvarAgora(cursoAtual, campo.value); }
+});
+window.colarNoCaderno = async function(){
+  if(campo.disabled) return;
+  try{
+    const textoCopiado = await navigator.clipboard.readText();
+    if(!textoCopiado || !textoCopiado.trim()){
+      atualizarRodape('⚠️ Nada copiado ainda. Copia um trecho da aula primeiro.', '#dc2626');
+      campo.focus();
+      return;
+    }
+    const hoje = new Date().toLocaleDateString('pt-BR');
+    const separador = (campo.value.trim() ? '\n\n' : '') + '--- ' + hoje + ' - ' + cursoAtual + ' ---\n';
+    campo.value = campo.value + separador + textoCopiado.trim() + '\n';
+    campo.focus();
+    campo.scrollTop = campo.scrollHeight;
+    campo.setSelectionRange(campo.value.length, campo.value.length);
+    agendarSalvar();
+  }catch(e){
+    campo.focus();
+    campo.scrollTop = campo.scrollHeight;
+    atualizarRodape('👆 Toca e segura no campo e escolhe Colar', '#d97706');
+  }
+};
+window.copiarCaderno = async function(){
+  if(!campo.value.trim()){
+    atualizarRodape('⚠️ Caderno vazio, nada pra copiar.', '#dc2626');
+    return;
+  }
+  try{
+    await navigator.clipboard.writeText(campo.value);
+    atualizarRodape('✅ Caderno de ' + cursoAtual + ' copiado! Cola onde quiser.');
+  }catch(e){
+    campo.select();
+    atualizarRodape('👆 Caderno selecionado, toca e segura e escolhe Copiar', '#d97706');
+  }
+};
+window.baixarCaderno = function(){
+  if(!campo.value.trim()){
+    atualizarRodape('⚠️ Caderno vazio, nada pra baixar.', '#dc2626');
+    return;
+  }
+  const blob = new Blob([campo.value], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'caderno-' + slugCurso(cursoAtual) + '.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  atualizarRodape('✅ Caderno de ' + cursoAtual + ' baixado em arquivo de texto.');
+};
+
+validarLoginEabrir();
+</script>
+</body>
+</html>
