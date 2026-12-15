@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editor do Professor</title>
+<style>
+    * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, sans-serif; background:#e8e8e8; padding-bottom:90px; }
+
+  /* Topo simples, some enquanto digita */
+  #topo { background:#00807A; color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
+  #topo b { font-size:18px; }
+  #topo button { background:#fff; color:#00807A; border:none; border-radius:20px; padding:8px 14px; font-weight:bold; font-size:14px; }
+  body.digitando #topo { display:none; }
+
+  /* A folha */
+  #folha { background:#fff; max-width:210mm; margin:14px auto; padding:22px 18px; min-height:70vh;
+           box-shadow:0 2px 10px rgba(0,0,0,.15); font-size:17px; line-height:1.5; outline:none; }
+  #folha.duas-colunas { column-count:2; column-gap:22px; column-rule:1px solid #ccc; }
+  #folha h1 { text-align:center; font-size:22px; margin:6px 0 14px; }
+  #folha img { max-width:100%; border-radius:6px; }
+  .questao { margin:14px 0; break-inside:avoid; }
+  .questao .enunciado { font-weight:bold; }
+  .questao .alt { margin-left:18px; }
+
+  .fracao { display:inline-flex; flex-direction:column; text-align:center; vertical-align:middle;
+            margin:0 .15em; line-height:1.15; font-size:.9em; }
+  .fracao .num { border-bottom:1px solid currentColor; padding:0 .3em; }
+  .fracao .den { padding:0 .3em; }
+
+  /* Barrinha de 5 botões, flutua em cima do teclado */
+  #barra { position:fixed; left:10px; right:10px; bottom:10px; z-index:99;
+           background:#fff; border-radius:16px; box-shadow:0 3px 14px rgba(0,0,0,.25);
+           display:flex; justify-content:space-around; padding:8px 4px; }
+  #barra button { border:none; background:none; font-size:15px; padding:8px 6px; border-radius:10px; color:#333; }
+  #barra button:active { background:#e0f2f1; }
+  #barra .icone { font-size:22px; display:block; }
+
+  /* Menu do botão de três pontinhos */
+  #menu { position:fixed; left:10px; right:10px; bottom:86px; z-index:99; background:#fff;
+          border-radius:16px; box-shadow:0 3px 14px rgba(0,0,0,.25); padding:10px;
+          display:none; grid-template-columns:repeat(4,1fr); gap:6px; }
+  #menu.aberto { display:grid; }
+  #menu button { border:1px solid #ddd; background:#fafafa; border-radius:10px; padding:12px 4px; font-size:14px; }
+
+  @media print {
+    body { background:#fff; padding:0; }
+    #topo, #barra, #menu { display:none !important; }
+    #folha { box-shadow:none; margin:0; max-width:100%; font-size:11pt; }
+    @page { size:A4; margin:12mm; }
+  }
+</style>
+</head>
+<body>
+
+<div id="topo">
+  <b>✏️ Editor do Professor</b>
+  <button onclick="window.print()">🖨️ Imprimir</button>
+</div>
+
+<div id="folha" contenteditable="true">
+  <h1>Atividade de Matemática</h1>
+  <p>Toque aqui e comece a digitar. Escreva 3/4 e veja virar fração. Use o botão Questão pra inserir questão pronta.</p>
+</div>
+
+<div id="menu">
+  <button onclick="cmd('italic')"><i>Itálico</i></button>
+  <button onclick="cmd('underline')"><u>Sublinhar</u></button>
+  <button onclick="cmd('insertUnorderedList')">• Lista</button>
+  <button onclick="cmd('justifyCenter')">Centralizar</button>
+  <button onclick="cmd('justifyFull')">Justificar</button>
+  <button onclick="alternarColunas()">2 Colunas</button>
+  <button onclick="cmd('undo')">↩ Desfazer</button>
+  <button onclick="limpar()">🗑 Limpar</button>
+</div>
+
+<div id="barra">
+  <button onclick="cmd('bold')"><span class="icone"><b>B</b></span>Negrito</button>
+  <button onclick="titulo()"><span class="icone">T</span>Título</button>
+  <button onclick="questao()"><span class="icone">❓</span>Questão</button>
+  <button onclick="document.getElementById('foto').click()"><span class="icone">🖼️</span>Imagem</button>
+  <button onclick="document.getElementById('menu').classList.toggle('aberto')"><span class="icone">⋯</span>Mais</button>
+</div>
+
+<input type="file" id="foto" accept="image/*" hidden>
+
+<script>
+const folha = document.getElementById('folha');
+const barra = document.getElementById('barra');
+
+// Restaura o que estava salvo
+const salvo = localStorage.getItem('editorProfessor');
+if (salvo) folha.innerHTML = salvo;
+
+// Salva sozinho a cada digitação
+let espera;
+folha.addEventListener('input', () => {
+  clearTimeout(espera);
+  espera = setTimeout(() => localStorage.setItem('editorProfessor', folha.innerHTML), 400);
+});
+
+// Enquanto digita, o topo some e a barra sobe pra cima do teclado
+folha.addEventListener('focus', () => document.body.classList.add('digitando'));
+folha.addEventListener('blur', () => {
+  document.body.classList.remove('digitando');
+  converterFracoes();
+  localStorage.setItem('editorProfessor', folha.innerHTML);
+});
+if (window.visualViewport) {
+  const ajustar = () => {
+    const teclado = Math.max(0, window.innerHeight - visualViewport.height - visualViewport.offsetTop);
+    barra.style.bottom = (teclado > 80 ? teclado + 8 : 10) + 'px';
+  };
+  visualViewport.addEventListener('resize', ajustar);
+  visualViewport.addEventListener('scroll', ajustar);
+}
+
+// Botões não roubam o cursor
+document.querySelectorAll('#barra button, #menu button').forEach(b =>
+  b.addEventListener('mousedown', e => e.preventDefault()));
+
+function cmd(c) { document.execCommand(c, false, null); folha.focus(); }
+
+function titulo() {
+  document.execCommand('formatBlock', false, 'h1');
+  folha.focus();
+}
+
+function questao() {
+  const n = folha.querySelectorAll('.questao').length + 1;
+  const html = `<div class="questao"><p class="enunciado">${n}. Digite a pergunta aqui</p>` +
+    ['a','b','c','d','e'].map(l => `<p class="alt">${l}) alternativa</p>`).join('') +
+    `</div><p><br></p>`;
+  document.execCommand('insertHTML', false, html);
+  folha.focus();
+}
+
+// Imagem entra comprimida, no tamanho da folha
+document.getElementById('foto').addEventListener('change', e => {
+  const arq = e.target.files[0];
+  if (!arq) return;
+  const img = new Image();
+  img.onload = () => {
+    const escala = Math.min(1, 800 / img.width);
+    const c = document.createElement('canvas');
+    c.width = img.width * escala; c.height = img.height * escala;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    document.execCommand('insertHTML', false,
+      `<p><img src="${c.toDataURL('image/jpeg', .8)}"></p><p><br></p>`);
+    folha.focus();
+  };
+  img.src = URL.createObjectURL(arq);
+});
+
+// 3/4 vira fração bonita quando sai da folha
+function converterFracoes() {
+  const andar = document.createTreeWalker(folha, NodeFilter.SHOW_TEXT);
+  const textos = [];
+  while (andar.nextNode()) textos.push(andar.currentNode);
+  textos.forEach(t => {
+    if (!/\d+\s*\/\s*\d+/.test(t.nodeValue)) return;
+    if (t.parentElement.closest('.fracao')) return;
+    const span = document.createElement('span');
+    span.innerHTML = t.nodeValue
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/(\d+)\s*\/\s*(\d+)/g,
+        '<span class="fracao"><span class="num">$1</span><span class="den">$2</span></span>');
+    t.replaceWith(span);
+  });
+}
+
+function alternarColunas() { folha.classList.toggle('duas-colunas'); }
+
+function limpar() {
+  if (confirm('Apagar tudo e começar uma folha nova?')) {
+    folha.innerHTML = '<h1>Título</h1><p>Comece a digitar...</p>';
+    localStorage.removeItem('editorProfessor');
+  }
+}
+</script>
+</body>
+</html>
