@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Formatador de Texto em Uma ou Duas Colunas</title>
-  <link rel="manifest" href="manifest.json">
+<!-- <link rel="manifest" href="manifest.json"> -->
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -17,12 +17,12 @@
     * { box-sizing:border-box; }
   body {
     font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
-    background:#f0f2f5; color:#333; margin:0; padding:12px; overflow-x:hidden;
+    background:#f0f2f5; color:#333; margin:0; padding:0; overflow-x:hidden;
   }
   body.paginador-aberto { overflow:hidden; }
   .painel-controle {
-    max-width:900px; width:100%; margin:0 auto 20px; background:#fff;
-    padding:16px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,.1);
+    width:100%; max-width:none; margin:0; background:#fff;
+    padding:0; border-radius:0; box-shadow:none;
   }
   h2 { margin-top:0; color:#1a73e8; font-size:1.3rem; }
 
@@ -30,6 +30,7 @@
   .topo {
     display:flex; justify-content:space-between; align-items:flex-start;
     position:relative;
+    padding:12px 16px 0;
   }
   .marca {
     display:flex; align-items:center; gap:12px; margin-bottom:8px;
@@ -43,79 +44,67 @@
     background:#e8f0fe; color:#1a73e8; border:1px solid #1a73e8;
   }
   .menu-topo {
-    display:none; position:absolute; right:0; top:48px; z-index:1001;
-    flex-direction:column; gap:6px; padding:8px;
+    display:none; position:absolute; right:16px; top:60px; z-index:1001;
+    flex-direction:column; gap:6px; padding:8px; width:240px;
+    max-height:calc(100dvh - 90px); overflow-y:auto;
     background:#fff; border:1px solid #ddd; border-radius:8px;
     box-shadow:0 4px 16px rgba(0,0,0,.2);
   }
   body.menu-aberto .menu-topo { display:flex; }
   .menu-topo button {
-    width:190px; padding:12px; font-size:15px; text-align:left;
+    width:100%; padding:12px; font-size:15px; text-align:left;
     background:#f1f3f4; color:#333; border:1px solid #ccc; font-weight:normal;
   }
   .menu-topo button:active { background:#d2e3fc; }
+  /* Funções de formatação dentro do menu do topo direito */
+  .menu-topo .controles {
+    display:flex; flex-direction:column; gap:10px;
+    border-top:1px solid #ddd; padding-top:10px; margin-top:2px;
+  }
+  .menu-topo .config-grupo {
+    display:flex; flex-direction:column; gap:10px; width:100%;
+  }
+  .menu-topo .campo-item {
+    display:flex; flex-direction:column; align-items:stretch; gap:4px;
+  }
 
-  /* Título do documento, embaixo do nome DocxJB */
+  /* Tudo dentro de uma caixa só: título, texto e barrinha */
+  .caixa-editor {
+    position:relative;
+    display:flex; flex-direction:column;
+    width:100%;
+    border-top:1px solid #ccc; border-bottom:1px solid #ccc;
+    border-left:none; border-right:none; border-radius:0;
+    background:#fff;
+    overflow:hidden;
+  }
+  .caixa-editor:focus-within { border-color:#1a73e8; }
+
+  /* Título do documento, no topo da caixa */
   #tituloDocumento {
-    width:100%; border:1px dashed #aaa; background:#f9f9f9; border-radius:4px;
-    padding:8px; margin-bottom:12px; font-size:12pt;
-    text-align:center; color:#000; line-height:1.3; min-height:1.3em;
-    overflow-wrap:break-word; outline:none;
+    width:100%; border:none; border-bottom:1px dashed #aaa;
+    background:#f9f9f9; padding:10px 8px; font-size:12pt;
+    font-family:inherit; text-align:center; color:#000; outline:none;
   }
-  #tituloDocumento:focus { border-color:#1a73e8; background:#fff; }
-  #tituloDocumento:empty::before {
-    content:attr(data-placeholder); color:#999; font-weight:normal; font-size:12pt;
-  }
+  #tituloDocumento:focus { background:#fff; }
+  #tituloDocumento::placeholder { color:#999; font-size:12pt; }
 
-  /* Caixa de edição editável: aceita texto e imagem misturados */
+  /* Caixa de texto editável */
   #textoEntrada {
-    width:100%; height:650px; padding:12px; border:1px solid #ccc;
-    border-radius:6px; font-size:14px; margin-bottom:8px;
+    width:100%; height:650px; padding:12px; border:none;
+    font-size:14px; font-family:inherit;
     tab-size:4; background:#fff; color:#333; line-height:1.5;
     overflow-y:auto; white-space:pre-wrap; overflow-wrap:break-word;
     outline:none;
   }
-  #textoEntrada:focus { border-color:#1a73e8; }
-  #textoEntrada:empty::before {
+  #textoEntrada.vazio::before {
     content:attr(data-placeholder); color:#999; pointer-events:none;
   }
-  #textoEntrada img {
-    display:block; max-width:100%; max-height:100px;
-    width:auto; height:auto; margin:8px auto; cursor:pointer;
-  }
-  /* Modo de edição no celular: cursor dentro da caixa, somem os campos
-     e a caixa fica fixa no topo, ocupando o espaço livre acima do teclado */
-  @media (max-width:767px) {
-    body.editando { overflow:hidden; }
-    body.editando .topo,
-    body.editando #tituloDocumento,
-    body.editando .instrucao,
-    body.editando .controles { display:none; }
-    body.editando .painel-controle {
-      margin-bottom:12px;
-      height:calc(var(--altura-visivel) - 24px);
-    }
-    body.editando #textoEntrada {
-      position:fixed;
-      top:calc(var(--deslocamento-topo) + 10px);
-      left:28px; right:28px; width:auto;
-      height:calc(var(--altura-visivel) - 84px);
-      min-height:180px;
-      margin-bottom:0; z-index:998;
-      box-shadow:0 2px 12px rgba(0,0,0,.15);
-    }
-  }
+
   .barra-textarea {
-    display:flex; gap:8px; margin-bottom:15px; align-items:stretch;
+    display:flex; gap:8px; align-items:stretch;
     justify-content:space-between;
-  }
-  /* Editando no celular, a barra flutua logo acima do teclado */
-  .barra-textarea.flutuando {
-    position:fixed; left:28px; right:28px;
-    bottom:calc(var(--altura-teclado) + 8px);
-    margin-bottom:0; padding:6px 0; z-index:999;
-    background:rgba(255,255,255,.96); border-radius:8px;
-    box-shadow:0 2px 12px rgba(0,0,0,.25);
+    padding:8px; border-top:1px solid #eee; background:#fafafa;
   }
   button.botao-tab {
     width:auto; padding:10px 18px; font-size:15px;
@@ -123,14 +112,98 @@
   }
   button.botao-tab:hover { background:#d2e3fc; }
   button.botao-tab:active { background:#aecbfa; }
+  button.botao-negrito {
+    width:auto; padding:10px 18px; font-size:15px; font-weight:bold;
+    background:#e8f0fe; color:#1a73e8; border:1px solid #1a73e8;
+  }
+  button.botao-negrito:active { background:#aecbfa; }
+  /* Negrito ligado: botão com a cor trocada, pra mostrar que está ativado */
+  button.botao-negrito.ativo {
+    background:#1a73e8; color:#fff; border-color:#1a73e8;
+  }
   button.botao-paginador {
     width:auto; padding:10px 18px; font-size:15px;
     border:1px solid #1a73e8;
   }
+  button.botao-tela-normal {
+    width:auto; padding:10px 18px; font-size:15px;
+    border:1px solid #1a73e8;
+  }
+  button.botao-questao {
+    width:auto; padding:10px 18px; font-size:15px;
+    border:1px solid #1a73e8;
+  }
+  button.botao-mais {
+    width:auto; padding:10px 18px; font-size:15px;
+    background:#e8f0fe; color:#1a73e8; border:1px solid #1a73e8;
+  }
+  /* Botões da primeira barrinha: todos do mesmo tamanho e da mesma cor */
+  .barra-textarea button {
+    flex:1 1 0;
+    min-width:0;
+    padding:10px 4px;
+    text-align:center;
+    background:#e8f0fe;
+    color:#1a73e8;
+    border:1px solid #1a73e8;
+  }
+  .barra-textarea button:hover { background:#d2e3fc; }
+  .barra-textarea button:active { background:#aecbfa; }
+  /* Negrito ligado continua com a cor trocada, pra mostrar que está ativado */
+  .barra-textarea button.botao-negrito.ativo,
+  .barra-textarea button.botao-negrito.ativo:hover,
+  .barra-textarea button.botao-negrito.ativo:active {
+    background:#1a73e8; color:#fff; border-color:#1a73e8;
+  }
+  /* Painel dos botões extras: abre pra cima da barrinha, do lado esquerdo */
+  .menu-extra {
+    display:none;
+    position:absolute; left:8px; right:8px; bottom:64px; z-index:100;
+    background:#fff; border:1px solid #ddd; border-radius:10px;
+    box-shadow:0 4px 16px rgba(0,0,0,.2);
+    padding:8px; gap:6px;
+    grid-template-columns:repeat(2, 1fr);
+  }
+  body.menu-extra-aberto .menu-extra { display:grid; }
+  .menu-extra button {
+    width:100%; padding:12px 4px; font-size:13px;
+    background:#f1f3f4; color:#333; border:1px solid #ccc; font-weight:normal;
+  }
+  .menu-extra button:active { background:#d2e3fc; }
+  /* Índice ou Expoente ligado: botão com a cor trocada, igual o Negrito, pra mostrar que está ativado */
+  .menu-extra button.ativo {
+    background:#1a73e8; color:#fff; border-color:#1a73e8;
+  }
+  /* Com 6 botões na barrinha, eles encolhem um pouco no celular pra caber */
+  @media (max-width:767px) {
+    .barra-textarea { gap:4px; }
+    .barra-textarea button { padding:10px 4px; font-size:11px; }
+  }
 
-  .controles { display:flex; flex-direction:column; gap:15px; }
-  .config-grupo { display:flex; flex-wrap:wrap; align-items:center; gap:10px; width:100%; }
-  .campo-item { display:flex; align-items:center; gap:6px; flex:1 1 140px; }
+  /* Modo de edição no celular: a caixa inteira fica fixa no topo,
+     ocupando o espaço livre acima do teclado, barrinha no fundo dela */
+  @media (max-width:767px) {
+    body.editando { overflow:hidden; }
+    body.editando .topo,
+    body.editando #tituloDocumento,
+    body.editando .instrucao { display:none; }
+    body.editando .painel-controle {
+      margin:0;
+      height:var(--altura-visivel);
+    }
+    body.editando .caixa-editor {
+      position:fixed;
+      top:var(--deslocamento-topo);
+      left:0; right:0; width:100%;
+      height:var(--altura-visivel);
+      z-index:998;
+      box-shadow:none;
+    }
+    body.editando #textoEntrada {
+      flex:1; height:auto; min-height:120px;
+    }
+  }
+
   label { font-size:14px; white-space:nowrap; }
   select, input[type=file] {
     padding:8px; border:1px solid #ccc; border-radius:4px;
@@ -143,12 +216,8 @@
   }
   button:hover { background:#1557b0; }
   @media (min-width:768px) {
-    body { padding:20px; }
-    .controles { flex-direction:row; justify-content:space-between; align-items:center; }
-    .config-grupo { width:auto; }
-    .campo-item { flex:initial; }
-    select { width:auto; }
     button { width:auto; }
+    .menu-topo button { width:100%; }
   }
 
   /* Paginador: janela por cima da tela inteira, não fica embaixo da página */
@@ -183,12 +252,6 @@
     display:flex; flex-direction:column;
     transform-origin:top left; overflow:hidden;
   }
-  .cabecalho-imagem { width:100%; text-align:center; margin-bottom:4mm; flex:none; }
-  .cabecalho-imagem img {
-    width:100%; max-width:100%; height:auto; max-height:45mm;
-    object-fit:contain; display:block; margin:0 auto;
-  }
-  .cabecalho-imagem.sem-imagem { display:none; }
   .titulo-impressao {
     width:100%; flex:none;
     padding:0; margin-bottom:6mm; font-size:12pt;
@@ -213,13 +276,6 @@
   }
   .fracao .num { border-bottom:1px solid currentColor; padding:0 .3em; }
   .fracao .den { padding:0 .3em; }
-
-  /* Imagem inserida no texto, no máximo 100px de altura */
-  .imagem-texto {
-    display:block; max-width:100%; max-height:100px;
-    width:auto; height:auto;
-    margin:8px auto; break-inside:avoid;
-  }
 
   @media print {
     @page { size:A4 portrait; margin:0; }
@@ -251,64 +307,70 @@
         <img src="logo8274.png" alt="Logo DocxJB">
         <h2>DocxJB</h2>
       </div>
-      <button type="button" class="botao-menu" id="botaoMenu" title="Inserir imagem e imprimir">⋮</button>
+      <button type="button" class="botao-menu" id="botaoMenu" title="Imprimir e formatação">⋮</button>
       <div class="menu-topo" id="menuTopo">
-        <button type="button" id="botaoImagem">🖼️ Inserir imagem</button>
         <button type="button" id="botaoImprimir">🖨️ Imprimir</button>
+        <div class="controles">
+          <div class="config-grupo">
+            <div class="campo-item">
+              <label for="numeroColunas">Colunas:</label>
+              <select id="numeroColunas">
+                <option value="1">1 coluna</option>
+                <option value="2" selected>2 colunas</option>
+              </select>
+            </div>
+            <div class="campo-item">
+              <label for="tamanhoFonte">Letra:</label>
+              <select id="tamanhoFonte">
+                <option value="9pt">Pequena (9pt)</option>
+                <option value="10pt">Média (10pt)</option>
+                <option value="11pt" selected>Normal (11pt)</option>
+                <option value="12pt">Grande (12pt)</option>
+              </select>
+            </div>
+            <div class="campo-item">
+              <label for="alinhamentoTexto">Alinhamento:</label>
+              <select id="alinhamentoTexto">
+                <option value="justify" selected>Justificado</option>
+                <option value="center">Centralizado</option>
+                <option value="left">À Esquerda</option>
+              </select>
+            </div>
+            <div class="campo-item">
+              <label for="linhaDivisoria">Linha no meio:</label>
+              <select id="linhaDivisoria">
+                <option value="1px solid #bbb" selected>Sim</option>
+                <option value="none">Não</option>
+              </select>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div id="tituloDocumento" contenteditable="true"
-         data-placeholder="Digite aqui o título (ex: Trabalho de Matemática)..."></div>
-
     <p style="display: none" class="instrucao">Cole ou digite seu texto...</p>
 
-    <div id="textoEntrada" contenteditable="true" role="textbox" aria-multiline="true"
-         data-placeholder="Cole seu texto aqui... Escreva a/b para fração, ex: 3/4"></div>
+    <div class="caixa-editor">
+      <input type="text" id="tituloDocumento"
+             placeholder="Digite aqui o título (ex: Trabalho de Matemática)...">
 
-    <div class="barra-textarea" id="barraTextarea">
-      <button type="button" class="botao-tab" id="botaoTab" title="Inserir tabulação de 4 espaços onde o cursor estiver">⇥Tab</button>
-      <input type="file" id="imagemTexto" accept="image/*" style="display:none">
-      <button type="button" class="botao-paginador" id="botaoPaginador" title="Ver as folhas como vão sair na impressora">📄 Páginas</button>
-    </div>
+      <div id="textoEntrada" class="vazio" contenteditable="true" role="textbox" aria-multiline="true"
+        data-placeholder="Cole seu texto aqui... Escreva a/b para fração, ex: 3/4"></div>
 
-    <div class="controles">
-      <div class="config-grupo">
-        <div class="campo-item">
-          <label for="numeroColunas">Colunas:</label>
-          <select id="numeroColunas">
-            <option value="1">1 coluna</option>
-            <option value="2" selected>2 colunas</option>
-          </select>
-        </div>
-        <div class="campo-item">
-          <label for="tamanhoFonte">Letra:</label>
-          <select id="tamanhoFonte">
-            <option value="9pt">Pequena (9pt)</option>
-            <option value="10pt">Média (10pt)</option>
-            <option value="11pt" selected>Normal (11pt)</option>
-            <option value="12pt">Grande (12pt)</option>
-          </select>
-        </div>
-        <div class="campo-item">
-          <label for="alinhamentoTexto">Alinhamento:</label>
-          <select id="alinhamentoTexto">
-            <option value="justify" selected>Justificado</option>
-            <option value="center">Centralizado</option>
-            <option value="left">À Esquerda</option>
-          </select>
-        </div>
-        <div class="campo-item">
-          <label for="linhaDivisoria">Linha no meio:</label>
-          <select id="linhaDivisoria">
-            <option value="1px solid #bbb" selected>Sim</option>
-            <option value="none">Não</option>
-          </select>
-        </div>
-        <div class="campo-item">
-          <label for="imagemCabecalho">Cabeçalho:</label>
-          <input type="file" id="imagemCabecalho" accept="image/*">
-        </div>
+      <div class="barra-textarea" id="barraTextarea">
+        <button type="button" class="botao-mais" id="botaoMais" title="Mais botões">⋯ Mais</button>
+        <button type="button" class="botao-tab" id="botaoTab" title="Inserir tabulação de 4 espaços onde o cursor estiver">⇥Tab</button>
+        <button type="button" class="botao-negrito" id="botaoNegrito" title="Negrito: liga ou desliga. Com ligado, tudo que escrever sai em negrito">𝐁 Negrito</button>
+        <button type="button" class="botao-paginador" id="botaoPaginador" title="Ver as folhas como vão sair na impressora">📄 Páginas</button>
+        <button type="button" class="botao-tela-normal" id="botaoTelaNormal" title="Voltar para a tela normal">🖥️ Tela normal</button>
+        <button type="button" class="botao-questao" id="botaoQuestao" title="Inserir modelo de questão numerado">❓ Questão</button>
+      </div>
+      <div class="menu-extra" id="menuExtra">
+        <!-- Botões extras: um botão por linha. -->
+        <button type="button" id="botaoTabela">Tabela</button>
+        <button type="button" id="botaoFracao">Fração</button>
+        <button type="button" id="botaoIndice">Índice</button>
+        <button type="button" id="botaoExpoente">Expoente</button>
       </div>
     </div>
   </div>
@@ -318,10 +380,6 @@
       <div class="pagina-wrap">
         <div class="pagina-rotulo">Página 1 de 1</div>
         <section class="pagina">
-          <div class="cabecalho-imagem" id="cabecalho">
-            <img id="imgCabecalho" src="im827.png" alt="Cabeçalho do Documento">
-          </div>
-
           <div id="tituloImpressao" class="titulo-impressao sem-titulo"></div>
 
           <div id="areaImpressao" class="conteudo-colunas"></div>
@@ -335,48 +393,28 @@
   </div>
 
 <script>
+  // ===== PARTE 1: o principal (era o editor.js, agora está dentro do HTML) =====
+
   const textoEntrada = document.getElementById('textoEntrada');
   const paginador = document.getElementById('paginador');
   const folhaPreview = document.getElementById('folhaPreview');
-  const cabecalho = document.getElementById('cabecalho');
-  const imgCabecalho = document.getElementById('imgCabecalho');
   const tituloDocumento = document.getElementById('tituloDocumento');
   const tituloImpressao = document.getElementById('tituloImpressao');
   const numeroColunas = document.getElementById('numeroColunas');
   const tamanhoFonte = document.getElementById('tamanhoFonte');
   const alinhamentoTexto = document.getElementById('alinhamentoTexto');
   const linhaDivisoria = document.getElementById('linhaDivisoria');
-  const imagemCabecalho = document.getElementById('imagemCabecalho');
-  const botaoTab = document.getElementById('botaoTab');
   const botaoMenu = document.getElementById('botaoMenu');
   const menuTopo = document.getElementById('menuTopo');
-  const botaoImagem = document.getElementById('botaoImagem');
   const botaoImprimir = document.getElementById('botaoImprimir');
-  const botaoPaginador = document.getElementById('botaoPaginador');
   const botaoFecharPaginador = document.getElementById('botaoFecharPaginador');
-  const imagemTexto = document.getElementById('imagemTexto');
-  const barraTextarea = document.getElementById('barraTextarea');
   const raiz = document.documentElement;
-  const imagensTexto = new Map();
-  let contadorImagem = 0;
-  let cursorSalvo = 0;
   let ultimoHTML = '';
   let esperaPaginacao;
+  let ultimoEnter = 0;
+  let inserindo = false;
 
-  imgCabecalho.addEventListener('error', () => {
-    cabecalho.classList.add('sem-imagem');
-    agendarPaginacao();
-  });
-  imgCabecalho.addEventListener('load', agendarPaginacao);
-
-  imagemCabecalho.addEventListener('change', () => {
-    const arquivo = imagemCabecalho.files[0];
-    if (!arquivo) return;
-    imgCabecalho.src = URL.createObjectURL(arquivo);
-    cabecalho.classList.remove('sem-imagem');
-  });
-
-  // Menu do topo direito: inserir imagem e imprimir
+  // Menu do topo direito: imprimir e as funções de formatação
   botaoMenu.addEventListener('click', (e) => {
     e.stopPropagation();
     document.body.classList.toggle('menu-aberto');
@@ -387,9 +425,9 @@
     }
   });
 
-  // Título digitado embaixo do DocxJB, mostrado na primeira folha
+  // Título digitado no topo da caixa, mostrado na primeira folha
   function sincronizarTitulo() {
-    const titulo = tituloDocumento.innerText.replace(/\n+$/, '');
+    const titulo = tituloDocumento.value;
     tituloImpressao.textContent = titulo;
     tituloImpressao.classList.toggle('sem-titulo', titulo.trim() === '');
     agendarPaginacao();
@@ -400,15 +438,14 @@
     return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
 
-  // Lê a caixa editável como texto puro, com [imagem:N] no lugar de cada foto
+  // Lê a caixa como texto puro.
+  // Só leitura: digitar, Enter e colar quem faz é o próprio navegador
   function extrairTexto() {
     let texto = '';
     const percorrer = (no) => {
       no.childNodes.forEach(filho => {
         if (filho.nodeType === 3) {
           texto += filho.textContent.replace(/\u00a0/g, ' ');
-        } else if (filho.tagName === 'IMG') {
-          texto += '[imagem:' + (filho.dataset.id || '') + ']';
         } else if (filho.tagName === 'BR') {
           texto += '\n';
         } else {
@@ -424,7 +461,6 @@
 
   function comprimentoNo(no) {
     if (no.nodeType === 3) return no.textContent.length;
-    if (no.tagName === 'IMG') return ('[imagem:' + (no.dataset.id || '') + ']').length;
     if (no.tagName === 'BR') return 1;
     let total = 0;
     no.childNodes.forEach(filho => { total += comprimentoNo(filho); });
@@ -432,7 +468,6 @@
     return total;
   }
 
-  // Posição do cursor contada no texto puro, com a foto valendo o tamanho do código
   function posicaoNoTexto(no, deslocamento) {
     let total = 0;
     let achou = false;
@@ -446,9 +481,6 @@
         return;
       }
       if (atual.nodeType === 3) { total += atual.textContent.length; return; }
-      if (atual.tagName === 'IMG') {
-        total += ('[imagem:' + (atual.dataset.id || '') + ']').length; return;
-      }
       if (atual.tagName === 'BR') { total += 1; return; }
       [...atual.childNodes].forEach(percorrer);
       if (!achou && (atual.tagName === 'DIV' || atual.tagName === 'P') &&
@@ -469,14 +501,6 @@
     return { inicio: Math.min(a, b), fim: Math.max(a, b) };
   }
 
-  // Guarda onde o cursor tá, pra inserir a imagem mesmo pelo menu do topo
-  document.addEventListener('selectionchange', () => {
-    const selecao = window.getSelection();
-    if (selecao.rangeCount && textoEntrada.contains(selecao.anchorNode)) {
-      cursorSalvo = selecaoNoTexto().fim;
-    }
-  });
-
   function pontoNaCaixa(deslocamento) {
     let acumulado = 0;
     const filhos = [...textoEntrada.childNodes];
@@ -485,10 +509,6 @@
       const tamanho = comprimentoNo(filho);
       if (filho.nodeType === 3 && deslocamento <= acumulado + tamanho) {
         return [filho, deslocamento - acumulado];
-      }
-      if (filho.tagName === 'IMG' && deslocamento <= acumulado + tamanho) {
-        return deslocamento - acumulado < tamanho / 2
-          ? [textoEntrada, i] : [textoEntrada, i + 1];
       }
       acumulado += tamanho;
     }
@@ -504,51 +524,112 @@
     const selecao = window.getSelection();
     selecao.removeAllRanges();
     selecao.addRange(intervalo);
-    rolarCursorPraVista(intervalo);
   }
 
-  function rolarCursorPraVista(intervalo) {
-    const retangulo = intervalo.getBoundingClientRect();
-    const caixa = textoEntrada.getBoundingClientRect();
-    if (!retangulo.height && !retangulo.width) return;
-    if (retangulo.bottom > caixa.bottom - 8) {
-      textoEntrada.scrollTop += retangulo.bottom - caixa.bottom + 24;
-    } else if (retangulo.top < caixa.top + 8) {
-      textoEntrada.scrollTop -= caixa.top - retangulo.top + 24;
+  // Descobre se o cursor está dentro de um trecho em negrito
+  function cursorEmNegrito() {
+    const selecao = window.getSelection();
+    if (!selecao.rangeCount) return false;
+    let no = selecao.anchorNode;
+    while (no && no !== textoEntrada) {
+      if (no.nodeType === 1) {
+        if (no.tagName === 'B' || no.tagName === 'STRONG') return true;
+        if (no.tagName === 'SPAN') {
+          const peso = String(no.style && no.style.fontWeight || '').toLowerCase();
+          if (peso === 'bold' || peso === 'bolder' || parseInt(peso, 10) >= 600) return true;
+        }
+      }
+      no = no.parentNode;
+    }
+    return false;
+  }
+
+  // Descobre se o cursor está dentro de um trecho em índice (embaixo da linha)
+  function cursorEmIndice() {
+    const selecao = window.getSelection();
+    if (!selecao.rangeCount) return false;
+    let no = selecao.anchorNode;
+    while (no && no !== textoEntrada) {
+      if (no.nodeType === 1 && no.tagName === 'SUB') return true;
+      no = no.parentNode;
+    }
+    return false;
+  }
+
+  // Descobre se o cursor está dentro de um trecho em expoente (em cima da linha)
+  function cursorEmExpoente() {
+    const selecao = window.getSelection();
+    if (!selecao.rangeCount) return false;
+    let no = selecao.anchorNode;
+    while (no && no !== textoEntrada) {
+      if (no.nodeType === 1 && no.tagName === 'SUP') return true;
+      no = no.parentNode;
+    }
+    return false;
+  }
+
+  // Insere texto pelo comando nativo do navegador, igual digitar:
+  // o cursor, a rolagem e o teclado se comportam sozinhos.
+  // Se o modo negrito, índice ou expoente estiver ligado, o texto entra já formatado.
+  function inserirTexto(inserido) {
+    textoEntrada.focus({ preventScroll: true });
+    if ((window.negritoLigado && !cursorEmNegrito()) ||
+        (window.indiceLigado && !cursorEmIndice()) ||
+        (window.expoenteLigado && !cursorEmExpoente())) {
+      const selecao = window.getSelection();
+      if (selecao.rangeCount) {
+        const intervalo = selecao.getRangeAt(0);
+        intervalo.deleteContents();
+        let no = document.createTextNode(inserido);
+        if (window.indiceLigado && !cursorEmIndice()) {
+          const sub = document.createElement('sub');
+          sub.appendChild(no);
+          no = sub;
+        }
+        if (window.expoenteLigado && !cursorEmExpoente()) {
+          const sup = document.createElement('sup');
+          sup.appendChild(no);
+          no = sup;
+        }
+        if (window.negritoLigado && !cursorEmNegrito()) {
+          const b = document.createElement('b');
+          b.appendChild(no);
+          no = b;
+        }
+        intervalo.insertNode(no);
+        intervalo.setStartAfter(no);
+        intervalo.collapse(true);
+        selecao.removeAllRanges();
+        selecao.addRange(intervalo);
+      }
+      textoEntrada.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+    inserindo = true;
+    const ok = document.execCommand('insertText', false, inserido);
+    inserindo = false;
+    if (!ok) {
+      const selecao = window.getSelection();
+      if (selecao.rangeCount) {
+        const intervalo = selecao.getRangeAt(0);
+        intervalo.deleteContents();
+        const no = document.createTextNode(inserido);
+        intervalo.insertNode(no);
+        intervalo.setStartAfter(no);
+        intervalo.collapse(true);
+        selecao.removeAllRanges();
+        selecao.addRange(intervalo);
+      }
+      textoEntrada.dispatchEvent(new Event('input', { bubbles: true }));
     }
   }
 
-  // Remonta a caixa a partir do texto puro, com as fotos de verdade no lugar dos códigos
-  function renderizarEditor(texto, inicio, fim) {
-    textoEntrada.innerHTML = '';
-    texto.split(/(\[imagem:\d+\])/g).forEach(parte => {
-      const achado = parte.match(/^\[imagem:(\d+)\]$/);
-      if (achado && imagensTexto.has(achado[1])) {
-        const img = document.createElement('img');
-        img.src = imagensTexto.get(achado[1]);
-        img.alt = 'Imagem inserida';
-        img.dataset.id = achado[1];
-        img.contentEditable = 'false';
-        img.draggable = false;
-        textoEntrada.appendChild(img);
-      } else if (parte) {
-        textoEntrada.appendChild(document.createTextNode(parte));
-      }
-    });
-    textoEntrada.focus({ preventScroll: true });
-    posicionarCursor(inicio, fim);
-  }
-
-  function aplicarTexto(novo, inicio, fim) {
-    renderizarEditor(novo, inicio, fim);
-    textoEntrada.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-
-  function substituirSelecao(inserido) {
-    const { inicio, fim } = selecaoNoTexto();
-    const texto = extrairTexto();
-    aplicarTexto(texto.slice(0, inicio) + inserido + texto.slice(fim),
-                 inicio + inserido.length);
+  // Pular linha pelo comando nativo, com trava pra mesma tecla não contar duas vezes
+  function pularLinha() {
+    const agora = Date.now();
+    if (agora - ultimoEnter < 80) return;
+    ultimoEnter = agora;
+    inserirTexto('\n');
   }
 
   // Reconhece a/b com a e b inteiros: 3/4, -12/5, 7 / -8, +3/4
@@ -561,10 +642,63 @@
       const den = b.replace('−', '-').replace(/^\+/, '');
       return '<span class="fracao"><span class="num">' + num +
              '</span><span class="den">' + den + '</span></span>';
-    }).replace(/\[imagem:(\d+)\]/g, (trecho, id) => {
-      const src = imagensTexto.get(id);
-      return src ? '<img class="imagem-texto" src="' + src + '" alt="Imagem inserida">' : trecho;
     });
+  }
+
+  // Descobre se um pedaço do texto está em negrito.
+  // Cada celular marca o negrito de um jeito: <b>, <strong>
+  // ou um <span> com o estilo de negrito. Reconhece os três.
+  function ehNegrito(no) {
+    if (no.tagName === 'B' || no.tagName === 'STRONG') return true;
+    if (no.tagName === 'SPAN') {
+      const peso = String(no.style && no.style.fontWeight || '').toLowerCase();
+      return peso === 'bold' || peso === 'bolder' || parseInt(peso, 10) >= 600;
+    }
+    return false;
+  }
+
+  // Descobre se um pedaço do texto está em índice (embaixo da linha, ex: H₂O)
+  function ehIndice(no) {
+    return no.tagName === 'SUB';
+  }
+
+  // Descobre se um pedaço do texto está em expoente (em cima da linha, ex: x²)
+  function ehExpoente(no) {
+    return no.tagName === 'SUP';
+  }
+
+  // Lê a caixa como HTML, guardando o negrito.
+  // É isso que vai pras folhas: o que tá em negrito no editor
+  // sai em negrito na impressão, e o que não tá, sai normal.
+  function extrairHTML() {
+    let html = '';
+    const percorrer = (no) => {
+      no.childNodes.forEach(filho => {
+        if (filho.nodeType === 3) {
+          html += converterFracoes(filho.textContent);
+        } else if (filho.tagName === 'BR') {
+          html += '\n';
+        } else if (ehNegrito(filho)) {
+          html += '<strong>';
+          percorrer(filho);
+          html += '</strong>';
+        } else if (ehIndice(filho)) {
+          html += '<sub>';
+          percorrer(filho);
+          html += '</sub>';
+        } else if (ehExpoente(filho)) {
+          html += '<sup>';
+          percorrer(filho);
+          html += '</sup>';
+        } else {
+          percorrer(filho);
+          if ((filho.tagName === 'DIV' || filho.tagName === 'P') &&
+              html && !html.endsWith('\n')) html += '\n';
+        }
+      });
+    };
+    percorrer(textoEntrada);
+    return html.replace(/\n+$/, '');
   }
 
   // Paginador: distribui o conteúdo em folhas A4, palavra por palavra
@@ -576,7 +710,6 @@
     const pagina = document.createElement('section');
     pagina.className = 'pagina';
     if (primeira) {
-      pagina.appendChild(cabecalho);
       pagina.appendChild(tituloImpressao);
     }
     const conteudo = document.createElement('div');
@@ -615,9 +748,6 @@
       const ehEspaco = atomo.nodeType === 3 && /^\s+$/.test(atomo.textContent);
       if (ehEspaco && conteudo.childNodes.length === 0) return;
       conteudo.appendChild(atomo);
-      if (atomo.tagName === 'IMG' && !atomo.complete) {
-        atomo.addEventListener('load', agendarPaginacao, { once: true });
-      }
       if (transbordou(conteudo) && conteudo.childNodes.length > 1) {
         conteudo.removeChild(atomo);
         conteudo = criarPagina(false);
@@ -659,11 +789,11 @@
     const valor = extrairTexto();
     ultimoHTML = valor.trim() === ''
       ? '<span class="texto-placeholder">Seu texto aparecerá aqui assim que você colar na caixa acima, em uma ou duas colunas conforme a opção escolhida...</span>'
-      : converterFracoes(valor);
+      : extrairHTML();
     paginar();
   }
 
-  // Paginador: aparece e desaparece no botão, por cima da tela
+  // Paginador: aparece e desaparece, por cima da tela
   function abrirPaginador() {
     textoEntrada.blur();
     document.body.classList.remove('editando', 'menu-aberto');
@@ -674,10 +804,6 @@
   function fecharPaginador() {
     document.body.classList.remove('paginador-aberto');
   }
-  botaoPaginador.addEventListener('click', () => {
-    if (document.body.classList.contains('paginador-aberto')) fecharPaginador();
-    else abrirPaginador();
-  });
   botaoFecharPaginador.addEventListener('click', fecharPaginador);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') fecharPaginador();
@@ -692,133 +818,44 @@
 
   let espera;
   textoEntrada.addEventListener('input', function () {
+    textoEntrada.classList.toggle('vazio', extrairTexto() === '');
     clearTimeout(espera);
     espera = setTimeout(atualizarPrevia, 300);
   });
 
   window.addEventListener('resize', aplicarEscala);
 
-  // Enter vira quebra de linha simples, igual na textarea
+  // Enter vira quebra de linha simples pelo comando nativo.
+  // O teclado do celular manda o Enter de jeitos diferentes conforme o aparelho,
+  // então escuta todos, menos o que o próprio app acabou de inserir
   textoEntrada.addEventListener('beforeinput', (e) => {
-    if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') {
+    if (inserindo) return;
+    if (e.inputType === 'insertParagraph' ||
+        e.inputType === 'insertLineBreak') {
       e.preventDefault();
-      substituirSelecao('\n');
+      pularLinha();
+    } else if (e.inputType === 'insertText' && e.data && e.data.includes('\n')) {
+      e.preventDefault();
+      inserirTexto(e.data.replace(/\r\n?/g, '\n'));
     }
   });
-
-  // Colar: texto entra puro, sem formatação; imagem colada entra como foto
-  textoEntrada.addEventListener('paste', (e) => {
-    e.preventDefault();
-    const itemImagem = [...(e.clipboardData.items || [])]
-      .find(item => item.type.startsWith('image/'));
-    if (itemImagem) {
-      inserirArquivoImagem(itemImagem.getAsFile(), selecaoNoTexto().fim);
-      return;
-    }
-    substituirSelecao(e.clipboardData.getData('text/plain'));
-  });
-
-  // Botão Tab: tabulação no cursor, ou indenta as linhas selecionadas
-  function inserirTab() {
-    const { inicio, fim } = selecaoNoTexto();
-    const valor = extrairTexto();
-
-    if (inicio === fim) {
-      substituirSelecao('\t');
-      return;
-    }
-    const comecoLinha = valor.lastIndexOf('\n', inicio - 1) + 1;
-    let trecho = valor.slice(comecoLinha, fim);
-    const terminaEmQuebra = trecho.endsWith('\n');
-    if (terminaEmQuebra) trecho = trecho.slice(0, -1);
-    const indentado = '\t' + trecho.replace(/\n/g, '\n\t') + (terminaEmQuebra ? '\n' : '');
-    const quantos = indentado.length - trecho.length - (terminaEmQuebra ? 1 : 0);
-    aplicarTexto(valor.slice(0, comecoLinha) + indentado + valor.slice(fim),
-                 inicio + 1, fim + quantos);
-  }
 
   textoEntrada.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab') {
+    if (e.key === 'Enter') {
       e.preventDefault();
-      inserirTab();
+      pularLinha();
     }
   });
 
-  // Não deixa o botão roubar o foco da caixa, assim o cursor e o teclado ficam no lugar
-  botaoTab.addEventListener('mousedown', e => e.preventDefault());
-  botaoTab.addEventListener('click', inserirTab);
-
-  // Insere a foto no lugar do cursor, em linha própria
-  function inserirArquivoImagem(arquivo, posicao) {
-    if (!arquivo) return;
-    const leitor = new FileReader();
-    leitor.onload = () => {
-      contadorImagem++;
-      imagensTexto.set(String(contadorImagem), leitor.result);
-      const marcador = '[imagem:' + contadorImagem + ']';
-      const valor = extrairTexto();
-      const pos = Math.min(posicao, valor.length);
-      const antes = pos > 0 && valor[pos - 1] !== '\n' ? '\n' : '';
-      const depois = pos < valor.length && valor[pos] !== '\n' ? '\n' : '';
-      const inserido = antes + marcador + depois;
-      aplicarTexto(valor.slice(0, pos) + inserido + valor.slice(pos),
-                   pos + inserido.length);
-    };
-    leitor.readAsDataURL(arquivo);
-  }
-
-  // Inserir imagem pelo menu do topo: usa o cursor guardado
-  botaoImagem.addEventListener('click', () => {
-    document.body.classList.remove('menu-aberto');
-    if (document.activeElement === textoEntrada) {
-      cursorSalvo = selecaoNoTexto().fim;
+  // Colar: só texto puro entra, pelo comando nativo. Imagem colada é ignorada.
+  textoEntrada.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const colado = e.clipboardData.getData('text/plain');
+    if (colado) {
+      inserirTexto(colado
+        .replace(/\r\n?/g, '\n')
+        .replace(/\u00a0/g, ' '));
     }
-    imagemTexto.click();
-  });
-
-  imagemTexto.addEventListener('change', () => {
-    const arquivo = imagemTexto.files[0];
-    imagemTexto.value = '';
-    inserirArquivoImagem(arquivo, cursorSalvo);
-  });
-
-  // Mede o teclado e a área visível, pra caixa fixa e a barra acompanharem
-  function atualizarBarraFlutuante() {
-    const vv = window.visualViewport;
-    if (!vv || !window.matchMedia('(max-width:767px)').matches) {
-      barraTextarea.classList.remove('flutuando');
-      document.body.classList.remove('teclado-aberto');
-      return;
-    }
-    const alturaTeclado = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-    raiz.style.setProperty('--altura-teclado', alturaTeclado + 'px');
-    raiz.style.setProperty('--altura-visivel', Math.round(vv.height) + 'px');
-    raiz.style.setProperty('--deslocamento-topo', Math.round(vv.offsetTop) + 'px');
-    const editando = document.activeElement === textoEntrada;
-    barraTextarea.classList.toggle('flutuando', editando);
-    document.body.classList.toggle('teclado-aberto', alturaTeclado > 80 && editando);
-  }
-
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', atualizarBarraFlutuante);
-    window.visualViewport.addEventListener('scroll', atualizarBarraFlutuante);
-  }
-  window.addEventListener('resize', atualizarBarraFlutuante);
-
-  // Modo de edição: cursor dentro da caixa fixa ela no topo e esconde os campos
-  textoEntrada.addEventListener('focus', () => {
-    document.body.classList.add('editando');
-    document.body.classList.remove('menu-aberto');
-    atualizarBarraFlutuante();
-    setTimeout(atualizarBarraFlutuante, 300);
-  });
-  textoEntrada.addEventListener('blur', () => {
-    setTimeout(() => {
-      if (document.activeElement !== textoEntrada) {
-        document.body.classList.remove('editando');
-      }
-      atualizarBarraFlutuante();
-    }, 100);
   });
 
   function aplicarColunas() {
@@ -844,9 +881,247 @@
   sincronizarTitulo();
   atualizarPrevia();
 
+  /*
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js');
   }
+  */
+
+  // ===== PARTE 2: botões flutuantes (Tab, Negrito, Páginas, Tela normal e Questão) =====
+
+  const botaoTab = document.getElementById('botaoTab');
+  const botaoNegrito = document.getElementById('botaoNegrito');
+  const botaoPaginador = document.getElementById('botaoPaginador');
+  const botaoTelaNormal = document.getElementById('botaoTelaNormal');
+  const botaoQuestao = document.getElementById('botaoQuestao');
+  const botaoMais = document.getElementById('botaoMais');
+  const menuExtra = document.getElementById('menuExtra');
+  const botaoTabela = document.getElementById('botaoTabela');
+  const botaoFracao = document.getElementById('botaoFracao');
+  const botaoIndice = document.getElementById('botaoIndice');
+  const botaoExpoente = document.getElementById('botaoExpoente');
+
+  // Botão Tab: tabulação no cursor, ou indenta as linhas selecionadas
+  function inserirTab() {
+    const { inicio, fim } = selecaoNoTexto();
+    if (inicio === fim) {
+      inserirTexto('\t');
+      return;
+    }
+    const valor = extrairTexto();
+    const comecoLinha = valor.lastIndexOf('\n', inicio - 1) + 1;
+    let trecho = valor.slice(comecoLinha, fim);
+    const terminaEmQuebra = trecho.endsWith('\n');
+    if (terminaEmQuebra) trecho = trecho.slice(0, -1);
+    const indentado = '\t' + trecho.replace(/\n/g, '\n\t') + (terminaEmQuebra ? '\n' : '');
+    posicionarCursor(comecoLinha, fim);
+    inserirTexto(indentado);
+    posicionarCursor(inicio + 1, fim + (indentado.length - (fim - comecoLinha)));
+  }
+
+  // Não deixa o botão Tab roubar o foco da caixa, assim o cursor e o teclado ficam no lugar
+  botaoTab.addEventListener('mousedown', e => e.preventDefault());
+  botaoTab.addEventListener('click', inserirTab);
+
+  // Tecla Tab do teclado também indenta, igual o botão
+  textoEntrada.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      inserirTab();
+    }
+  });
+
+  // Botão Negrito: funciona como um interruptor, igual no exemplo do Editor do Professor.
+  // Sem nada selecionado: liga ou desliga o modo negrito.
+  // Com o modo ligado, tudo que se escrever depois sai em negrito.
+  // Com um trecho selecionado: deixa o trecho em negrito ou tira.
+  // O botão fica com a cor trocada quando o modo está ligado.
+  window.negritoLigado = false;
+  function sincronizarBotaoNegrito() {
+    botaoNegrito.classList.toggle('ativo', !!window.negritoLigado);
+  }
+  botaoNegrito.addEventListener('mousedown', e => e.preventDefault());
+  botaoNegrito.addEventListener('click', () => {
+  textoEntrada.focus({ preventScroll: true });
+  const selecao = window.getSelection();
+  if (selecao.rangeCount && !selecao.getRangeAt(0).collapsed) {
+    document.execCommand('bold');
+    window.negritoLigado = document.queryCommandState('bold');
+  } else {
+    window.negritoLigado = !window.negritoLigado;
+    // Liga ou desliga o negrito de verdade no teclado:
+    // sem isso, o que se digita depois sai normal.
+    if (document.queryCommandState('bold') !== window.negritoLigado) {
+      document.execCommand('bold');
+    }
+  }
+  sincronizarBotaoNegrito();
+  textoEntrada.focus({ preventScroll: true });
+  textoEntrada.dispatchEvent(new Event('input', { bubbles: true }));
+});
+  // Botão Páginas: abre e fecha o paginador
+  botaoPaginador.addEventListener('mousedown', e => e.preventDefault());
+  botaoPaginador.addEventListener('click', () => {
+    if (document.body.classList.contains('paginador-aberto')) fecharPaginador();
+    else abrirPaginador();
+  });
+
+  // Botão Tela normal: faz o mesmo que clicar fora da caixa.
+  // Tira o foco do texto, fecha o teclado e volta pra tela normal.
+  botaoTelaNormal.addEventListener('mousedown', e => e.preventDefault());
+  botaoTelaNormal.addEventListener('click', () => {
+    textoEntrada.blur();
+    document.body.classList.remove('editando', 'menu-aberto');
+    atualizarBarraFlutuante();
+  });
+
+  // Botão Questão: insere o modelo de questão numerado sozinho.
+  // Primeiro clique: questão 1, depois 2, depois 3, e assim por diante.
+  function inserirQuestao() {
+    const valor = extrairTexto();
+    const numero = (valor.match(/(^|\n)\d+\.\s/g) || []).length + 1;
+    const { inicio } = selecaoNoTexto();
+    const antes = inicio > 0 && valor[inicio - 1] !== '\n' ? '\n\n' : '';
+    const pergunta = 'Digite a pergunta aqui';
+    const modelo = antes + numero + '. ' + pergunta + '\n' +
+      ['a', 'b', 'c', 'd', 'e'].map(letra => '\t' + letra + ') alternativa').join('\n') + '\n\n';
+    inserirTexto(modelo);
+    // Deixa o exemplo da pergunta selecionado, pra o professor digitar por cima
+    const comecoPergunta = inicio + antes.length + (String(numero).length + 2);
+    posicionarCursor(comecoPergunta, comecoPergunta + pergunta.length);
+  }
+  botaoQuestao.addEventListener('mousedown', e => e.preventDefault());
+  botaoQuestao.addEventListener('click', inserirQuestao);
+
+  // Botão Mais: abre o painel dos botões extras, do lado esquerdo da barrinha.
+  // Os botões de dentro ainda vão ser definidos depois.
+  botaoMais.addEventListener('mousedown', e => e.preventDefault());
+  botaoMais.addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.body.classList.toggle('menu-extra-aberto');
+  });
+  // Clicar fora do painel fecha ele
+  document.addEventListener('click', (e) => {
+    if (!menuExtra.contains(e.target) && e.target !== botaoMais) {
+      document.body.classList.remove('menu-extra-aberto');
+    }
+  });
+  // Botões extras: clicar num deles fecha o painel.
+  // Tabela, Fração, Índice e Expoente têm a função própria logo abaixo.
+  menuExtra.querySelectorAll('button').forEach(b => {
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.addEventListener('click', () => {
+      document.body.classList.remove('menu-extra-aberto');
+    });
+  });
+
+  // Botão Tabela: insere uma tabela 3x3 feita com tabulação.
+  // Digita na primeira célula e aperta Tab pra ir pra próxima, igual numa tabela de verdade.
+  function inserirTabela() {
+    const valor = extrairTexto();
+    const { inicio } = selecaoNoTexto();
+    const antes = inicio > 0 && valor[inicio - 1] !== '\n' ? '\n' : '';
+    const modelo = antes + '\t\t\n\t\t\n\t\t\n';
+    inserirTexto(modelo);
+    posicionarCursor(inicio + antes.length, inicio + antes.length);
+  }
+  botaoTabela.addEventListener('click', inserirTabela);
+
+  // Botão Fração: insere " / " onde o cursor estiver.
+  // Digita o número, toca em Fração, digita o outro número: 3 / 4 vira fração nas folhas.
+  botaoFracao.addEventListener('click', () => {
+    inserirTexto(' / ');
+  });
+
+  // Botão Índice: funciona como um interruptor, igual o Negrito, só que embaixo da linha.
+  // Sem nada selecionado: liga ou desliga o modo índice (pra logaritmo, ex: log₂, e fórmula molecular, ex: H₂O).
+  // Com um trecho selecionado: deixa o trecho em índice ou tira.
+  // O botão fica com a cor trocada quando o modo está ligado.
+  window.indiceLigado = false;
+  function sincronizarBotaoIndice() {
+    botaoIndice.classList.toggle('ativo', !!window.indiceLigado);
+  }
+  botaoIndice.addEventListener('click', () => {
+    textoEntrada.focus({ preventScroll: true });
+    const selecao = window.getSelection();
+    if (selecao.rangeCount && !selecao.getRangeAt(0).collapsed) {
+      document.execCommand('subscript');
+      window.indiceLigado = document.queryCommandState('subscript');
+    } else {
+      window.indiceLigado = !window.indiceLigado;
+      // Liga ou desliga o índice de verdade no teclado:
+      // sem isso, o que se digita depois sai normal.
+      if (document.queryCommandState('subscript') !== window.indiceLigado) {
+        document.execCommand('subscript');
+      }
+    }
+    sincronizarBotaoIndice();
+    textoEntrada.focus({ preventScroll: true });
+    textoEntrada.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  // Botão Expoente: funciona como um interruptor, igual o Índice, só que em cima da linha.
+  // Sem nada selecionado: liga ou desliga o modo expoente (ex: x²).
+  // Com um trecho selecionado: deixa o trecho em expoente ou tira.
+  // O botão fica com a cor trocada quando o modo está ligado.
+  window.expoenteLigado = false;
+  function sincronizarBotaoExpoente() {
+    botaoExpoente.classList.toggle('ativo', !!window.expoenteLigado);
+  }
+  botaoExpoente.addEventListener('click', () => {
+    textoEntrada.focus({ preventScroll: true });
+    const selecao = window.getSelection();
+    if (selecao.rangeCount && !selecao.getRangeAt(0).collapsed) {
+      document.execCommand('superscript');
+      window.expoenteLigado = document.queryCommandState('superscript');
+    } else {
+      window.expoenteLigado = !window.expoenteLigado;
+      // Liga ou desliga o expoente de verdade no teclado:
+      // sem isso, o que se digita depois sai normal.
+      if (document.queryCommandState('superscript') !== window.expoenteLigado) {
+        document.execCommand('superscript');
+      }
+    }
+    sincronizarBotaoExpoente();
+    textoEntrada.focus({ preventScroll: true });
+    textoEntrada.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  // Mede o teclado e a área visível, pra caixa fixa acompanhar
+  function atualizarBarraFlutuante() {
+    const vv = window.visualViewport;
+    if (!vv || !window.matchMedia('(max-width:767px)').matches) {
+      document.body.classList.remove('teclado-aberto');
+      return;
+    }
+    const alturaTeclado = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    raiz.style.setProperty('--altura-teclado', alturaTeclado + 'px');
+    raiz.style.setProperty('--altura-visivel', Math.round(vv.height) + 'px');
+    raiz.style.setProperty('--deslocamento-topo', Math.round(vv.offsetTop) + 'px');
+    const editando = document.activeElement === textoEntrada;
+    document.body.classList.toggle('teclado-aberto', alturaTeclado > 80 && editando);
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', atualizarBarraFlutuante);
+    window.visualViewport.addEventListener('scroll', atualizarBarraFlutuante);
+  }
+
+  // Modo de edição: cursor dentro da caixa fixa ela no topo e esconde os campos
+  textoEntrada.addEventListener('focus', () => {
+    document.body.classList.add('editando');
+    document.body.classList.remove('menu-aberto');
+    atualizarBarraFlutuante();
+    setTimeout(atualizarBarraFlutuante, 300);
+  });
+  textoEntrada.addEventListener('blur', () => {
+    setTimeout(() => {
+      if (document.activeElement !== textoEntrada) {
+        document.body.classList.remove('editando');
+      }
+      atualizarBarraFlutuante();
+    }, 100);
+  });
 </script>
 </body>
 </html>
