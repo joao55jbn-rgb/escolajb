@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anotações - MaisUm</title>
+<!-- SÓ ISSO AQUI É NOVO PRA INSTALAR -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#172554">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Anotações">  
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,Arial,sans-serif}
+  body{background:#fff;color:#1e293b;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+
+  .cabecalho{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.9rem 1rem .2rem;width:100%;max-width:100%;margin:0}
+  .logo-topo-wrap{display:flex;align-items:center;gap:.7rem;min-width:0;flex:1}
+  .logo-topo{width:44px;height:44px;min-width:44px;object-fit:cover;border-radius:10px;background:#f1f5f9}
+  .cabecalho .titulo-topo h1{font-size:1.2rem;color:#172554;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}
+  .cabecalho .titulo-topo p{font-size:.82rem;color:#64748b;margin-top:.15rem}
+  .botoes-topo{display:flex;align-items:center;gap:.5rem;flex-shrink:0}
+  .btn-modo-noturno{background:#172554;color:#fff;border:none;min-width:56px;height:48px;padding:.2rem .3rem;border-radius:12px;font-weight:800;cursor:pointer;font-size:.62rem;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 6px 16px rgba(23,37,84,.25);white-space:nowrap}
+  .btn-modo-noturno:active{transform:scale(.96)}
+  .btn-modo-noturno span{display:block;width:100%;text-align:center;white-space:nowrap}
+  .btn-salvar-enfeite{background:#16a34a;color:#fff;border:none;padding:.85rem 1.1rem;border-radius:12px;font-weight:800;cursor:pointer;font-size:.95rem;white-space:nowrap;box-shadow:0 6px 16px rgba(22,163,74,.25)}
+  .btn-salvar-enfeite:active{transform:scale(.96)}
+  .btn-voltar-icone{display:none;width:48px;height:48px;min-width:48px;background:#172554;color:#fff;border:none;border-radius:50%;cursor:pointer;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(23,37,84,.25)}
+  .btn-voltar-icone:active{transform:scale(.95)}
+  .btn-voltar-icone svg{width:24px;height:24px;display:block}
+  .btn-menu{width:48px;height:48px;min-width:48px;background:#172554;border:none;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 6px 16px rgba(23,37,84,.25)}
+  .btn-menu:active{transform:scale(.95)}
+  .btn-menu span{display:block;width:22px;height:2.5px;background:#fff;border-radius:10px}
+
+  .topo{padding:.4rem 1rem .4rem;width:100%;max-width:100%;margin:0}
+  #titulo{width:100%;border:1px solid #cbd5e1;border-left:4px solid #16a34a;border-radius:12px;padding:.9rem 1rem;font-size:1.15rem;font-weight:800;color:#172554;outline:none}
+  #titulo:focus{border-color:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.15)}
+  #titulo::placeholder{color:#94a3b8}
+
+  .fundo-escuro{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;opacity:0;pointer-events:none;transition:.25s}
+  .fundo-escuro.aberto{opacity:1;pointer-events:auto}
+  .painel{position:fixed;top:0;right:0;bottom:0;width:min(360px,88vw);background:#fff;z-index:21;transform:translateX(105%);transition:.28s ease;box-shadow:-10px 0 30px rgba(0,0,0,.2);display:flex;flex-direction:column}
+  .painel.aberto{transform:translateX(0)}
+  .painel-topo{display:flex;align-items:center;justify-content:space-between;padding:1rem 1rem .8rem;border-bottom:1px solid #e2e8f0}
+  .painel-topo h2{font-size:1.05rem;color:#172554}
+  .btn-fechar{width:38px;height:38px;border:none;background:#f1f5f9;border-radius:10px;font-size:1.1rem;font-weight:800;cursor:pointer;color:#334155}
+  .painel-busca{padding:.8rem 1rem 0}
+  #buscaProjetos{width:100%;border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:.8rem .9rem;font-size:.95rem;outline:none}
+  #buscaProjetos:focus{border-color:#172554;background:#fff}
+  .btn-nova-painel{margin:.8rem 1rem 0;background:#16a34a;color:#fff;border:none;padding:.85rem;border-radius:10px;font-weight:800;cursor:pointer;font-size:.95rem}
+  .btn-nova-painel:active{transform:scale(.98)}
+  .lista-projetos{flex:1;overflow-y:auto;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.6rem}
+  .projeto{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:.75rem .8rem;cursor:pointer;text-align:left;width:100%;display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+  .projeto.ativo{background:#172554;border-color:#172554}
+  .projeto.ativo b,.projeto.ativo small{color:#fff!important}
+  .projeto-conteudo{flex:1;min-width:0}
+  .projeto b{display:block;font-size:.92rem;color:#172554;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .projeto small{display:block;font-size:.78rem;color:#64748b;margin-top:.2rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .btn-excluir-lado{flex-shrink:0;width:42px;height:42px;min-width:42px;background:#fff;border:1px solid #fecaca;border-radius:10px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center}
+  .btn-excluir-lado:active{transform:scale(.94)}
+  .btn-excluir-lado.confirmar{width:auto;height:42px;padding:0 .7rem;background:#dc2626;border-color:#dc2626;color:#fff;font-size:.82rem;font-weight:800;white-space:nowrap}
+  .projeto.ativo .btn-excluir-lado{background:#fff}
+  .projeto.ativo .btn-excluir-lado.confirmar{background:#dc2626}
+  .vazio{color:#94a3b8;font-size:.85rem;text-align:center;padding:1rem 0;line-height:1.5}
+  .botoes-extras{border-top:1px solid #e2e8f0;padding:.8rem 1rem 1rem;display:flex;flex-direction:column;gap:.5rem}
+  .btn-extra{width:100%;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;padding:.85rem;border-radius:10px;font-weight:800;cursor:pointer;font-size:.92rem;text-align:left}
+  .btn-extra:active{transform:scale(.98)}
+
+  .editor-wrap{flex:1;width:100%;max-width:100%;margin:0;padding:0;display:flex;flex-direction:column;gap:0;min-height:0}
+  .ferramentas{display:flex;gap:.3rem;flex-wrap:nowrap;width:100%;padding:.4rem .4rem .4rem}
+  .ferramentas button{flex:1 1 0;min-width:0;height:48px;border:none;border-radius:10px;font-weight:800;cursor:pointer;font-size:1.15rem;display:flex;align-items:center;justify-content:center;padding:0}
+  .ferramentas button:active{transform:scale(.96)}
+  .btn-visualizar,.btn-copiar,.btn-baixar,.btn-zoom,.btn-negrito,.btn-tela-normal{background:#172554;color:#fff;border:1px solid #172554}
+  .btn-zoom{font-size:1rem}
+  .btn-negrito.ativo{background:#16a34a;border-color:#16a34a}
+  .btn-tela-normal{flex:1.9 1 0;min-width:56px;flex-direction:column;gap:0;line-height:1.15;font-size:.62rem;letter-spacing:0;white-space:nowrap;padding:0 .1rem;overflow:hidden}
+  .btn-tela-normal span{display:block;width:100%;text-align:center;white-space:nowrap}
+  #editor{flex:1;width:calc(100% - .8rem);max-width:calc(100% - .8rem);min-height:0;margin:.1rem .4rem .4rem .4rem;padding:.8rem;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;line-height:1.7;color:#1e293b;background:repeating-linear-gradient(#fff,#fff 26px,#f1f5f9 27px);overflow-y:auto;outline:none;white-space:pre-wrap;word-break:break-word}
+  #editor:focus{border:1px solid #16a34a;box-shadow:0 0 0 2px rgba(22,163,74,.12)}
+  #editor[contenteditable="false"]{background:#f8fafc;cursor:default}
+  #editor:empty:before{content:attr(data-placeholder);color:#94a3b8}
+  .rodape{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;padding:.5rem .8rem .5rem}
+  #status{font-size:.85rem;font-weight:700;color:#16a34a}
+  #contador{font-size:.8rem;color:#94a3b8}
+  .btn-voltar{width:100%;max-width:100%;margin:0;padding:0 1rem 1rem;display:flex;justify-content:center}
+  .btn-voltar button{width:56px;height:56px;background:#172554;color:#fff;border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(23,37,84,.3)}
+  .btn-voltar button:active{transform:scale(.95)}
+  .btn-voltar button svg{width:26px;height:26px;display:block}
+
+  body.digitando .cabecalho,body.digitando .topo,body.digitando .rodape,body.digitando .btn-voltar{display:none!important}
+  body.digitando .editor-wrap{padding:0;gap:0}
+  body.digitando .ferramentas{position:sticky;top:0;z-index:10;background:#fff;padding:.4rem .4rem .4rem}
+  body.digitando #editor{border:1px solid #cbd5e1;border-radius:10px;flex:1;min-height:0;width:calc(100% - .8rem)}
+
+  body.modo-visualizar .topo,body.modo-visualizar .ferramentas,body.modo-visualizar .rodape,body.modo-visualizar .btn-voltar{display:none!important}
+  body.modo-visualizar .cabecalho .titulo-topo p{display:none}
+  body.modo-visualizar .btn-salvar-enfeite{display:none!important}
+  /* NO MODO VISUALIZAR O MODO NOTURNO NÃO APARECE */
+  body.modo-visualizar .btn-modo-noturno{display:none!important}
+  body.modo-visualizar .btn-voltar-icone{display:flex!important}
+  body.modo-visualizar .logo-topo{display:none!important}
+  body.modo-visualizar .editor-wrap{padding:0;width:100%;max-width:100%}
+  body.modo-visualizar #editor{border:1px solid #cbd5e1;border-radius:10px;min-height:0;width:calc(100% - .8rem)}
+
+  body.modo-noturno{background:#0f172a;color:#e2e8f0}
+  body.modo-noturno .cabecalho .titulo-topo h1{color:#fff}
+  body.modo-noturno .cabecalho .titulo-topo p{color:#94a3b8}
+  body.modo-noturno .logo-topo{background:#1e293b}
+  body.modo-noturno #titulo{background:#1e293b;border-color:#334155;color:#fff}
+  body.modo-noturno #titulo::placeholder{color:#64748b}
+  body.modo-noturno #titulo:focus{border-color:#16a34a}
+  body.modo-noturno #editor{background:#1e293b;background:repeating-linear-gradient(#1e293b,#1e293b 26px,#162033 27px);color:#e2e8f0;border-color:#334155}
+  body.modo-noturno #editor:focus{border-color:#16a34a}
+  body.modo-noturno #editor[contenteditable="false"]{background:#1e293b}
+  body.modo-noturno #editor:empty:before{color:#64748b}
+  body.modo-noturno .painel{background:#0f172a}
+  body.modo-noturno .painel-topo{border-color:#1e293b}
+  body.modo-noturno .painel-topo h2{color:#fff}
+  body.modo-noturno .btn-fechar{background:#1e293b;color:#e2e8f0}
+  body.modo-noturno #buscaProjetos{background:#1e293b;border-color:#334155;color:#fff}
+  body.modo-noturno #buscaProjetos::placeholder{color:#64748b}
+  body.modo-noturno .projeto{background:#1e293b;border-color:#334155}
+  body.modo-noturno .projeto b{color:#fff}
+  body.modo-noturno .projeto small{color:#94a3b8}
+  body.modo-noturno .projeto.ativo{background:#172554;border-color:#172554}
+  body.modo-noturno .botoes-extras{border-color:#1e293b}
+  body.modo-noturno .btn-extra{background:#1e293b;border-color:#334155;color:#e2e8f0}
+  body.modo-noturno .btn-excluir-lado{background:#1e293b;border-color:#334155}
+  body.modo-noturno .vazio{color:#64748b}
+  body.modo-noturno .btn-modo-noturno{background:#f59e0b;color:#0f172a}
+  body.modo-noturno.digitando .ferramentas{background:#0f172a}
+  body.modo-noturno #contador{color:#64748b}
+
+  @media(max-width:600px){ .cabecalho{padding:.8rem .8rem .1rem} .topo{padding:.3rem .8rem .3rem} .editor-wrap{padding:0} .btn-salvar-enfeite{padding:.85rem .8rem;font-size:.9rem} .btn-tela-normal{font-size:.60rem} .btn-modo-noturno{font-size:.60rem;min-width:54px} }
+</style>
+</head>
+<body>
+
+  <div class="cabecalho">
+    <div class="logo-topo-wrap">
+      <img class="logo-topo" src="apst42.jpg" alt="">
+      <div class="titulo-topo"><h1 id="nomeCabecalho">Anotações</h1></div>
+    </div>
+    <div class="botoes-topo">
+      <button class="btn-modo-noturno" id="btnModoNoturno" onclick="alternarModoNoturno()" title="Modo Noturno" aria-label="Modo Noturno"><span>🌙 Modo</span><span>Noturno</span></button>
+      <button class="btn-salvar-enfeite" id="btnSalvarEnfeite" onclick="botaoSalvarEnfeite(this)">💾 Salvar</button>
+      <button class="btn-voltar-icone" id="btnVoltarIcone" onclick="sairVisualizar()" title="Voltar" aria-label="Voltar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
+      <button class="btn-menu" onclick="abrirPainel()" title="Abrir Meus Projetos" aria-label="Abrir menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+
+  <div class="topo"><input id="titulo" type="text" placeholder="✏️ Escreva o título aqui..." autocomplete="off"></div>
+
+  <div class="editor-wrap">
+    <div class="ferramentas">
+      <button class="btn-visualizar" onclick="entrarVisualizar()" title="Visualizar" aria-label="Visualizar">👁</button>
+      <button class="btn-copiar" onclick="copiar()" title="Copiar tudo" aria-label="Copiar tudo">📄</button>
+      <button class="btn-baixar" onclick="baixar()" title="Baixar" aria-label="Baixar">⬇️</button>
+      <button class="btn-tela-normal" title="Tela normal - enfeite" aria-label="Tela normal"><span style="font-size: 15px;">Tela</span><span style="font-size: 12px;">Normal</span></button>
+      <button class="btn-zoom" onclick="ajustarLetra(-1)" title="Diminuir letra" aria-label="Diminuir letra">A-</button>
+      <button class="btn-zoom" onclick="ajustarLetra(1)" title="Aumentar letra" aria-label="Aumentar letra">A+</button>
+      <button class="btn-negrito" id="btnNegrito" onmousedown="event.preventDefault(); alternarNegrito()" title="Negrito" aria-label="Negrito"><b>B</b></button>
+    </div>
+    <div id="editor" contenteditable="true" data-placeholder="Começa a escrever aqui... Tudo fica salvo automaticamente."></div>
+    <div class="rodape"><span id="status">Projeto novo em branco</span><span id="contador">0 caracteres</span></div>
+  </div>
+
+  <div class="btn-voltar"><button onclick="history.back()" title="Voltar" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button></div>
+
+  <div class="fundo-escuro" id="fundoEscuro" onclick="fecharPainel()"></div>
+  <aside class="painel" id="painel">
+    <div class="painel-topo"><h2>📂 Meus Projetos</h2><button class="btn-fechar" onclick="fecharPainel()">✕</button></div>
+    <div class="painel-busca"><input id="buscaProjetos" type="search" placeholder="🔍 Buscar projetos... (opcional)" autocomplete="off"></div>
+    <button class="btn-nova-painel" onclick="novaNota();fecharPainel()">＋ Novo Projeto</button>
+    <div class="lista-projetos" id="listaProjetos"></div>
+    <div class="botoes-extras">
+      <button class="btn-extra" onclick="acaoFutura1()">⭐ Botão 1 - ação a definir</button>
+      <button class="btn-extra" onclick="acaoFutura2()">📌 Botão 2 - ação a definir</button>
+      <button class="btn-extra" onclick="acaoFutura3()">⚙️ Botão 3 - ação a definir</button>
+    </div>
+  </aside>
+
+<script>
+  const tituloEl = document.getElementById('titulo');
+  const editorEl = document.getElementById('editor');
+  const buscaEl = document.getElementById('buscaProjetos');
+  const listaEl = document.getElementById('listaProjetos');
+  const painelEl = document.getElementById('painel');
+  const fundoEl = document.getElementById('fundoEscuro');
+  const statusEl = document.getElementById('status');
+  const contadorEl = document.getElementById('contador');
+  const nomeCabecalhoEl = document.getElementById('nomeCabecalho');
+  const btnNegritoEl = document.getElementById('btnNegrito');
+  const btnModoNoturnoEl = document.getElementById('btnModoNoturno');
+  const NOME_PADRAO_CABECALHO = 'Anotações';
+  const CHAVE_LISTA = 'bloco_anotacoes_lista';
+  let notas = [];
+  let notaAtualId = null;
+  let buscaAtual = '';
+  let timer = null;
+  let tamanhoLetra = parseInt(localStorage.getItem('bloco_letra') || '16');
+  let idAguardandoExcluir = null;
+  let timerExcluir = null;
+  let trocandoNota = false;
+  function novoId(){ return 'nota_' + Date.now() + '_' + Math.random().toString(36).slice(2,7); }
+  function paraString(v){ return String(v ?? ''); }
+  function textoEditor(){ return paraString(editorEl.innerText || ''); }
+  function htmlEditor(){ return paraString(editorEl.innerHTML || ''); }
+  function setTextoEditor(html){ editorEl.innerHTML = paraString(html); }
+  function carregarLista(){
+    try{ notas = JSON.parse(localStorage.getItem(CHAVE_LISTA) || '[]'); }catch(e){ notas = []; }
+    if(!Array.isArray(notas)) notas = [];
+    notas = notas.map(n => ({ id: paraString(n.id), titulo: paraString(n.titulo), texto: paraString(n.texto), html: paraString(n.html || n.texto), atualizadoEm: Number(n.atualizadoEm) || Date.now() }));
+  }
+  function salvarLista(){ localStorage.setItem(CHAVE_LISTA, JSON.stringify(notas)); }
+  window.botaoSalvarEnfeite = function(botao){
+    const textoOriginal = '💾 Salvar';
+    botao.textContent = '✅ Salvo!';
+    setTimeout(() => { botao.textContent = textoOriginal; }, 1200);
+  };
+  function aplicarModoNoturno(){
+    const ligado = localStorage.getItem('anotacoes_modo_noturno') === '1';
+    document.body.classList.toggle('modo-noturno', ligado);
+    if(btnModoNoturnoEl) btnModoNoturnoEl.innerHTML = ligado ? '<span>☀️ Modo</span><span>Claro</span>' : '<span>🌙 Modo</span><span>Noturno</span>';
+  }
+  window.alternarModoNoturno = function(){
+    const ligado = document.body.classList.contains('modo-noturno');
+    localStorage.setItem('anotacoes_modo_noturno', ligado ? '0' : '1');
+    aplicarModoNoturno();
+  };
+  aplicarModoNoturno();
+  window.alternarNegrito = function(){
+    editorEl.focus();
+    document.execCommand('bold', false, null);
+    atualizarBotaoNegrito();
+    agendarSalvar();
+  };
+  function atualizarBotaoNegrito(){
+    try{ btnNegritoEl.classList.toggle('ativo', document.queryCommandState('bold')); }catch(e){}
+  }
+  function entrarDigitando(){
+    if(document.body.classList.contains('modo-visualizar')) return;
+    document.body.classList.add('digitando');
+    atualizarBotaoNegrito();
+  }
+  function sairDigitando(){
+    setTimeout(() => {
+      if(document.activeElement === editorEl || document.activeElement === btnNegritoEl) return;
+      document.body.classList.remove('digitando');
+    }, 200);
+  }
+  editorEl.addEventListener('focus', entrarDigitando);
+  editorEl.addEventListener('click', entrarDigitando);
+  editorEl.addEventListener('input', () => { entrarDigitando(); atualizarBotaoNegrito(); agendarSalvar(); });
+  editorEl.addEventListener('keyup', () => { entrarDigitando(); atualizarBotaoNegrito(); });
+  editorEl.addEventListener('blur', sairDigitando);
+  tituloEl.addEventListener('focus', () => { document.body.classList.remove('digitando'); });
+  document.addEventListener('click', (e) => {
+    if(e.target !== editorEl && !editorEl.contains(e.target) && !e.target.closest('.ferramentas') && e.target !== tituloEl){
+      if(document.activeElement !== editorEl) document.body.classList.remove('digitando');
+    }
+  });
+  window.entrarVisualizar = function(){
+    document.body.classList.add('modo-visualizar');
+    document.body.classList.remove('digitando');
+    fecharPainel();
+    const tituloSalvo = paraString(tituloEl.value).trim();
+    nomeCabecalhoEl.textContent = tituloSalvo || '(Sem título)';
+    editorEl.contentEditable = 'false';
+    editorEl.blur();
+    editorEl.scrollTop = 0;
+    requestAnimationFrame(() => { editorEl.scrollTop = 0; });
+  };
+  window.sairVisualizar = function(){
+    document.body.classList.remove('modo-visualizar');
+    nomeCabecalhoEl.textContent = NOME_PADRAO_CABECALHO;
+    editorEl.contentEditable = 'true';
+    editorEl.focus();
+  };
+  window.abrirPainel = function(){
+    if(!trocandoNota) salvarAgora();
+    carregarLista();
+    painelEl.classList.add('aberto'); fundoEl.classList.add('aberto');
+    buscaEl.value = '';
+    buscaAtual = '';
+    renderizarLista();
+  };
+  window.fecharPainel = function(){ painelEl.classList.remove('aberto'); fundoEl.classList.remove('aberto'); };
+  function renderizarLista(){
+    listaEl.innerHTML = '';
+    const termo = paraString(buscaAtual).trim().toLowerCase();
+    const filtradas = notas.filter(n => {
+      if(!termo) return true;
+      return paraString(n.titulo).toLowerCase().includes(termo) || paraString(n.texto).toLowerCase().includes(termo);
+    });
+    if(!filtradas.length){
+      const v = document.createElement('div');
+      v.className = 'vazio';
+      v.textContent = termo ? 'Nenhum projeto achado pra "' + buscaAtual + '".' : 'Nenhum projeto salvo ainda. Começa a escrever que salva sozinho.';
+      listaEl.appendChild(v);
+      return;
+    }
+    filtradas.forEach(n => {
+      const div = document.createElement('div');
+      div.className = 'projeto' + (n.id === notaAtualId ? ' ativo' : '');
+      const conteudo = document.createElement('div');
+      conteudo.className = 'projeto-conteudo';
+      const b = document.createElement('b');
+      b.textContent = paraString(n.titulo).trim() || '(Sem título)';
+      const s = document.createElement('small');
+      const data = n.atualizadoEm ? new Date(n.atualizadoEm).toLocaleDateString('pt-BR') : '';
+      s.textContent = (data ? data + ' • ' : '') + paraString(n.texto).slice(0,80).replace(/\n/g,' ');
+      conteudo.appendChild(b); conteudo.appendChild(s);
+      conteudo.onclick = () => { abrirNota(n.id); fecharPainel(); };
+      const btnEx = document.createElement('button');
+      btnEx.className = 'btn-excluir-lado';
+      btnEx.title = 'Excluir';
+      if(idAguardandoExcluir === n.id){ btnEx.classList.add('confirmar'); btnEx.textContent = 'Excluir'; }
+      else { btnEx.textContent = '🗑'; }
+      btnEx.onclick = (e) => { e.stopPropagation(); cliqueExcluir(n.id, btnEx); };
+      div.appendChild(conteudo);
+      div.appendChild(btnEx);
+      listaEl.appendChild(div);
+    });
+  }
+  function cliqueExcluir(id, botao){
+    if(idAguardandoExcluir !== id){
+      idAguardandoExcluir = id;
+      clearTimeout(timerExcluir);
+      timerExcluir = setTimeout(() => { idAguardandoExcluir = null; renderizarLista(); }, 4000);
+      renderizarLista();
+      return;
+    }
+    clearTimeout(timerExcluir);
+    idAguardandoExcluir = null;
+    const n = notas.find(x => x.id === id);
+    const nome = n ? (paraString(n.titulo).trim() || 'Sem título') : 'Sem título';
+    const confirmar = confirm('Tem certeza que quer excluir?\n\n"' + nome + '"\n\nNão dá pra desfazer. Anotação importante vai ser apagada.');
+    if(!confirmar){ renderizarLista(); return; }
+    notas = notas.filter(x => x.id !== id);
+    salvarLista();
+    if(id === notaAtualId) novaNota();
+    renderizarLista();
+    atualizarRodape('🗑 Projeto excluído');
+  }
+  function atualizarRodape(msg, cor){
+    if(msg){ statusEl.textContent = msg; statusEl.style.color = cor || '#16a34a'; }
+    contadorEl.textContent = textoEditor().length.toLocaleString('pt-BR') + ' caracteres';
+  }
+  function aplicarLetra(){
+    tamanhoLetra = Math.min(24, Math.max(14, tamanhoLetra));
+    editorEl.style.fontSize = tamanhoLetra + 'px';
+    localStorage.setItem('bloco_letra', String(tamanhoLetra));
+  }
+  window.ajustarLetra = function(d){ tamanhoLetra += d; aplicarLetra(); };
+  aplicarLetra();
+  function novaNota(){
+    trocandoNota = true;
+    clearTimeout(timer);
+    if(notaAtualId && (paraString(tituloEl.value).trim() || textoEditor().trim())){
+      const tituloAntigo = paraString(tituloEl.value);
+      const textoAntigo = textoEditor();
+      const htmlAntigo = htmlEditor();
+      const idAntigo = paraString(notaAtualId);
+      const idxAntigo = notas.findIndex(n => n.id === idAntigo);
+      if(tituloAntigo.trim() || textoAntigo.trim()){
+        const objAntigo = { id: idAntigo, titulo: tituloAntigo, texto: textoAntigo, html: htmlAntigo, atualizadoEm: Date.now() };
+        if(idxAntigo >= 0) notas[idxAntigo] = objAntigo; else notas.unshift(objAntigo);
+        salvarLista();
+      }
+    }
+    document.body.classList.remove('modo-visualizar');
+    nomeCabecalhoEl.textContent = NOME_PADRAO_CABECALHO;
+    editorEl.contentEditable = 'true';
+    notaAtualId = novoId();
+    tituloEl.value = '';
+    editorEl.innerHTML = '';
+    atualizarRodape('📓 Projeto novo em branco - começa a escrever que salva sozinho');
+    tituloEl.focus();
+    setTimeout(() => { trocandoNota = false; }, 300);
+  }
+  window.novaNota = novaNota;
+  function abrirNota(id){
+    if(trocandoNota) return;
+    trocandoNota = true;
+    clearTimeout(timer);
+    const estavaVisualizando = document.body.classList.contains('modo-visualizar');
+    const tituloAntes = paraString(tituloEl.value);
+    const textoAntes = textoEditor();
+    const htmlAntes = htmlEditor();
+    const idAntes = paraString(notaAtualId);
+    if(idAntes && (tituloAntes.trim() || textoAntes.trim())){
+      const objAntes = { id: idAntes, titulo: tituloAntes, texto: textoAntes, html: htmlAntes, atualizadoEm: Date.now() };
+      const idxAntes = notas.findIndex(n => n.id === idAntes);
+      if(idxAntes >= 0) notas[idxAntes] = objAntes; else notas.unshift(objAntes);
+      salvarLista();
+    }
+    const n = notas.find(x => x.id === paraString(id));
+    if(!n){ trocandoNota = false; return; }
+    const tituloNovo = paraString(n.titulo);
+    const htmlNovo = paraString(n.html || n.texto);
+    notaAtualId = paraString(n.id);
+    tituloEl.value = tituloNovo;
+    setTextoEditor(htmlNovo);
+    clearTimeout(timer);
+    if(estavaVisualizando){
+      nomeCabecalhoEl.textContent = tituloNovo.trim() || '(Sem título)';
+      editorEl.contentEditable = 'false';
+      editorEl.blur();
+      editorEl.scrollTop = 0;
+    } else {
+      atualizarRodape('✅ Projeto "' + (tituloNovo || 'Sem título') + '" aberto');
+      editorEl.focus();
+    }
+    setTimeout(() => { trocandoNota = false; }, 300);
+  }
+  function salvarAgora(){
+    if(trocandoNota) return;
+    clearTimeout(timer);
+    if(!notaAtualId) return;
+    const titulo = paraString(tituloEl.value);
+    const texto = textoEditor();
+    const html = htmlEditor();
+    if(!titulo.trim() && !texto.trim()) return;
+    const obj = { id: paraString(notaAtualId), titulo, texto, html, atualizadoEm: Date.now() };
+    const idx = notas.findIndex(n => n.id === paraString(notaAtualId));
+    if(idx >= 0) notas[idx] = obj; else notas.unshift(obj);
+    notas.sort((a,b) => b.atualizadoEm - a.atualizadoEm);
+    salvarLista();
+    const hora = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+    atualizarRodape('✅ Salvo às ' + hora + ' • "' + (titulo.trim() || 'Sem título') + '"');
+  }
+  function agendarSalvar(){
+    if(trocandoNota) return;
+    atualizarRodape('✏️ Salvando...', '#d97706');
+    clearTimeout(timer);
+    timer = setTimeout(salvarAgora, 800);
+  }
+  editorEl.addEventListener('paste', function(e){
+    if(editorEl.contentEditable === 'false') { e.preventDefault(); return; }
+    e.preventDefault();
+    const textoColado = paraString((e.clipboardData || window.clipboardData).getData('text/plain'));
+    if(document.queryCommandState('bold')){
+      document.execCommand('insertHTML', false, '<b>' + textoColado.replace(/</g,'&lt;') + '</b>');
+    } else {
+      document.execCommand('insertText', false, textoColado);
+    }
+    entrarDigitando();
+    agendarSalvar();
+  });
+  tituloEl.addEventListener('paste', function(e){
+    e.preventDefault();
+    const textoColado = paraString((e.clipboardData || window.clipboardData).getData('text/plain')).replace(/\n/g,' ');
+    const inicio = tituloEl.selectionStart;
+    const fim = tituloEl.selectionEnd;
+    const atual = paraString(tituloEl.value);
+    tituloEl.value = atual.slice(0, inicio) + textoColado + atual.slice(fim);
+    const novaPos = inicio + textoColado.length;
+    tituloEl.setSelectionRange(novaPos, novaPos);
+    agendarSalvar();
+  });
+  tituloEl.addEventListener('input', () => { tituloEl.value = paraString(tituloEl.value); agendarSalvar(); });
+  buscaEl.addEventListener('input', () => { buscaAtual = paraString(buscaEl.value); renderizarLista(); });
+  window.addEventListener('pagehide', () => { if(!trocandoNota) salvarAgora(); });
+  window.addEventListener('beforeunload', () => { if(!trocandoNota) salvarAgora(); });
+  window.acaoFutura1 = function(){ alert('Botão 1 - ação vai ser definida depois'); };
+  window.acaoFutura2 = function(){ alert('Botão 2 - ação vai ser definida depois'); };
+  window.acaoFutura3 = function(){ alert('Botão 3 - ação vai ser definida depois'); };
+  window.copiar = async function(){
+    const textoFinal = paraString((paraString(tituloEl.value) ? paraString(tituloEl.value) + '\n\n' : '') + textoEditor());
+    if(!textoFinal.trim()){
+      atualizarRodape('⚠️ Nada pra copiar, arquivo vazio.', '#dc2626'); return;
+    }
+    try{
+      await navigator.clipboard.writeText(textoFinal);
+      atualizarRodape('✅ Copiado!');
+    }catch(e){
+      atualizarRodape('👆 Toca e segura e escolhe Copiar', '#d97706');
+    }
+  };
+  window.baixar = function(){
+    const textoFinal = paraString((paraString(tituloEl.value) ? paraString(tituloEl.value) + '\n\n' : '') + textoEditor());
+    if(!textoFinal.trim()){
+      atualizarRodape('⚠️ Nada pra baixar, arquivo vazio.', '#dc2626'); return;
+    }
+    const blob = new Blob([textoFinal], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (paraString(tituloEl.value) ? paraString(tituloEl.value).toLowerCase().replace(/[^a-z0-9]+/g,'-') : 'anotacao') + '.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    atualizarRodape('✅ Baixado!');
+  };
+  carregarLista();
+  novaNota();
+    // SÓ ISSO AQUI É NOVO PRA INSTALAR COMO APP
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    });
+  }
+</script>
+</body>
+</html>
