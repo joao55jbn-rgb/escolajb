@@ -1,12 +1,15 @@
 {
+  "id": "/escolajb/hinario/hinario/",
   "name": "Hinário Adventista",
   "short_name": "Hinário",
   "description": "Hinário Adventista - funciona offline",
+  "lang": "pt-BR",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0b3c5d",
   "theme_color": "#0b3c5d",
-  "orientation": "portrait",
   "icons": [
     {
       "src": "icon-192.png",
@@ -25,6 +28,14 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow"
     }
   ]
 }
