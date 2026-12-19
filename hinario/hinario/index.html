@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hinário Adventista</title>
+  <!-- PWA - instalar como app -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b3c5d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hinário Adventista">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
   <style>
     * {
       box-sizing: border-box;
@@ -707,7 +716,14 @@
     document.addEventListener("click", (e) => {
       if (!menuOpcoes.contains(e.target)) menuOpcoes.classList.remove("aberto");
     });
-
+// PWA - registra o service worker pra baixar tudo e funcionar offline
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(() => console.log('App pronto pra offline'))
+      .catch((e) => console.log('Erro no offline', e));
+  });
+}
     renderizarLista();
   </script>
 </body>
