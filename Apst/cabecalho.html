@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulário Escolar - Atividade</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f9;margin:0;padding:16px;color:#222}
+  .caixa{background:#fff;padding:20px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.1);max-width:700px;margin:0 auto 18px}
+  h2{margin:0 0 16px;font-size:20px;color:#2c3e50;text-align:center}
+  .campo{margin-bottom:13px}
+  label{display:block;font-weight:bold;margin-bottom:5px;font-size:14px}
+  input,textarea,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:5px;font-size:14px;font-family:inherit;outline:none;background:#fff}
+  textarea{resize:vertical;min-height:80px}
+  .linha{display:flex;gap:12px}.linha .campo{flex:1}
+  .numero{max-width:90px}
+  .preview{display:none;margin-top:8px;text-align:center;border:1px dashed #ccc;border-radius:5px;padding:8px;background:#f9f9f9}
+  .preview img{max-width:220px;max-height:160px;object-fit:contain}
+  button{width:100%;padding:13px;border:none;border-radius:5px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff;margin-top:8px}
+  .btn-add{background:#2980b9}.btn-imprimir{background:#27ae60}.btn-limpar{background:#e74c3c}
+  .btn-feitas{background:#8e44ad}.btn-cancelar{background:#7f8c8d;display:none}
+  .btn-deletar-imagem{width:auto;padding:8px 14px;font-size:13px;background:#e74c3c;margin-top:8px}
+  .botoes{max-width:700px;margin:0 auto 18px}
+  .opcao-colunas{background:#fff;padding:14px 20px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+
+  #listaFeitas{display:none;background:#fff;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.1);padding:14px;margin-top:8px}
+  #listaFeitas.aberta{display:block}
+  .item-feita{border:1px solid #ddd;border-radius:6px;padding:10px;margin-bottom:10px}
+  .item-feita:last-child{margin-bottom:0}
+  .item-feita .resumo{font-size:14px;margin-bottom:8px;overflow-wrap:break-word}
+  .item-feita img{max-width:120px;max-height:80px;object-fit:contain;display:block;margin:6px 0}
+  .item-feita .acoes{display:flex;gap:8px}
+  .item-feita button{margin-top:0;padding:10px;font-size:14px}
+  .btn-editar{background:#f39c12}.btn-apagar{background:#e74c3c}
+  .vazio{font-size:14px;color:#777;text-align:center}
+
+  #paginas{max-width:210mm;margin:0 auto 18px}
+  .paginaWrap{position:relative;width:100%;overflow:hidden;margin-bottom:14px}
+  .pagina{display:flex;flex-direction:column;background:#fff;color:#000;width:210mm;height:297mm;padding:12mm;box-shadow:0 0 10px rgba(0,0,0,.12);transform-origin:top left;position:absolute;left:0;top:0;overflow:hidden}
+  .cabecalho{width:100%;border:1.5px solid #000;border-collapse:collapse;margin-bottom:14px;flex:none}
+  .cabecalho td{border:1px solid #000;padding:7px 10px;font-size:13px;vertical-align:middle;color:#000}
+  .logo-cel{width:110px;text-align:center}.logo-cel img{max-width:90px;max-height:75px;object-fit:contain}
+  .escola{text-align:center;font-size:16px;font-weight:bold;text-transform:uppercase}
+  .colunas{flex:1;min-height:0;display:flex;gap:8mm}
+  .coluna{flex:1;min-width:0;overflow:hidden}
+  .colunas.duas .coluna:first-child{border-right:1px solid #bbb;padding-right:4mm}
+  .questao{font-size:14px;line-height:1.4;text-align:justify;color:#000;overflow-wrap:break-word}
+  .questao img{display:block;max-width:75%;max-height:200px;object-fit:contain;margin:8px auto}
+  .alternativas{margin:6px 0 0 18px;text-align:left}
+  .alternativa{margin:4px 0}
+  .espaco-questao{height:14px}
+
+  @media print{
+    @page{size:A4 portrait;margin:0}
+    html,body{background:#fff!important;padding:0!important;margin:0!important}
+    .caixa,.botoes{display:none!important}
+    #paginas{max-width:none!important;margin:0!important}
+    .paginaWrap{position:static!important;height:auto!important;overflow:visible!important;margin:0!important}
+    .pagina{display:flex!important;transform:none!important;position:static!important;box-shadow:none!important;
+      width:210mm!important;height:297mm!important;padding:12mm!important;margin:0!important;
+      overflow:hidden!important;color:#000!important;page-break-after:always;break-after:page}
+    .paginaWrap:last-child .pagina{page-break-after:auto;break-after:auto}
+    .pagina *{color:#000!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="caixa">
+  <h2>Dados da Atividade</h2>
+  <div class="campo"><label for="logo">Logo da Escola</label>
+    <input type="file" id="logo" accept="image/*">
+    <div class="preview" id="previewLogo">
+      <img id="imgLogo" alt=""><br>
+      <button type="button" class="btn-deletar-imagem" onclick="deletarLogo()">🗑️ Deletar logo</button>
+    </div>
+  </div>
+  <div class="campo"><label for="nomeEscola">Nome da Escola</label>
+    <input id="nomeEscola" value="Escola Municipal Costa e Silva"></div>
+  <div class="campo"><label for="nomeAluno">Nome do Aluno</label>
+    <input id="nomeAluno" value="Maelly Iasmin Pinheiro Neves"></div>
+  <div class="campo"><label for="nomeProfessor">Nome do Professor</label>
+    <input id="nomeProfessor" value="João Batista"></div>
+  <div class="linha">
+    <div class="campo"><label for="turma">Turma</label><input id="turma" value="6º ano"></div>
+    <div class="campo"><label for="data">Data</label><input type="date" id="data"></div>
+  </div>
+</div>
+
+<div class="caixa">
+  <h2 id="tituloQuestao">Nova Questão</h2>
+  <div class="campo numero"><label for="qNumero">Nº</label>
+    <input type="number" id="qNumero" value="1" min="1"></div>
+  <div class="campo"><label for="qTexto">Questão</label>
+    <textarea id="qTexto" placeholder="Digite o enunciado da questão..."></textarea></div>
+  <div class="campo"><label for="qImagem">Imagem da questão</label>
+    <input type="file" id="qImagem" accept="image/*">
+    <div class="preview" id="previewQuestao">
+      <img id="imgQuestao" alt=""><br>
+      <button type="button" class="btn-deletar-imagem" onclick="deletarImagemQuestao()">🗑️ Deletar imagem</button>
+    </div>
+  </div>
+  <div class="campo"><label for="qTextoBaixo">Texto embaixo da imagem</label>
+    <textarea id="qTextoBaixo" placeholder="Digite o texto que vai embaixo da imagem..."></textarea></div>
+  <div class="campo"><label for="altA">a)</label><input id="altA"></div>
+  <div class="campo"><label for="altB">b)</label><input id="altB"></div>
+  <div class="campo"><label for="altC">c)</label><input id="altC"></div>
+  <div class="campo"><label for="altD">d)</label><input id="altD"></div>
+  <div class="campo"><label for="altE">e)</label><input id="altE"></div>
+</div>
+
+<div class="botoes">
+  <button class="btn-add" id="botaoSalvar" type="button" onclick="adicionarQuestao()">➕ Salvar questão e fazer a próxima</button>
+  <button class="btn-cancelar" id="botaoCancelar" type="button" onclick="cancelarEdicao()">✕ Cancelar edição</button>
+  <button class="btn-feitas" id="botaoFeitas" type="button" onclick="alternarListaFeitas()">📋 Questões já feitas (0)</button>
+  <div id="listaFeitas"></div>
+</div>
+
+<div id="paginas"></div>
+
+<div class="botoes">
+  <div class="opcao-colunas">
+    <label for="numeroColunas">Colunas das questões</label>
+    <select id="numeroColunas">
+      <option value="1" selected>1 coluna</option>
+      <option value="2">2 colunas</option>
+    </select>
+  </div>
+  <button class="btn-imprimir" type="button" onclick="imprimirFolha()">🖨️ Imprimir / Salvar PDF</button>
+  <button class="btn-limpar" type="button" onclick="limparQuestoes()">🗑️ Apagar todas as questões</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let logoAtual = '';
+let imagemQuestaoAtual = '';
+let questoesSalvas = [];
+let editandoIndice = -1;
+let cabecalhoHTML = '';
+
+function escapar(t){
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function lerImagem(input, destino, caixa, guardarEm){
+  const arquivo = input.files[0];
+  if(!arquivo) return;
+  const leitor = new FileReader();
+  leitor.onload = function(e){
+    destino.src = e.target.result;
+    caixa.style.display = 'block';
+    if(guardarEm === 'logo') logoAtual = e.target.result;
+    if(guardarEm === 'questao') imagemQuestaoAtual = e.target.result;
+    atualizarCabecalho();
+    renderizarPaginas();
+  };
+  leitor.readAsDataURL(arquivo);
+}
+$('logo').addEventListener('change', function(){ lerImagem($('logo'), $('imgLogo'), $('previewLogo'), 'logo'); });
+$('qImagem').addEventListener('change', function(){ lerImagem($('qImagem'), $('imgQuestao'), $('previewQuestao'), 'questao'); });
+
+function deletarLogo(){
+  logoAtual = ''; $('logo').value = ''; $('imgLogo').src = '';
+  $('previewLogo').style.display = 'none';
+  atualizarCabecalho(); renderizarPaginas();
+}
+function deletarImagemQuestao(){
+  imagemQuestaoAtual = ''; $('qImagem').value = ''; $('imgQuestao').src = '';
+  $('previewQuestao').style.display = 'none';
+  renderizarPaginas();
+}
+
+function atualizarCabecalho(){
+  const escola = $('nomeEscola').value.trim();
+  const aluno = $('nomeAluno').value.trim();
+  const professor = $('nomeProfessor').value.trim();
+  const turma = $('turma').value.trim();
+  const dataTexto = $('data').value ? $('data').value.split('-').reverse().join('/') : '';
+
+  if(!escola && !aluno && !professor && !turma && !dataTexto && !logoAtual){
+    cabecalhoHTML = ''; return;
+  }
+  const linhas = [];
+  if(escola) linhas.push('<td class="escola">' + escapar(escola) + '</td>');
+  if(aluno) linhas.push('<td><b>Aluno</b>: ' + escapar(aluno) + '</td>');
+  const ultima = [];
+  if(professor) ultima.push('<b>Professor</b>: ' + escapar(professor));
+  if(turma) ultima.push('<b>Turma</b>: ' + escapar(turma));
+  if(dataTexto) ultima.push('<b>Data</b>: ' + dataTexto);
+  if(ultima.length) linhas.push('<td>' + ultima.join(' &nbsp;&nbsp; ') + '</td>');
+
+  if(!linhas.length){
+    cabecalhoHTML = '<table class="cabecalho"><tr><td class="logo-cel"><img src="' + logoAtual + '"></td></tr></table>';
+    return;
+  }
+  cabecalhoHTML = '<table class="cabecalho"><tr>' +
+    (logoAtual ? '<td rowspan="' + linhas.length + '" class="logo-cel"><img src="' + logoAtual + '"></td>' : '') +
+    linhas.join('</tr><tr>') + '</tr></table>';
+}
+['nomeEscola','nomeAluno','nomeProfessor','turma','data'].forEach(function(id){
+  $(id).addEventListener('input', function(){ atualizarCabecalho(); renderizarPaginas(); });
+  $(id).addEventListener('change', function(){ atualizarCabecalho(); renderizarPaginas(); });
+});
+
+function questaoDoFormulario(){
+  return {
+    numero: $('qNumero').value.trim(),
+    texto: $('qTexto').value.trim(),
+    imagem: imagemQuestaoAtual,
+    textoBaixo: $('qTextoBaixo').value.trim(),
+    alternativas: [$('altA').value.trim(), $('altB').value.trim(), $('altC').value.trim(),
+                   $('altD').value.trim(), $('altE').value.trim()]
+  };
+}
+function questaoVazia(q){
+  return !q.texto && !q.imagem && !q.textoBaixo &&
+         !q.alternativas.some(function(a){ return a !== ''; });
+}
+['qNumero','qTexto','qTextoBaixo','altA','altB','altC','altD','altE'].forEach(function(id){
+  $(id).addEventListener('input', renderizarPaginas);
+});
+
+function alternarListaFeitas(){
+  $('listaFeitas').classList.toggle('aberta');
+  atualizarListaFeitas();
+}
+function atualizarListaFeitas(){
+  $('botaoFeitas').textContent = '📋 Questões já feitas (' + questoesSalvas.length + ')';
+  if(!questoesSalvas.length){
+    $('listaFeitas').innerHTML = '<div class="vazio">Nenhuma questão salva ainda.</div>';
+    return;
+  }
+  $('listaFeitas').innerHTML = questoesSalvas.map(function(q, i){
+    const letras = ['a','b','c','d','e'];
+    const alternativas = q.alternativas
+      .map(function(texto, j){ return texto ? letras[j] + ') ' + escapar(texto) : ''; })
+      .filter(Boolean).join('<br>');
+    return '<div class="item-feita">' +
+      '<div class="resumo"><b>' + escapar(q.numero || (i+1)) + '.</b> ' + escapar(q.texto) +
+      (q.imagem ? '<img src="' + q.imagem + '">' : '') +
+      (q.textoBaixo ? '<br>' + escapar(q.textoBaixo) : '') +
+      (alternativas ? '<br>' + alternativas : '') + '</div>' +
+      '<div class="acoes">' +
+        '<button type="button" class="btn-editar" onclick="editarQuestao(' + i + ')">✏️ Editar</button>' +
+        '<button type="button" class="btn-apagar" onclick="apagarQuestao(' + i + ')">🗑️ Apagar</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+function editarQuestao(indice){
+  const q = questoesSalvas[indice];
+  editandoIndice = indice;
+  $('qNumero').value = q.numero;
+  $('qTexto').value = q.texto;
+  $('qTextoBaixo').value = q.textoBaixo;
+  $('altA').value = q.alternativas[0];
+  $('altB').value = q.alternativas[1];
+  $('altC').value = q.alternativas[2];
+  $('altD').value = q.alternativas[3];
+  $('altE').value = q.alternativas[4];
+  imagemQuestaoAtual = q.imagem;
+  $('qImagem').value = '';
+  if(q.imagem){
+    $('imgQuestao').src = q.imagem;
+    $('previewQuestao').style.display = 'block';
+  }else{
+    $('imgQuestao').src = '';
+    $('previewQuestao').style.display = 'none';
+  }
+  $('tituloQuestao').textContent = 'Editando a questão ' + (q.numero || (indice+1));
+  $('botaoSalvar').textContent = '💾 Salvar alteração';
+  $('botaoCancelar').style.display = 'block';
+  $('listaFeitas').classList.remove('aberta');
+  renderizarPaginas();
+  $('qTexto').scrollIntoView({behavior:'smooth'});
+  $('qTexto').focus();
+}
+
+function apagarQuestao(indice){
+  const q = questoesSalvas[indice];
+  if(!confirm('Apagar a questão ' + (q.numero || (indice+1)) + '?')) return;
+  questoesSalvas.splice(indice, 1);
+  if(editandoIndice === indice) cancelarEdicao();
+  atualizarListaFeitas();
+  renderizarPaginas();
+}
+
+function limparFormulario(proximoNumero){
+  $('qNumero').value = proximoNumero;
+  $('qTexto').value = '';
+  $('qTextoBaixo').value = '';
+  $('altA').value = $('altB').value = $('altC').value = $('altD').value = $('altE').value = '';
+  imagemQuestaoAtual = ''; $('qImagem').value = ''; $('imgQuestao').src = '';
+  $('previewQuestao').style.display = 'none';
+}
+function sairDaEdicao(){
+  editandoIndice = -1;
+  $('tituloQuestao').textContent = 'Nova Questão';
+  $('botaoSalvar').textContent = '➕ Salvar questão e fazer a próxima';
+  $('botaoCancelar').style.display = 'none';
+}
+function cancelarEdicao(){
+  sairDaEdicao();
+  limparFormulario(questoesSalvas.length + 1);
+  renderizarPaginas();
+}
+function adicionarQuestao(){
+  const q = questaoDoFormulario();
+  if(questaoVazia(q)){
+    alert('Digite pelo menos a questão, uma imagem ou uma alternativa.');
+    return;
+  }
+  if(editandoIndice >= 0){
+    questoesSalvas[editandoIndice] = q;
+    sairDaEdicao();
+    limparFormulario(questoesSalvas.length + 1);
+  }else{
+    questoesSalvas.push(q);
+    limparFormulario((parseInt(q.numero,10) || questoesSalvas.length) + 1);
+  }
+  atualizarListaFeitas();
+  renderizarPaginas();
+  $('qTexto').focus();
+}
+
+function criarPagina(primeira, duasColunas){
+  const wrap = document.createElement('div');
+  wrap.className = 'paginaWrap';
+  const pagina = document.createElement('div');
+  pagina.className = 'pagina';
+  if(primeira && cabecalhoHTML) pagina.innerHTML = cabecalhoHTML;
+  const colunas = document.createElement('div');
+  colunas.className = 'colunas' + (duasColunas ? ' duas' : '');
+  const esquerda = document.createElement('div');
+  esquerda.className = 'coluna';
+  colunas.appendChild(esquerda);
+  let direita = null;
+  if(duasColunas){
+    direita = document.createElement('div');
+    direita.className = 'coluna';
+    colunas.appendChild(direita);
+  }
+  pagina.appendChild(colunas);
+  wrap.appendChild(pagina);
+  $('paginas').appendChild(wrap);
+  return {esquerda: esquerda, direita: direita};
+}
+
+function renderizarPaginas(){
+  const duasColunas = $('numeroColunas').value === '2';
+  const atual = questaoDoFormulario();
+  let todas;
+  if(editandoIndice >= 0){
+    todas = questoesSalvas.slice();
+    todas[editandoIndice] = atual;
+  }else{
+    todas = questoesSalvas.concat(questaoVazia(atual) ? [] : [atual]);
+  }
+
+  $('paginas').innerHTML = '';
+  let pagina = criarPagina(true, duasColunas);
+  let coluna = pagina.esquerda;
+  let fragmento = null;
+
+  function transbordou(){
+    return coluna.scrollHeight > coluna.clientHeight + 1;
+  }
+  function avancarColuna(){
+    if(duasColunas && coluna === pagina.esquerda){
+      coluna = pagina.direita;
+    }else{
+      pagina = criarPagina(false, duasColunas);
+      coluna = pagina.esquerda;
+    }
+    fragmento = null;
+  }
+  function garantirFragmento(){
+    if(!fragmento){
+      fragmento = document.createElement('div');
+      fragmento.className = 'questao';
+      coluna.appendChild(fragmento);
+    }
+    return fragmento;
+  }
+  function blocoAlternativas(){
+    const frag = garantirFragmento();
+    let bloco = frag.querySelector('.alternativas');
+    if(!bloco){
+      bloco = document.createElement('div');
+      bloco.className = 'alternativas';
+      frag.appendChild(bloco);
+    }
+    return bloco;
+  }
+
+  /* Texto da questão quebra e ocupa todo o espaço que sobra */
+  function escreverTexto(texto, prefixoHTML){
+    let caixa = null;
+    function novaCaixa(){
+      caixa = document.createElement('div');
+      garantirFragmento().appendChild(caixa);
+    }
+    novaCaixa();
+    if(prefixoHTML) caixa.innerHTML = prefixoHTML;
+
+    String(texto).split(/(\n| +)/).forEach(function(pedaco){
+      if(pedaco === '') return;
+      if(pedaco === '\n'){
+        caixa.appendChild(document.createElement('br'));
+        return;
+      }
+      const no = document.createTextNode(pedaco);
+      caixa.appendChild(no);
+      if(transbordou() && pedaco.trim() !== ''){
+        caixa.removeChild(no);
+        avancarColuna();
+        novaCaixa();
+        caixa.appendChild(document.createTextNode(pedaco));
+      }
+    });
+  }
+
+  /* Alternativa nunca separa a letra do texto: vai inteira */
+  function escreverAlternativa(letra, texto){
+    const item = document.createElement('div');
+    item.className = 'alternativa';
+    item.innerHTML = '<b>' + letra + ')</b> ' + escapar(texto);
+    blocoAlternativas().appendChild(item);
+
+    if(transbordou() && coluna.children.length > 1){
+      item.remove();
+      avancarColuna();
+      blocoAlternativas().appendChild(item);
+
+      /* Alternativa maior que uma coluna inteira: aí sim ela quebra */
+      if(transbordou()){
+        item.remove();
+        escreverTexto(texto, '<b>' + letra + ')</b> ');
+      }
+    }
+  }
+
+  function escreverImagem(src){
+    garantirFragmento();
+    const img = document.createElement('img');
+    img.src = src;
+    fragmento.appendChild(img);
+    if(transbordou() && coluna.children.length > 1){
+      fragmento.removeChild(img);
+      if(!fragmento.children.length) coluna.removeChild(fragmento);
+      avancarColuna();
+      garantirFragmento();
+      fragmento.appendChild(img);
+    }
+  }
+
+  todas.forEach(function(q){
+    if(questaoVazia(q)) return;
+    fragmento = null;
+    const prefixo = q.numero ? '<b>' + escapar(q.numero) + '.</b> ' : '';
+    let prefixoUsado = false;
+
+    if(q.texto){
+      escreverTexto(q.texto, prefixo);
+      prefixoUsado = true;
+    }
+    if(q.imagem) escreverImagem(q.imagem);
+    if(q.textoBaixo){
+      escreverTexto(q.textoBaixo, prefixoUsado ? '' : prefixo);
+      prefixoUsado = true;
+    }
+    const letras = ['a','b','c','d','e'];
+    q.alternativas.forEach(function(texto, i){
+      if(texto) escreverAlternativa(letras[i], texto);
+    });
+
+    garantirFragmento();
+    const espaco = document.createElement('div');
+    espaco.className = 'espaco-questao';
+    fragmento.appendChild(espaco);
+    if(transbordou()){
+      fragmento.removeChild(espaco);
+      avancarColuna();
+    }
+    fragmento = null;
+  });
+
+  aplicarEscalaPaginas();
+}
+
+function aplicarEscalaPaginas(){
+  document.querySelectorAll('.paginaWrap').forEach(function(wrap){
+    const pagina = wrap.querySelector('.pagina');
+    const larguraTela = wrap.clientWidth;
+    if(!larguraTela) return;
+    const escala = Math.min(1, larguraTela / pagina.offsetWidth);
+    pagina.style.transform = 'scale(' + escala + ')';
+    pagina.style.left = Math.max(0, (larguraTela - pagina.offsetWidth * escala) / 2) + 'px';
+    wrap.style.height = (pagina.offsetHeight * escala) + 'px';
+  });
+}
+window.addEventListener('resize', aplicarEscalaPaginas);
+$('numeroColunas').addEventListener('change', renderizarPaginas);
+
+function imprimirFolha(){
+  atualizarCabecalho();
+  renderizarPaginas();
+  setTimeout(function(){ window.print(); }, 200);
+}
+
+function limparQuestoes(){
+  if(confirm('Apagar todas as questões da folha?')){
+    questoesSalvas = [];
+    sairDaEdicao();
+    limparFormulario(1);
+    atualizarListaFeitas();
+    renderizarPaginas();
+  }
+}
+
+atualizarCabecalho();
+atualizarListaFeitas();
+renderizarPaginas();
+</script>
+</body>
+</html>
