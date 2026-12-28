@@ -36,14 +36,29 @@
   .nota-grande{font-size:32px;font-weight:bold;color:#1877f2;white-space:nowrap}
   .nota-zero{font-size:32px;font-weight:bold;color:#d32f2f;white-space:nowrap}
   .nota-aguardando{font-size:13px;font-weight:bold;color:#b8860b;background:#fff8e1;border:1px solid #ffcc00;padding:6px 12px;border-radius:20px;white-space:nowrap}
-  .btn-visualizar{display:block;width:100%;text-align:center;padding:11px;margin-top:12px;background:#1877f2;color:white;border-radius:10px;font-weight:bold;font-size:15px;text-decoration:none}
+  .btn-visualizar{display:block;width:100%;text-align:center;padding:11px;margin-top:12px;background:#1877f2;color:white;border:none;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;font-family:Arial,sans-serif}
   .vazio{background:white;border-radius:12px;padding:24px;text-align:center;color:#666;font-size:15px}
+  .pdf-fundo{position:fixed;inset:0;background:#333;z-index:9999;display:flex;flex-direction:column}
+  .pdf-topo{background:#1877f2;padding:10px 15px;display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-shrink:0}
+  .pdf-icone{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);border:1px solid white;display:flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none}
+  .pdf-icone svg{width:22px;height:22px;fill:white}
+  .pdf-icone:active{background:rgba(255,255,255,.45)}
+  #paginasPdf{flex:1;overflow-y:auto;padding:10px;-webkit-overflow-scrolling:touch}
+  #paginasPdf canvas{display:block;width:100%;height:auto;background:white;margin:0 auto 10px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .pdf-msg{color:white;text-align:center;padding:30px 15px;font-size:15px}
   body.modo-noturno{background:#121212}
   body.modo-noturno .tela-login,body.modo-noturno .nota-card,body.modo-noturno .vazio,body.modo-noturno .menu-disciplinas{background:#1e1e1e;color:#eee}
   body.modo-noturno .nota-info{color:#eee}
   body.modo-noturno .menu-disciplinas button{background:#2a2a2a;color:#eee}
   body.modo-noturno .menu-disciplinas button.ativa{background:#1d3a5f;color:#7db8ff}
   body.modo-noturno input{background:#2a2a2a;color:#eee;border-color:#444}
+  @media print{
+    body > *:not(#telaPdf){display:none !important}
+    .pdf-topo{display:none !important}
+    .pdf-fundo{position:static;background:white}
+    #paginasPdf{overflow:visible;padding:0}
+    #paginasPdf canvas{box-shadow:none;margin:0;width:100%;page-break-after:always}
+  }
 </style>
 </head>
 <body>
@@ -76,6 +91,22 @@
   </div>
 </div>
 
+<div id="telaPdf" class="pdf-fundo escondido">
+  <div class="pdf-topo">
+    <a id="btnBaixarPdf" class="pdf-icone" href="#" download title="Baixar">
+      <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+    </a>
+    <button class="pdf-icone" onclick="imprimirPdf()" title="Imprimir">
+      <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+    </button>
+    <button class="pdf-icone" onclick="fecharPdf()" title="Fechar">
+      <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div id="paginasPdf"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -98,6 +129,12 @@ const auth = getAuth(app);
 let gruposGlobal = {};
 let souJoaoGlobal = false;
 let disciplinaEscolhida = "";
+let codigoPdfAtual = "";
+
+if(window.pdfjsLib){
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
 
 if(localStorage.getItem('modoNoturno') === '1') document.body.classList.add('modo-noturno');
 
@@ -113,6 +150,50 @@ window.fazerLogin = async function(){
 window.sair = async function(){
   await signOut(auth);
   location.reload();
+};
+
+window.abrirPdf = async function(codigo){
+  codigoPdfAtual = codigo;
+  const btn = document.getElementById('btnBaixarPdf');
+  btn.href = codigo + '.pdf';
+  btn.setAttribute('download', codigo + '.pdf');
+  document.getElementById('telaPdf').classList.remove('escondido');
+
+  const caixa = document.getElementById('paginasPdf');
+  caixa.innerHTML = '<div class="pdf-msg">Carregando o PDF...</div>';
+  caixa.scrollTop = 0;
+
+  if(!window.pdfjsLib){
+    caixa.innerHTML = '<div class="pdf-msg">❌ Não carregou o leitor de PDF. Confere a internet.</div>';
+    return;
+  }
+  try{
+    const pdf = await pdfjsLib.getDocument(codigo + '.pdf').promise;
+    caixa.innerHTML = '';
+    const largura = caixa.clientWidth - 20;
+    for(let n = 1; n <= pdf.numPages; n++){
+      const pagina = await pdf.getPage(n);
+      const base = pagina.getViewport({ scale: 1 });
+      const escala = (largura / base.width) * 2;
+      const vista = pagina.getViewport({ scale: escala });
+      const tela = document.createElement('canvas');
+      tela.width = vista.width;
+      tela.height = vista.height;
+      caixa.appendChild(tela);
+      await pagina.render({ canvasContext: tela.getContext('2d'), viewport: vista }).promise;
+    }
+  }catch(e){
+    caixa.innerHTML = '<div class="pdf-msg">❌ Não achei o arquivo ' + codigo + '.pdf</div>';
+  }
+};
+
+window.imprimirPdf = function(){
+  window.print();
+};
+
+window.fecharPdf = function(){
+  document.getElementById('telaPdf').classList.add('escondido');
+  document.getElementById('paginasPdf').innerHTML = '';
 };
 
 window.alternarDisciplinas = function(){
@@ -157,7 +238,6 @@ async function carregarNotas(emailU){
       codigosFeitos[(g.codigoAtividade || '').toUpperCase()] = true;
     });
 
-    // atividades que o João já corrigiu e o aluno não fez = nota zero
     if(!souJoaoGlobal){
       const snapJoao = await getDocs(collection(db, 'gabarito-joao'));
       snapJoao.forEach(d => {
@@ -242,7 +322,7 @@ function mostrarNotas(){
             (dataTxt ? '<br><span class="data">' + dataTxt + '</span>' : '') +
             '</div>' + ladoNota +
           '</div>' +
-        '<a class="btn-visualizar" href="' + codigo + '.pdf" target="_blank">🖨️ Visualizar</a>' +        
+          '<button class="btn-visualizar" onclick="abrirPdf(\'' + codigo + '\')">🖨️ Visualizar</button>' +
           '</div>';
       });
   });
