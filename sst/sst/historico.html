@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minhas Notas - Escola Costa e Silva</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#f0f2f5;padding-bottom:30px}
+  .topo{background:#1877f2;color:white;padding:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .topo h2{font-size:18px;line-height:1.3}
+  #quemLogado{font-size:13px;opacity:.95;text-transform:lowercase}
+  .topo-botoes{display:flex;gap:8px;flex-shrink:0}
+  .btn-topo{background:rgba(255,255,255,.2);color:white;border:1px solid white;padding:7px 14px;border-radius:20px;font-size:13px;font-weight:bold;cursor:pointer;white-space:nowrap}
+  .container{max-width:500px;margin:0 auto;padding:12px}
+  .tela-login{max-width:400px;margin:40px auto;background:white;padding:24px;border-radius:14px;text-align:center}
+  .login-logo{display:flex;align-items:center;justify-content:center;height:300px}
+  .login-logo img{max-height:100%;max-width:99%;object-fit:contain}
+  .tela-login input{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;outline:none;font-size:15px}
+  #loginEmail{text-transform:lowercase}
+  .btn-azul{width:100%;padding:12px;background:#1877f2;color:white;border:none;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:8px}
+  .btn-sair{width:100%;padding:13px;border:none;border-radius:10px;background:#ffebee;color:#b71c1c;font-size:15px;font-weight:bold;cursor:pointer;margin-top:16px}
+  .escondido{display:none !important}
+  .menu-disciplinas{background:white;border-radius:12px;padding:10px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .menu-disciplinas button{width:100%;padding:12px;border:none;border-radius:10px;background:#f0f2f5;color:#333;font-size:15px;font-weight:bold;cursor:pointer;margin-bottom:6px;text-align:left}
+  .menu-disciplinas button:last-child{margin-bottom:0}
+  .menu-disciplinas button.ativa{background:#dbeafe;color:#1877f2}
+  .disciplina{font-weight:bold;font-size:17px;color:#1877f2;margin:18px 0 8px}
+  .nota-card{background:white;border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .nota-linha1{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .nota-info{flex:1;min-width:0;font-size:14px;color:#333;line-height:1.5}
+  .nota-info b{font-size:16px}
+  .nota-info .data{color:#888;font-size:12px}
+  .nota-info .email{color:#555;font-size:12px;text-transform:lowercase;word-break:break-all}
+  .nota-info .nao-enviado{color:#d32f2f;font-weight:bold}
+  .nota-grande{font-size:32px;font-weight:bold;color:#1877f2;white-space:nowrap}
+  .nota-zero{font-size:32px;font-weight:bold;color:#d32f2f;white-space:nowrap}
+  .nota-aguardando{font-size:13px;font-weight:bold;color:#b8860b;background:#fff8e1;border:1px solid #ffcc00;padding:6px 12px;border-radius:20px;white-space:nowrap}
+  .btn-visualizar{display:block;width:100%;text-align:center;padding:11px;margin-top:12px;background:#1877f2;color:white;border-radius:10px;font-weight:bold;font-size:15px;text-decoration:none}
+  .vazio{background:white;border-radius:12px;padding:24px;text-align:center;color:#666;font-size:15px}
+  body.modo-noturno{background:#121212}
+  body.modo-noturno .tela-login,body.modo-noturno .nota-card,body.modo-noturno .vazio,body.modo-noturno .menu-disciplinas{background:#1e1e1e;color:#eee}
+  body.modo-noturno .nota-info{color:#eee}
+  body.modo-noturno .menu-disciplinas button{background:#2a2a2a;color:#eee}
+  body.modo-noturno .menu-disciplinas button.ativa{background:#1d3a5f;color:#7db8ff}
+  body.modo-noturno input{background:#2a2a2a;color:#eee;border-color:#444}
+</style>
+</head>
+<body>
+
+<div id="telaLogin" class="tela-login">
+  <div class="login-logo">
+    <img src="https://i.postimg.cc/pXMqm5Lt/emcs2.png" alt="Logo da escola">
+  </div>
+  <input id="loginEmail" type="email" placeholder="Seu e-mail">
+  <input id="loginSenha" type="password" placeholder="Sua senha">
+  <button class="btn-azul" onclick="fazerLogin()">Entrar</button>
+  <p id="msgLogin" style="color:red;margin-top:10px;min-height:20px"></p>
+</div>
+
+<div id="areaLogada" class="escondido">
+  <div class="topo">
+    <div>
+      <h2>📊 Notas e atividades</h2>
+      <div id="quemLogado"></div>
+    </div>
+    <div class="topo-botoes">
+      <button class="btn-topo" onclick="history.back()">← Voltar</button>
+      <button class="btn-topo" onclick="alternarDisciplinas()">📚 Disciplinas</button>
+    </div>
+  </div>
+  <div class="container">
+    <div id="menuDisciplinas" class="menu-disciplinas escondido"></div>
+    <div id="listaNotas"><div class="vazio">Carregando...</div></div>
+    <button class="btn-sair" onclick="sair()">🚪 Sair</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDJ4ax6ZWdKHF5yYVRZxVrkhzlwjRG0JEw",
+  authDomain: "escola1-3a2e4.firebaseapp.com",
+  projectId: "escola1-3a2e4",
+  storageBucket: "escola1-3a2e4.firebasestorage.app",
+  messagingSenderId: "349777753153",
+  appId: "1:349777753153:web:ff7d35a8f6effb478f82c0"
+};
+
+const EMAIL_JOAO = "joao@jb.com";
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+let gruposGlobal = {};
+let souJoaoGlobal = false;
+let disciplinaEscolhida = "";
+
+if(localStorage.getItem('modoNoturno') === '1') document.body.classList.add('modo-noturno');
+
+window.fazerLogin = async function(){
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const senha = document.getElementById('loginSenha').value.trim();
+  if(!email || !senha) return document.getElementById('msgLogin').innerText = "Preencha e-mail e senha!";
+  document.getElementById('msgLogin').innerText = "Entrando...";
+  try{ await signInWithEmailAndPassword(auth, email, senha); }
+  catch(e){ document.getElementById('msgLogin').innerText = "❌ E-mail ou senha errados!"; }
+};
+
+window.sair = async function(){
+  await signOut(auth);
+  location.reload();
+};
+
+window.alternarDisciplinas = function(){
+  document.getElementById('menuDisciplinas').classList.toggle('escondido');
+};
+
+window.escolherDisciplina = function(disc){
+  disciplinaEscolhida = disc;
+  document.getElementById('menuDisciplinas').classList.add('escondido');
+  montarMenuDisciplinas();
+  mostrarNotas();
+};
+
+onAuthStateChanged(auth, (user) => {
+  if(!user){
+    document.getElementById('telaLogin').classList.remove('escondido');
+    document.getElementById('areaLogada').classList.add('escondido');
+    return;
+  }
+  document.getElementById('telaLogin').classList.add('escondido');
+  document.getElementById('areaLogada').classList.remove('escondido');
+  document.getElementById('quemLogado').innerText = user.email.toLowerCase();
+  carregarNotas(user.email.toLowerCase());
+});
+
+async function carregarNotas(emailU){
+  const div = document.getElementById('listaNotas');
+  souJoaoGlobal = emailU === EMAIL_JOAO;
+  try{
+    const snap = souJoaoGlobal
+      ? await getDocs(collection(db, 'gabaritos'))
+      : await getDocs(query(collection(db, 'gabaritos'), where('email', '==', emailU)));
+
+    gruposGlobal = {};
+    const codigosFeitos = {};
+    snap.forEach(d => {
+      const g = d.data();
+      if((g.email || '').toLowerCase() === EMAIL_JOAO) return;
+      const disc = g.disciplina || 'Matemática';
+      if(!gruposGlobal[disc]) gruposGlobal[disc] = [];
+      gruposGlobal[disc].push(g);
+      codigosFeitos[(g.codigoAtividade || '').toUpperCase()] = true;
+    });
+
+    // atividades que o João já corrigiu e o aluno não fez = nota zero
+    if(!souJoaoGlobal){
+      const snapJoao = await getDocs(collection(db, 'gabarito-joao'));
+      snapJoao.forEach(d => {
+        const j = d.data();
+        const codigo = (j.codigoAtividade || '').toUpperCase();
+        if(!codigo || codigosFeitos[codigo]) return;
+        const disc = j.disciplina || 'Matemática';
+        if(!gruposGlobal[disc]) gruposGlobal[disc] = [];
+        gruposGlobal[disc].push({
+          codigoAtividade: codigo,
+          disciplina: disc,
+          turma: j.turma || '',
+          email: emailU,
+          nota: 0,
+          acertos: 0,
+          totalQuestoes: Object.keys(j.respostas || {}).length || null,
+          naoEnviado: true,
+          criadoEm: j.criadoEm || null
+        });
+      });
+    }
+
+    const todasDisc = Object.keys(gruposGlobal).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const matematica = todasDisc.find(d =>
+      d.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().startsWith('matem')
+    );
+    disciplinaEscolhida = matematica || todasDisc[0] || "";
+
+    montarMenuDisciplinas();
+    mostrarNotas();
+  }catch(e){
+    div.innerHTML = '<div class="vazio">❌ Erro: ' + e.message + '</div>';
+  }
+}
+
+function montarMenuDisciplinas(){
+  const menu = document.getElementById('menuDisciplinas');
+  const disciplinas = Object.keys(gruposGlobal).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  let saida = '';
+  disciplinas.forEach(disc => {
+    saida += '<button class="' + (disciplinaEscolhida === disc ? 'ativa' : '') +
+      '" onclick="escolherDisciplina(\'' + disc.replace(/'/g, "\\'") + '\')">📚 ' + disc + '</button>';
+  });
+  menu.innerHTML = saida;
+}
+
+function mostrarNotas(){
+  const div = document.getElementById('listaNotas');
+  const disciplinas = Object.keys(gruposGlobal)
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'))
+    .filter(d => d === disciplinaEscolhida);
+  if(!disciplinas.length){
+    div.innerHTML = '<div class="vazio">Nenhuma atividade feita ainda.</div>';
+    return;
+  }
+
+  let saida = '';
+  disciplinas.forEach(disc => {
+    saida += '<div class="disciplina">📚 ' + disc + '</div>';
+    gruposGlobal[disc]
+      .slice()
+      .sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0))
+      .forEach(g => {
+        const codigo = (g.codigoAtividade || '').toUpperCase();
+        const dataTxt = g.criadoEm?.toDate ? g.criadoEm.toDate().toLocaleDateString('pt-BR') : '';
+        const temNota = g.nota !== null && g.nota !== undefined;
+        const ladoNota = g.naoEnviado
+          ? '<div class="nota-zero">0,0</div>'
+          : temNota
+            ? '<div class="nota-grande">' + Number(g.nota).toFixed(1).replace('.', ',') + '</div>'
+            : '<div class="nota-aguardando">⏳ aguardando</div>';
+        const detalhe = g.naoEnviado
+          ? '<br><span class="nao-enviado">❌ não enviado</span>'
+          : (temNota && g.acertos !== null && g.acertos !== undefined
+              ? '<br>Acertou ' + g.acertos + ' de ' + (g.totalQuestoes ?? '-') + ' questões'
+              : '');
+        saida += '<div class="nota-card">' +
+          '<div class="nota-linha1">' +
+            '<div class="nota-info"><b>Atividade ' + codigo + '</b>' +
+            (g.turma ? ' • ' + g.turma : '') + detalhe +
+            (souJoaoGlobal ? '<br><span class="email">' + (g.email || '').toLowerCase() + '</span>' : '') +
+            (dataTxt ? '<br><span class="data">' + dataTxt + '</span>' : '') +
+            '</div>' + ladoNota +
+          '</div>' +
+        '<a class="btn-visualizar" href="' + codigo + '.pdf" target="_blank">🖨️ Visualizar</a>' +        
+          '</div>';
+      });
+  });
+  div.innerHTML = saida;
+}
+</script>
+</body>
+</html>

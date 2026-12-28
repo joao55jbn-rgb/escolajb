@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gabarito - Escola Costa e Silva</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#f0f2f5;padding-bottom:30px}
+  .topo{background:#1877f2;color:white;padding:15px;position:relative;top:auto;z-index:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+  .topo-esq{flex:1;min-width:0}
+  .topo h2{font-size:18px;line-height:1.3}
+  #textoLogado{font-size:14px;font-weight:400;line-height:1.3;margin-top:2px;text-transform:capitalize;opacity:.95}
+  .topo p{font-size:13px;opacity:.95;margin-top:2px}
+  .container{max-width:500px;margin:0 auto;padding:12px}
+  .tela-login{max-width:400px;margin:40px auto;background:white;padding:24px;border-radius:14px;text-align:center}
+  .tela-login input{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;outline:none;font-size:15px}
+  .btn-azul{width:100%;padding:12px;background:#1877f2;color:white;border:none;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:8px}
+  .btn-verde{width:100%;padding:12px;background:#42b72a;color:white;border:none;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;margin-top:8px}
+  .btn-cinza{width:100%;padding:12px;background:#888;color:white;border:none;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;margin-top:8px}
+  .btn-roxo{width:100%;padding:14px;background:#7c3aed;color:white;border:none;border-radius:12px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:8px}
+  .btn-sair{background:rgba(255,255,255,.2);color:white;border:1px solid white;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer;flex-shrink:0;white-space:nowrap;margin-top:0}
+  /* 👇 MENU DO JOÃO ☰ 👇 */
+  .btn-menu{background:rgba(255,255,255,.2);color:white;border:1px solid white;padding:7px 14px;border-radius:20px;font-size:16px;font-weight:bold;cursor:pointer;flex-shrink:0;line-height:1}
+  .menu-joao{position:fixed;top:0;right:0;width:280px;max-width:88vw;height:100%;background:white;z-index:999;box-shadow:-4px 0 16px rgba(0,0,0,.25);padding:16px;display:flex;flex-direction:column;gap:10px}
+  .menu-joao h3{font-size:15px;color:#333}
+  .menu-joao .menu-sair{width:100%;padding:13px;border:none;border-radius:10px;background:#ffebee;color:#b71c1c;font-size:15px;font-weight:bold;text-align:center;cursor:pointer}
+  #listaMenu{overflow-y:auto;font-size:13px}
+  .fundo-menu{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:998}
+  .adm-box{background:#fff3cd;border:1px solid #ffcc00;border-radius:12px;padding:14px;margin-bottom:14px}
+  .adm-box input,.adm-box select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px}
+  .card{background:white;border-radius:12px;padding:16px;margin-bottom:14px}
+  .card h3{text-align:center;margin-bottom:4px}
+  .card p.sub{text-align:center;font-size:13px;color:#666;margin-bottom:14px}
+  .login-logo{display:flex;align-items:center;justify-content:center;height:300px}
+  .login-logo img{max-height:100%;max-width:99%;object-fit:contain}
+  #atividadeAtual{background:white;border-radius:12px;padding:6px;margin-bottom:14px;font-size:18px;line-height:1.6;color:#333;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;float:none;position:relative;clear:both}
+  #atividadeAtual *{float:none !important;position:static !important}
+  #atividadeAtual strong{font-weight:bold;color:#000}
+  #atividadeAtual img{max-width:100%;height:auto;border-radius:10px;margin:10px auto;display:block;float:none;clear:both}
+  #atividadeAtual a{color:#1877f2;font-weight:bold;word-break:break-all}
+  #atividadeAtual iframe{max-width:100%;border-radius:10px;margin:10px auto;display:block;float:none;clear:both}
+  #atividadeAtual .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.2;white-space:normal;float:none}
+  #atividadeAtual .frac .num{border-bottom:1.5px solid #333;padding:0 5px}
+  #atividadeAtual .frac .den{padding:0 5px}
+  .campo-codigo{background:#eef3ff;border:1px solid #c7d7ff;border-radius:10px;padding:12px;margin-bottom:14px}
+  .campo-codigo label{font-size:13px;font-weight:bold;color:#1877f2;display:block;margin-bottom:6px}
+  .campo-codigo input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:16px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;outline:none;text-align:center}
+  .aluno-logado{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:12px;margin-bottom:14px;font-size:15px;text-align:center;color:#333}
+  .aluno-logado b{color:#2e7d32;font-size:16px;text-transform:capitalize}
+  .questao{border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:10px}
+  .questao b{font-size:16px}
+  .alts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .alts label{background:#f0f2f5;padding:10px 16px;border-radius:20px;font-size:15px;font-weight:bold;cursor:pointer;border:2px solid transparent}
+  .alts input{display:none}
+  .alts label:has(input:checked){background:#dbeafe;border-color:#1877f2;color:#1877f2}
+  .resposta-item{background:#f0f2f5;padding:10px;border-radius:10px;margin-bottom:8px;font-size:14px;word-break:break-all}
+  .resposta-item b{font-size:14px}
+  .nota-badge{background:#1877f2;color:white;padding:2px 10px;border-radius:20px;font-weight:bold;font-size:13px}
+  .escondido{display:none !important}
+  .tela-nota{background:white;border:2px solid #42b72a;border-radius:14px;padding:20px;margin-bottom:14px;text-align:center}
+  .tela-nota .nota-grande{font-size:56px;font-weight:bold;color:#1877f2;line-height:1.1}
+  .tela-nota .acertos{font-size:16px;color:#333;margin-bottom:12px}
+  .tela-nota .linha-q{display:flex;justify-content:space-between;background:#f0f2f5;border-radius:10px;padding:10px 14px;margin-bottom:6px;font-size:15px}
+  .tela-nota .certa{color:#2e7d32;font-weight:bold}
+  .tela-nota .errada{color:#d32f2f;font-weight:bold}
+  .aviso-status{border-radius:12px;padding:14px;margin-bottom:14px;text-align:center;font-size:15px}
+  .aviso-aguardando{background:#fff8e1;border:1px solid #ffcc00;color:#5d4037}
+  .aviso-encerrada{background:#ffebee;border:1px solid #ef9a9a;color:#b71c1c}
+  .aviso-liberada{background:#e8f5e9;border:1px solid #a5d6a7;color:#2e7d32}
+  #atividadeAtual .math{font-style:italic}
+  #atividadeAtual .math .txt{font-style:normal}
+  #atividadeAtual sup,#atividadeAtual sub{font-size:.65em;line-height:0}
+  #atividadeAtual .imgQuestao{display:block;max-width:100%;max-height:300px;width:auto;height:auto;object-fit:contain;margin:10px auto;border-radius:10px}
+  #atividadeAtual .imgQuestao{max-height:300px;object-fit:contain}
+  /* gabarito compacto */
+  #telaGabarito{padding:12px}
+  #telaGabarito h3{margin-bottom:2px}
+  #telaGabarito p.sub{margin-bottom:8px}
+  .campo-codigo{padding:8px;margin-bottom:8px}
+  .campo-codigo input{padding:8px}
+  .aluno-logado{padding:8px;margin-bottom:8px}
+  .questao{display:flex;align-items:center;gap:10px;padding:6px 10px;margin-bottom:5px}
+  .questao b{font-size:14px;white-space:nowrap}
+  .alts{gap:5px;margin-top:0;flex-wrap:nowrap}
+  .alts label{padding:6px 11px;font-size:14px}
+  /* menu-3-botoes */
+  .menu-joao .menu-botao{width:100%;padding:13px;border:none;border-radius:10px;background:#f0f2f5;color:#333;font-size:15px;font-weight:bold;text-align:center;cursor:pointer}
+  .menu-joao .menu-sair{margin-top:auto}
+  body.modo-noturno .menu-joao{background:#1e1e1e;color:#eee}
+  body.modo-noturno .menu-joao .menu-botao{background:#2a2a2a;color:#eee}
+  .barra-ferramentas{justify-content:space-between;align-items:center}
+  .titulo-atividade{margin-right:auto;font-weight:bold;font-size:17px;color:#333;text-align:left;text-transform:uppercase}
+  body.modo-noturno .titulo-atividade{color:#eee}
+  .campo-ca{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .campo-ca .ca-info{flex:1;min-width:0}
+  .campo-ca .ca-info label{margin:0}
+  .campo-ca .ca-codigo{text-align:center;flex-shrink:0}
+  .campo-ca .ca-codigo label{margin:0 0 4px;text-align:center;text-transform:uppercase}
+  .campo-ca .ca-codigo input{width:100px}
+  /* alinhamento-atividade */
+  .titulo-atividade{text-transform:uppercase}
+  .campo-ca .ca-codigo{text-align:center}
+  .campo-ca .ca-codigo label{text-align:center;text-transform:uppercase}
+  /* emails-minusculos */
+  /* emails-minusculos-v2 */
+  #loginEmail,#novoEmail{text-transform:lowercase}
+  /* email-nome-minusculo */
+  /* prazo-atividade */
+  #textoLogado{display:none}
+  #prazoAtividade{font-size:14px;font-weight:bold;line-height:1.3;margin-top:2px}
+  /* sistema-atual */
+  .notas-menu{margin-top:14px;text-align:left;overflow-y:auto}
+  .notas-menu h4{font-size:15px;margin-bottom:8px;color:#1877f2}
+  .notas-disciplina{font-weight:bold;margin:12px 0 6px;font-size:14px}
+  .nota-linha{background:#f0f2f5;border-radius:10px;padding:9px 11px;margin-bottom:6px;font-size:13px;line-height:1.45}
+  .nota-linha b{font-size:15px}
+  .nota-email{text-transform:lowercase;color:#555;font-size:12px}
+  body.modo-noturno .nota-linha{background:#2a2a2a;color:#eee}
+  /* email-so-email */
+  .aluno-logado b{text-transform:lowercase}
+  /* monitor-duas-consultas */
+  /* gabarito-joao-colecao */
+  /* joao-logado */
+  /* envio-unico-confirmacao */
+  .modal-fundo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
+  .modal-caixa{background:white;border-radius:18px;padding:26px 22px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .modal-caixa .modal-icone{font-size:46px;margin-bottom:8px}
+  .modal-caixa h3{font-size:19px;margin-bottom:8px;color:#333}
+  .modal-caixa p{font-size:14px;color:#555;line-height:1.5;margin-bottom:20px}
+  .modal-botoes{display:flex;gap:10px}
+  .modal-botoes button{flex:1;padding:13px;border:none;border-radius:11px;font-size:15px;font-weight:bold;cursor:pointer}
+  .modal-cancelar{background:#f0f2f5;color:#333}
+  .modal-confirmar{background:#42b72a;color:white}
+  body.modo-noturno .modal-caixa{background:#1e1e1e}
+  body.modo-noturno .modal-caixa h3{color:#eee}
+  body.modo-noturno .modal-caixa p{color:#bbb}
+  body.modo-noturno .modal-cancelar{background:#2a2a2a;color:#eee}
+  .barra-ferramentas{display:flex;gap:8px;margin-bottom:12px;justify-content:flex-end}
+  .barra-ferramentas button{width:44px;height:44px;border:none;border-radius:50%;background:white;color:#1877f2;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center}
+  .icone-a-menor{font-size:13px}
+  .icone-a-maior{font-size:19px}
+  body.modo-noturno{background:#121212}
+  body.modo-noturno .card,body.modo-noturno #atividadeAtual,body.modo-noturno .tela-login,body.modo-noturno .tela-nota{background:#1e1e1e;color:#eee}
+  body.modo-noturno #atividadeAtual strong{color:#fff}
+  body.modo-noturno #atividadeAtual .frac .num{border-bottom-color:#eee}
+  body.modo-noturno .questao{border-color:#333}
+  body.modo-noturno .alts label{background:#2a2a2a;color:#eee}
+  body.modo-noturno .alts label:has(input:checked){background:#1d3a5f;color:#7db8ff;border-color:#1877f2}
+  body.modo-noturno .campo-codigo{background:#1d2738;border-color:#2c3e5a}
+  body.modo-noturno .aluno-logado{background:#1b2e1e;border-color:#2e4a32;color:#eee}
+  body.modo-noturno input{background:#2a2a2a;color:#eee;border-color:#444}
+  body.modo-noturno .barra-ferramentas button{background:#1e1e1e;color:#eee}
+  body.modo-noturno .resposta-item,body.modo-noturno .tela-nota .linha-q{background:#2a2a2a;color:#eee}
+</style>
+</head>
+<body>
+<div id="telaLogin" class="tela-login">
+  <div class="login-logo">
+    <img src="https://i.postimg.cc/pXMqm5Lt/emcs2.png" alt="Logo da escola">    
+  </div>
+  <input id="loginEmail" type="email" placeholder="Seu e-mail">
+  <input id="loginSenha" type="password" placeholder="Sua senha">
+  <button class="btn-azul" onclick="fazerLogin()">Entrar</button>
+  <p id="msgLogin" style="color:red;margin-top:10px;min-height:20px"></p>
+  <p id="statusConexao" style="font-size:12px;color:#888">Conectando...</p>
+</div>
+<div id="areaLogada" class="escondido">
+  <div class="topo">
+    <div class="topo-esq">
+      <h2>🎓 Escola Municipal Costa e Silva</h2>
+      <h2 id="textoLogado"></h2>
+      <h2 id="prazoAtividade">⏰ Prazo: 30/12/2026</h2>
+    </div>
+    <button id="btnMenu" class="btn-menu" onclick="abrirMenu()">☰</button>
+  </div>
+
+  <!-- 👇 MENU DO JOÃO: SAIR EM CIMA, LISTA EMBAIXO, SÓ APARECE NO CLIQUE 👇 -->
+  <div id="fundoMenu" class="fundo-menu escondido" onclick="fecharMenu()"></div>
+  <div id="menuJoao" class="menu-joao escondido">
+    <button class="menu-botao" onclick="location.href='historico.html'">Notas e atividades</button>
+    <button class="menu-botao">Botão 2</button>
+    <button class="menu-botao">Botão 3</button>
+    <h3 id="tituloMenu">✅ Quem fez</h3>
+    <div id="listaMenu"></div>
+    <button class="menu-sair" onclick="sair()">🚪 Sair</button>
+  </div>
+
+  <div class="container">
+    <div class="barra-ferramentas">
+      <span class="titulo-atividade">ATIVIDADE</span>
+      <button onclick="alternarModoNoturno()" id="btnModoNoturno" title="Modo Noturno">🌙</button>
+      <button onclick="mudarFonteQuestoes(-2)" title="Diminuir texto"><span class="icone-a-menor">A</span>-</button>
+      <button onclick="mudarFonteQuestoes(2)" title="Aumentar texto"><span class="icone-a-maior">A</span>+</button>
+    </div>
+
+    <div id="painelAdm" class="adm-box escondido">
+      <h3>👑 Painel do ADM - Criar Usuário</h3>
+      <input id="novoNome" placeholder="Nome do aluno">
+      <input id="novoEmail" type="email" placeholder="E-mail do aluno">
+      <input id="novaSenha" type="password" placeholder="Senha (mínimo 6)">
+      <select id="novoTipo"><option value="aluno">Aluno</option><option value="admin">Administrador</option></select>
+      <button class="btn-verde" onclick="criarUsuario()">+ Criar Usuário</button>
+      <p id="msgAdm" style="font-size:13px;margin-top:8px"></p>
+      <hr style="margin:12px 0">
+      <h3>👥 Usuários</h3><div id="listaUsuarios" style="font-size:13px"></div>
+      <hr style="margin:12px 0">
+      <h3>📝 Gabaritos Enviados</h3>
+      <input id="codigoCorrecao" type="text" placeholder="Código da atividade para corrigir" style="text-transform:uppercase;font-weight:bold;text-align:center">
+      <button class="btn-roxo" onclick="corrigirPeloJoao()">✏️ Corrigir pelo João (criar nota)</button>
+      <p id="msgCorrecao" style="font-size:13px;margin-top:8px"></p>
+      <button class="btn-azul" onclick="carregarGabaritos()">Atualizar lista</button>
+      <button class="btn-verde" onclick="baixarGabaritos()">⬇ Baixar Gabaritos (CSV)</button>
+      <div id="listaGabaritos" style="font-size:13px;margin-top:10px"></div>
+    </div>
+
+<div id="avisoStatus" class="aviso-status escondido"></div>
+    <div id="telaNota" class="tela-nota escondido"></div>
+
+    <div id="atividadeAtual">
+Oi
+    </div>
+
+    <div id="telaGabarito" class="card">
+      <h3>📝 Gabarito</h3>
+      <p class="sub"></p>
+      <div class="campo-codigo campo-ca">
+        <div class="ca-info"><label>🎓Profº João Batista<br>👥 Turma: 6º ano<br>📚 Disciplina: Matemática</label></div>
+        <div class="ca-codigo"><label>ATIVIDADE</label><input id="codigoAtividade" type="text" value="M6T7" readonly></div>
+      </div>
+      <div id="alunoLogado" class="aluno-logado">👤  <b id="nomeAlunoLogado">Carregando...</b></div>
+      <div id="questoes"></div>
+      <button class="btn-verde" onclick="enviarGabarito()">Enviar Respostas</button>
+      <p id="msgGabarito" style="font-size:14px;text-align:center;margin-top:12px;min-height:20px"></p>
+    </div>
+
+    <button style="display: none" class="btn-roxo" onclick="irParaPagina2()">📄 Ir para Página 2 →</button>
+
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDJ4ax6ZWdKHF5yYVRZxVrkhzlwjRG0JEw",
+  authDomain: "escola1-3a2e4.firebaseapp.com",
+  projectId: "escola1-3a2e4",
+  storageBucket: "escola1-3a2e4.firebasestorage.app",
+  messagingSenderId: "349777753153",
+  appId: "1:349777753153:web:ff7d35a8f6effb478f82c0"
+};
+
+const EMAIL_GABARITO = "joao@jb.com";
+
+let app, db, auth;
+try{
+  app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+  auth = getAuth(app);
+  document.getElementById('statusConexao').innerText = "✅ Config carregada";
+  document.getElementById('statusConexao').style.color = "green";
+}catch(e){ document.getElementById('statusConexao').innerText = "❌ Erro: " + e.message; }
+
+let usuarioAtual = null;
+let pararMonitor = null;
+let codigoMonitorado = "";
+let corrigindoAuto = false;
+
+function formatarNome(nome){
+  if(!nome) return "";
+  return nome.trim().toLowerCase().split(/\s+/).map((p, i) => {
+    if(i > 0 && ["de","da","do","dos","das","e","em"].includes(p)) return p;
+    return p.charAt(0).toUpperCase() + p.slice(1);
+  }).join(" ");
+}
+
+function formatarAtividadeAtual(){
+  const el = document.getElementById('atividadeAtual');
+  if(!el) return;
+  let html = el.innerHTML;
+  // --- adaptação LaTeX v6 injetada pelo gerador ---
+  function converterMath(s){
+    s = s.replace(/\\[dt]frac/g, "\\frac");
+    while(/\\frac\{([^{}]+)\}\{([^{}]+)\}/.test(s)){
+      s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1/$2)");
+    }
+    s = s.replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
+    while(/\\(?:text|mathrm|operatorname)\{([^{}]*)\}/.test(s)){
+      s = s.replace(/\\(?:text|mathrm|operatorname)\{([^{}]*)\}/g, '<span class="txt">$1</span>');
+    }
+    s = s.replace(/\\mathbf\{([^{}]*)\}/g, "<b>$1</b>");
+    s = s.replace(/\\(?:mathit|textit)\{([^{}]*)\}/g, "<i>$1</i>");
+    s = s.replace(/\\cdot/g, "·").replace(/\\times/g, "×")
+         .replace(/\\div/g, "÷").replace(/\\neq/g, "≠")
+         .replace(/\\leq/g, "≤").replace(/\\geq/g, "≥")
+         .replace(/\\pm/g, "±").replace(/\\pi/g, "π")
+         .replace(/\\infty/g, "∞").replace(/\\alpha/g, "α")
+         .replace(/\\beta/g, "β").replace(/\\theta/g, "θ")
+         .replace(/\\Delta/g, "Δ").replace(/\\%/g, "%")
+         .replace(/\\rightarrow/g, "→").replace(/\\to/g, "→")
+         .replace(/\\approx/g, "≈").replace(/\\degree/g, "°");
+    s = s.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>");
+    s = s.replace(/\^([0-9a-zA-Z+\-])/g, "<sup>$1</sup>");
+    s = s.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>");
+    s = s.replace(/_([0-9a-zA-Z])/g, "<sub>$1</sub>");
+    s = s.replace(/\\[a-zA-Z]+/g, "");
+    s = s.replace(/[{}]/g, "");
+    return s;
+  }
+  html = html.replace(/\\\(([\s\S]*?)\\\)/g, function(m, s){
+    return '<span class="math">' + converterMath(s) + '</span>';
+  });
+  html = html.replace(/\\\[([\s\S]*?)\\\]/g, function(m, s){
+    return '<span class="math">' + converterMath(s) + '</span>';
+  });
+  html = html.replace(/!\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/g,
+    '<img class="imgQuestao" src="$1" alt="Imagem da questão">');
+  html = html.replace(/(?<!src=")(?<!href=")(https?:\/\/[^\s<"]+\.(?:jpg|jpeg|png|gif|webp|svg)(?:\?[^\s<"]*)?)/gi,
+    '<img class="imgQuestao" src="$1" alt="Imagem da questão">');
+  // --- fim da adaptação v6 ---
+
+  html = html.replace(/link\[aut"(\d+)"larg"(\d+)"(https?:\/\/[^\]\s"']+)\]/g, (m, alt, larg, url) => {
+    return '<img src="' + url + '" style="width:' + larg + 'px;height:' + alt + 'px;max-width:100%;object-fit:contain;border-radius:10px;display:block;margin:10px auto;float:none;clear:both" alt="Imagem da atividade">';
+  });
+  html = html.replace(/(^|[\s>])((?:https?:\/\/)[^\s<>"']+)/g, (m, antes, url) => {
+    const limpo = url.replace(/[.,;!?)]+$/, '');
+    const resto = url.slice(limpo.length);
+    if(/\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?.*)?$/i.test(limpo)){
+      return antes + '<img src="' + limpo + '" style="width:100%;max-width:500px;height:auto;border-radius:10px;display:block;margin:10px auto;float:none;clear:both" alt="Imagem da atividade">' + resto;
+    } else {
+      return antes + '<a href="' + limpo + '" target="_blank" rel="noopener">' + limpo + '</a>' + resto;
+    }
+  });
+  html = html.replace(/\(([^()\/<>]+)\/([^()\/<>]+)\)/g, (m, num, den) => {
+    return '<span class="frac"><span class="num">' + num.trim() + '</span><span class="den">' + den.trim() + '</span></span>';
+  });
+  html = html.replace(/\*\*(.+?)\*\*/gs, '<strong>$1</strong>');
+  el.innerHTML = html;
+}
+formatarAtividadeAtual();
+
+window.fazerLogin = async function(){
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const senha = document.getElementById('loginSenha').value.trim();
+  if(!email || !senha) return document.getElementById('msgLogin').innerText = "Preencha e-mail e senha!";
+  document.getElementById('msgLogin').innerText = "Entrando...";
+  try{ await signInWithEmailAndPassword(auth, email, senha); }
+  catch(e){
+    if(e.code === 'auth/api-key-not-valid') document.getElementById('msgLogin').innerText = "❌ Chave inválida!";
+    else if(e.code === 'auth/user-not-found' || e.code === 'auth/invalid-credential') document.getElementById('msgLogin').innerText = "❌ Usuário não existe! Cria em Authentication > Adicionar usuário";
+    else if(e.code === 'auth/operation-not-allowed') document.getElementById('msgLogin').innerText = "❌ Liga o E-mail/senha em Authentication > Método de login!";
+    else document.getElementById('msgLogin').innerText = "❌ " + e.message;
+  }
+}
+
+window.sair = async function(){
+  if(pararMonitor) pararMonitor();
+  await signOut(auth); location.reload();
+}
+window.irParaPagina2 = function(){ location.href = 'pagina2.html'; }
+
+// 👇 MENU DO JOÃO - a lista só carrega quando clica no ☰ 👇
+window.abrirMenu = function(){
+  document.getElementById('menuJoao').classList.remove('escondido');
+  document.getElementById('fundoMenu').classList.remove('escondido');
+  carregarListaMenu();
+}
+window.fecharMenu = function(){
+  document.getElementById('menuJoao').classList.add('escondido');
+  document.getElementById('fundoMenu').classList.add('escondido');
+}
+async function carregarListaMenu(){
+  const codigo = document.getElementById('codigoAtividade').value.trim().toUpperCase();
+  const div = document.getElementById('listaMenu');
+  document.getElementById('tituloMenu').innerText = "✅ Quem fez - " + codigo;
+  div.innerHTML = "Carregando...";
+  try{
+    const snap = await getDocs(query(collection(db, "gabaritos"), where("codigoAtividade", "==", codigo)));
+    const porEmail = {};
+    snap.forEach(d => {
+      const g = d.data();
+      const email = (g.email || "").toLowerCase();
+      if(email === EMAIL_GABARITO) return;
+      if(!porEmail[email] || (g.criadoEm?.seconds || 0) >= (porEmail[email].criadoEm?.seconds || 0)) porEmail[email] = g;
+    });
+    const lista = Object.values(porEmail).sort((a, b) => (a.email || "").localeCompare(b.email || ""));
+    if(!lista.length){ div.innerHTML = "Ninguém fez ainda."; return; }
+    div.innerHTML = lista.map(g => {
+      const nota = (g.nota === null || g.nota === undefined)
+        ? '<span class="nota-badge" style="background:#888">sem nota</span>'
+        : `<span class="nota-badge">Nota ${Number(g.nota).toFixed(1).replace('.', ',')}</span>`;
+      return `<div class="resposta-item">📧 ${(g.email || '').toLowerCase()}<br>${nota}</div>`;
+    }).join('');
+  }catch(e){ div.innerHTML = "❌ Erro: " + e.message; }
+}
+
+onAuthStateChanged(auth, async (user)=>{
+  if(!user){
+    if(pararMonitor) pararMonitor();
+    document.getElementById('telaLogin').classList.remove('escondido');
+    document.getElementById('areaLogada').classList.add('escondido');
+    return;
+  }
+  try{
+    const snap = await getDoc(doc(db, "usuarios", user.uid));
+    if(!snap.exists()){
+      usuarioAtual = { nome: user.email.split('@')[0], email: user.email.toLowerCase(), tipo: "aluno", uid: user.uid };
+      try{ await setDoc(doc(db, "usuarios", user.uid), usuarioAtual); }catch(e){}
+    } else {
+      usuarioAtual = { ...snap.data(), uid: user.uid };
+    }
+  }catch(e){ usuarioAtual = { nome: user.email, email: user.email.toLowerCase(), tipo: "aluno", uid: user.uid }; }
+
+  usuarioAtual.nome = formatarNome(usuarioAtual.nome);
+  usuarioAtual.email = user.email.toLowerCase();
+
+  document.getElementById('telaLogin').classList.add('escondido');
+  document.getElementById('areaLogada').classList.remove('escondido');
+  document.getElementById('textoLogado').innerText = "Olá 👋 " + usuarioAtual.nome + (usuarioAtual.tipo === 'admin' ? " (ADM)" : "");
+  var ehEmail = (usuarioAtual.nome || '').includes('@');
+  document.getElementById('textoLogado').style.textTransform = ehEmail ? 'lowercase' : 'capitalize';
+  if(ehEmail) document.getElementById('textoLogado').innerText = 'Olá 👋 ' + (usuarioAtual.email || usuarioAtual.nome).toLowerCase() + (usuarioAtual.tipo === 'admin' ? ' (ADM)' : '');
+  var nomeEl2 = document.getElementById('nomeAlunoLogado');
+  if(nomeEl2){
+    nomeEl2.style.textTransform = 'lowercase';
+    nomeEl2.innerText = (usuarioAtual.email || '').toLowerCase();
+  }
+  const nomeEl = document.getElementById('nomeAlunoLogado');
+  if(nomeEl){ nomeEl.style.textTransform = 'lowercase'; nomeEl.innerText = (usuarioAtual.email || '').toLowerCase(); }
+
+  const codTela = document.getElementById('codigoAtividade').value.trim().toUpperCase();
+  const codCorr = document.getElementById('codigoCorrecao');
+  if(codCorr && codTela) codCorr.value = codTela;
+
+  criarGabarito();
+  iniciarMonitoramento();
+
+  // 👇 só o João troca o Sair pelo ☰, e o painel não abre na tela dele 👇
+  const souJoao = usuarioAtual.email === EMAIL_GABARITO;
+  
+  if(usuarioAtual.tipo === 'admin' && !souJoao){
+    document.getElementById('painelAdm').classList.remove('escondido');
+    carregarUsuarios();
+    carregarGabaritos();
+  }
+});
+
+let timerCodigo = null;
+document.getElementById('codigoAtividade').addEventListener('input', () => {
+  clearTimeout(timerCodigo);
+  timerCodigo = setTimeout(iniciarMonitoramento, 600);
+});
+
+window.criarUsuario = async function(){
+  if(!usuarioAtual || usuarioAtual.tipo !== 'admin'){ alert("⛔ Só ADM!"); return; }
+  const nome = formatarNome(document.getElementById('novoNome').value.trim());
+  const email = document.getElementById('novoEmail').value.trim().toLowerCase();
+  const senha = document.getElementById('novaSenha').value.trim();
+  const tipo = document.getElementById('novoTipo').value;
+  if(!nome || !email || !senha) return alert("Preencha tudo!");
+  if(senha.length < 6) return alert("Senha mínimo 6!");
+  try{
+    const cred = await createUserWithEmailAndPassword(auth, email, senha);
+    await setDoc(doc(db, "usuarios", cred.user.uid), { nome, email, tipo, criadoEm: serverTimestamp() });
+    alert("✅ Criado: " + nome + "\nFaça login de novo como ADM.");
+    await signOut(auth); location.reload();
+  }catch(e){ alert("Erro: " + e.message); }
+}
+
+async function carregarUsuarios(){
+  try{
+    const snap = await getDocs(query(collection(db, "usuarios"), orderBy("nome")));
+    const div = document.getElementById('listaUsuarios'); div.innerHTML = "";
+    snap.forEach(d=>{ const u = d.data(); div.innerHTML += `<div style="background:#f0f2f5;padding:8px;border-radius:8px;margin-bottom:5px">👤 <b>${formatarNome(u.nome)}</b> - ${(u.email || '').toLowerCase()} [${u.tipo}]</div>`; });
+  }catch(e){}
+}
+
+function criarGabarito(){
+  const div = document.getElementById('questoes');
+  div.innerHTML = '';
+  for(let i=1; i<=5; i++){
+    div.innerHTML += `
+    <div class="questao">
+      <b>Questão ${i}</b>
+      <div class="alts">
+        ${['A','B','C','D','E'].map(letra => `
+          <label><input type="radio" name="q${i}" value="${letra}"><span>${letra}</span></label>
+        `).join('')}
+      </div>
+    </div>`;
+  }
+  document.getElementById('msgGabarito').innerText = '';
+}
+
+function iniciarMonitoramento(){
+  if(!usuarioAtual) return;
+  const codigo = document.getElementById('codigoAtividade').value.trim().toUpperCase();
+  if(codigo === codigoMonitorado && pararMonitor) return;
+  if(pararMonitor) pararMonitor();
+  codigoMonitorado = codigo;
+  if(!codigo){ mostrarEstado(null, []); return; }
+  let docsJoao = [], docsMeus = [];
+  const atualizar = () => mostrarEstado(codigo, docsJoao.concat(docsMeus));
+  const pararJoao = onSnapshot(
+    query(collection(db, 'gabarito-joao'), where('codigoAtividade', '==', codigo), where('email', '==', EMAIL_GABARITO)),
+    (snap) => { docsJoao = []; snap.forEach(d => docsJoao.push({ id: d.id, ...d.data() })); atualizar(); },
+    (e) => console.log('Monitor João:', e.message)
+  );
+  const pararMeu = onSnapshot(
+    query(collection(db, 'gabaritos'), where('codigoAtividade', '==', codigo), where('email', '==', (usuarioAtual.email || '').toLowerCase())),
+    (snap) => { docsMeus = []; snap.forEach(d => docsMeus.push({ id: d.id, ...d.data() })); atualizar(); },
+    (e) => console.log('Monitor meu:', e.message)
+  );
+  pararMonitor = () => { pararJoao(); pararMeu(); };
+}
+
+function maisRecente(lista){
+  return lista.slice().sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0))[0] || null;
+}
+
+function calcularNota(respostas, gabarito){
+  const questoes = Object.keys(gabarito)
+    .filter(q => (gabarito[q] || "").toString().trim() !== "")
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  let acertos = 0;
+  questoes.forEach(q => {
+    const dele  = (respostas[q] || "").toString().trim().toUpperCase();
+    const certa = (gabarito[q]  || "").toString().trim().toUpperCase();
+    if(dele && dele === certa) acertos++;
+  });
+  const total = questoes.length;
+  const nota = total ? Number(((acertos / total) * 10).toFixed(1)) : 0;
+  return { questoes, acertos, total, nota };
+}
+
+async function mostrarEstado(codigo, alunos){
+  const telaGabarito = document.getElementById('telaGabarito');
+  const telaNota = document.getElementById('telaNota');
+  const aviso = document.getElementById('avisoStatus');
+  if(!usuarioAtual) return;
+
+  const souJoao = (usuarioAtual.email || "").toLowerCase() === EMAIL_GABARITO;
+  const souAdm = usuarioAtual.tipo === 'admin';
+  const livre = souJoao || souAdm;
+
+  const joao = maisRecente(alunos.filter(a => (a.email || "").toLowerCase() === EMAIL_GABARITO));
+  const prazoEl = document.getElementById('prazoAtividade');
+  if(prazoEl){
+    if(!prazoEl.dataset.original) prazoEl.dataset.original = prazoEl.innerText;
+    prazoEl.innerText = joao ? '⏰ Prazo encerrado' : prazoEl.dataset.original;
+  }
+  const meuEnvio = maisRecente(alunos.filter(a =>
+    a.uid === usuarioAtual.uid || (a.email || "").toLowerCase() === (usuarioAtual.email || "").toLowerCase()
+  ));
+
+  if(!joao){
+    telaNota.classList.add('escondido');
+    telaGabarito.classList.remove('escondido');
+    if(meuEnvio && !livre){
+      aviso.className = "aviso-status aviso-aguardando";
+      aviso.innerHTML = "✅ Respostas enviadas na atividade <b>" + codigo + "</b>.<br>⏳ Aguardando a correção. Sua nota aparece aqui automaticamente.";
+      aviso.classList.remove('escondido');
+    } else {
+      aviso.classList.add('escondido');
+    }
+    return;
+  }
+
+  const gabarito = joao.respostas || {};
+
+  if(livre && !corrigindoAuto){
+    const precisaCorrigir = alunos.filter(a => (a.email || '').toLowerCase() !== EMAIL_GABARITO).some(a => {
+      const c = calcularNota(a.respostas || {}, gabarito);
+      return a.nota === null || a.nota === undefined || Number(a.nota) !== c.nota;
+    });
+    if(precisaCorrigir){
+      corrigindoAuto = true;
+      corrigirAtividade(codigo)
+        .catch(e => console.log("Correção automática:", e.message))
+        .finally(() => { corrigindoAuto = false; if(souAdm && !souJoao) carregarGabaritos(); });
+    }
+  }
+
+  if(souJoao){
+    telaGabarito.classList.remove('escondido');
+    telaNota.classList.add('escondido');
+    aviso.className = "aviso-status aviso-liberada";
+    aviso.innerHTML = "✅ João já respondeu a atividade <b>" + codigo + "</b>. Correção liberada: a nota já aparece pros alunos e o gabarito sumiu da tela deles.";
+    aviso.classList.remove('escondido');
+    return;
+  }
+
+  telaGabarito.classList.add('escondido');
+
+  if(!meuEnvio){
+    aviso.classList.add('escondido');
+    telaNota.innerHTML = `
+      <h3>🎓 Resultado - Atividade ${codigo}</h3>
+      <p>👤 <b style="text-transform:lowercase">${(usuarioAtual.email || '').toLowerCase()}</b></p>
+      <div class="nota-grande">0,0</div>
+      <div class="acertos">não enviado</div>
+    `;
+    telaNota.classList.remove('escondido');
+    return;
+  }
+
+  aviso.classList.add('escondido');
+  const c = calcularNota(meuEnvio.respostas || {}, gabarito);
+
+  if(meuEnvio.nota === null || meuEnvio.nota === undefined || Number(meuEnvio.nota) !== c.nota){
+    updateDoc(doc(db, "gabaritos", meuEnvio.id), {
+      nota: c.nota, acertos: c.acertos, totalQuestoes: c.total,
+      gabaritoDe: EMAIL_GABARITO, corrigidoEm: serverTimestamp()
+    }).catch(e => console.log("Não consegui gravar a nota:", e.message));
+  }
+
+  const linhas = c.questoes.map(q => {
+    const dele  = ((meuEnvio.respostas || {})[q] || "-").toString().toUpperCase();
+    const certa = (gabarito[q] || "-").toString().toUpperCase();
+    const ok = dele === certa;
+    return `<div class="linha-q"><span>Questão ${q.replace('q','')}</span><span class="${ok ? 'certa' : 'errada'}">Você: ${dele} ${ok ? '✅' : '❌ certa: ' + certa}</span></div>`;
+  }).join('');
+
+  telaNota.innerHTML = `
+    <h3>🎓 Resultado - Atividade ${codigo}</h3>
+    <p>👤 <b style="text-transform:lowercase">${(usuarioAtual.email || '').toLowerCase()}</b></p>
+    <div class="nota-grande">${c.nota.toFixed(1).replace('.', ',')}</div>
+    <div class="acertos">Você acertou <b>${c.acertos}</b> de <b>${c.total}</b> questões</div>
+    ${linhas}
+  `;
+  telaNota.classList.remove('escondido');
+}
+
+async function corrigirAtividade(codigoBruto){
+  const codigo = (codigoBruto || "").toString().trim().toUpperCase();
+  if(!codigo) throw new Error("Informe o código da atividade.");
+  const snap = await getDocs(query(collection(db, "gabaritos"), where("codigoAtividade", "==", codigo)));
+  // sem aluno ainda tambem corrige, pra encerrar o prazo
+  const alunos = [];
+  snap.forEach(d => alunos.push({ id: d.id, ...d.data() }));
+  const joaoSnap = await getDocs(query(collection(db, 'gabarito-joao'), where('codigoAtividade', '==', codigo)));
+  const joaoDocs = [];
+  joaoSnap.forEach(d => joaoDocs.push({ id: d.id, ...d.data() }));
+  const joao = maisRecente(joaoDocs);
+  if(!joao) throw new Error("João (" + EMAIL_GABARITO + ") não respondeu a atividade " + codigo + ". Sem gabarito, ninguém foi corrigido.");
+  const gabarito = joao.respostas || {};
+  const resultados = [];
+  for(const aluno of alunos){
+    const c = calcularNota(aluno.respostas || {}, gabarito);
+    if(c.total === 0) throw new Error("O João está sem respostas na atividade " + codigo + ".");
+    await updateDoc(doc(db, "gabaritos", aluno.id), {
+      nota: c.nota, acertos: c.acertos, totalQuestoes: c.total,
+      gabaritoDe: EMAIL_GABARITO, corrigidoEm: serverTimestamp()
+    });
+    resultados.push({ nome: formatarNome(aluno.nome), email: (aluno.email || '').toLowerCase(), acertos: c.acertos, total: c.total, nota: c.nota });
+  }
+  resultados.sort((a, b) => b.nota - a.nota);
+  return { codigo, total: resultados[0]?.total || 0, resultados };
+}
+
+window.corrigirPeloJoao = async function(){
+  if(!usuarioAtual || usuarioAtual.tipo !== 'admin'){ alert("⛔ Só ADM!"); return; }
+  const codigo = document.getElementById('codigoCorrecao').value.trim().toUpperCase()
+              || document.getElementById('codigoAtividade').value.trim().toUpperCase();
+  const msg = document.getElementById('msgCorrecao');
+  msg.innerText = "Corrigindo atividade " + codigo + " pelo João...";
+  msg.style.color = "#333";
+  try{
+    const r = await corrigirAtividade(codigo);
+    msg.innerText = "✅ Atividade " + r.codigo + " corrigida! " + r.resultados.length + " aluno(s), " + r.total + " questões. Campo nota criado em todos.";
+    msg.style.color = "green";
+    console.table(r.resultados);
+    carregarGabaritos();
+  }catch(e){
+    msg.innerText = "❌ " + e.message;
+    msg.style.color = "red";
+  }
+}
+
+window.__confirmouEnvio = false;
+window.mostrarModalConfirmacao = function(icone, titulo, texto, mostrarConfirmar){
+  document.getElementById('modalIcone').innerText = icone;
+  document.getElementById('modalTitulo').innerText = titulo;
+  document.getElementById('modalTexto').innerText = texto;
+  document.getElementById('modalBtnConfirmar').style.display = mostrarConfirmar ? '' : 'none';
+  document.getElementById('modalBtnCancelar').innerText = mostrarConfirmar ? 'Voltar' : 'Entendi';
+  document.getElementById('modalConfirmacao').classList.remove('escondido');
+};
+window.fecharModalConfirmacao = function(){
+  window.__confirmouEnvio = false;
+  document.getElementById('modalConfirmacao').classList.add('escondido');
+};
+window.confirmarEnvioFinal = function(){
+  document.getElementById('modalConfirmacao').classList.add('escondido');
+  window.__confirmouEnvio = true;
+  window.enviarGabarito();
+};
+window.enviarGabarito = async function(){
+  if(!usuarioAtual){
+    alert('⚠️ Você precisa estar logado para enviar!');
+    return;
+  }
+  const codigo = document.getElementById('codigoAtividade').value.trim().toUpperCase();
+  if(!codigo){
+    const msg = document.getElementById('msgGabarito');
+    msg.innerText = '⚠️ Digite o Código da Atividade antes de enviar!';
+    msg.style.color = 'red';
+    document.getElementById('codigoAtividade').focus();
+    return;
+  }
+  const respostas = {};
+  for(let i=1; i<=5; i++){
+    const marcada = document.querySelector(`input[name="q${i}"]:checked`);
+    if(!marcada){
+      const msg = document.getElementById('msgGabarito');
+      msg.innerText = `⚠️ Marca a questão ${i} antes de enviar!`;
+      msg.style.color = 'red';
+      return;
+    }
+    respostas['q'+i] = marcada.value;
+  }
+  const msg = document.getElementById('msgGabarito');
+  msg.innerText = 'Enviando...';
+  msg.style.color = '#333';
+  try{
+    const emailEnvio = (usuarioAtual.email || '').toLowerCase();
+    const souJoaoEnvio = emailEnvio === EMAIL_GABARITO;
+    const colecaoEnvio = souJoaoEnvio ? 'gabarito-joao' : 'gabaritos';
+    const idEnvio = codigo + '_' + emailEnvio;
+    if(!souJoaoEnvio){
+      const jaEnviou = await getDoc(doc(db, colecaoEnvio, idEnvio));
+      if(jaEnviou.exists()){
+        window.__confirmouEnvio = false;
+        mostrarModalConfirmacao('🔒', 'Você já enviou!', 'Suas respostas da atividade ' + codigo + ' já foram enviadas e não podem ser alteradas.', false);
+        return;
+      }
+    }
+    if(!window.__confirmouEnvio){
+      mostrarModalConfirmacao('📨', 'Enviar respostas?', 'Confira tudo com calma! Depois de enviar a atividade ' + codigo + ', você não poderá enviar de novo nem alterar as respostas.', true);
+      return;
+    }
+    window.__confirmouEnvio = false;
+    await setDoc(doc(db, colecaoEnvio, idEnvio), {
+      nome: usuarioAtual.nome,
+      email: usuarioAtual.email,
+      uid: usuarioAtual.uid,
+      codigoAtividade: codigo,
+      disciplina: 'Matemática',
+      turma: '6º ano',
+      respostas: respostas,
+      nota: null,
+      acertos: null,
+      totalQuestoes: null,
+      criadoEm: serverTimestamp()
+    });
+
+    if((usuarioAtual.email || "").toLowerCase() === EMAIL_GABARITO){
+      try{
+        const r = await corrigirAtividade(codigo);
+        msg.innerText = '✅ [' + codigo + '] enviada! Correção liberada: ' + r.resultados.length + ' aluno(s) corrigido(s). A nota já aparece na tela deles.';
+      }catch(e){
+        msg.innerText = '✅ [' + codigo + '] enviada! Mas a correção automática falhou: ' + e.message;
+      }
+    } else {
+      msg.innerText = '✅ [' + codigo + '] enviada! Valeu, ' + usuarioAtual.nome + '. Sua nota aparece aqui quando a correção for liberada.';
+    }
+    msg.style.color = 'green';
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    iniciarMonitoramento();
+    if(usuarioAtual.tipo === 'admin' && (usuarioAtual.email || "").toLowerCase() !== EMAIL_GABARITO) carregarGabaritos();
+  }catch(e){
+    msg.innerText = '❌ Erro: ' + e.message;
+    msg.style.color = 'red';
+  }
+}
+
+window.carregarGabaritos = async function(){
+  try{
+    const snap = await getDocs(query(collection(db, "gabaritos"), orderBy("criadoEm", "desc")));
+    const div = document.getElementById('listaGabaritos');
+    if(snap.empty){ div.innerHTML = "Nenhum gabarito enviado ainda."; return; }
+    div.innerHTML = "";
+    snap.forEach(d=>{
+      const g = d.data();
+      const r = g.respostas || {};
+      const notaTxt = (g.nota === null || g.nota === undefined)
+        ? '<span class="nota-badge" style="background:#888">sem nota</span>'
+        : `<span class="nota-badge">Nota ${Number(g.nota).toFixed(1).replace('.', ',')}</span> (${g.acertos ?? '-'}/${g.totalQuestoes ?? '-'})`;
+      div.innerHTML += `<div class="resposta-item">🔑 <b>${g.codigoAtividade || '?'}</b> - 👤 <b>${formatarNome(g.nome)}</b> - ${(g.email || '').toLowerCase()}<br>1:${r.q1||'-'} &nbsp; 2:${r.q2||'-'} &nbsp; 3:${r.q3||'-'} &nbsp; 4:${r.q4||'-'} &nbsp; 5:${r.q5||'-'} &nbsp;<br>${notaTxt}</div>`;
+    });
+  }catch(e){
+    document.getElementById('listaGabaritos').innerText = "Erro: " + e.message;
+  }
+}
+
+window.baixarGabaritos = async function(){
+  try{
+    const snap = await getDocs(query(collection(db, "gabaritos"), orderBy("criadoEm", "desc")));
+    if(snap.empty) return alert("Nenhum gabarito ainda!");
+    let csv = "codigoAtividade;nome;email;q1;q2;q3;q4;q5;acertos;totalQuestoes;nota;data\n";
+    snap.forEach(d=>{
+      const g = d.data();
+      const r = g.respostas || {};
+      const data = g.criadoEm?.toDate ? g.criadoEm.toDate().toLocaleString('pt-BR') : '';
+      const nota = (g.nota === null || g.nota === undefined) ? '' : Number(g.nota).toFixed(1).replace('.', ',');
+      csv += `${g.codigoAtividade||''};${formatarNome(g.nome)||''};${(g.email || '').toLowerCase()};${r.q1||''};${r.q2||''};${r.q3||''};${r.q4||''};${r.q5||''};${g.acertos ?? ''};${g.totalQuestoes ?? ''};${nota};${data}\n`;
+    });
+    const hoje = new Date().toISOString().slice(0,10);
+    const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gabaritos-${hoje}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }catch(e){ alert("Erro: " + e.message); }
+}
+
+
+// menu-3-botoes
+window.abrirMenu = function(){
+  document.getElementById('menuJoao').classList.remove('escondido');
+  document.getElementById('fundoMenu').classList.remove('escondido');
+  const souJoao = usuarioAtual && (usuarioAtual.email || '').toLowerCase() === EMAIL_GABARITO;
+  document.getElementById('tituloMenu').style.display = souJoao ? '' : 'none';
+  document.getElementById('listaMenu').style.display = souJoao ? '' : 'none';
+  if(souJoao) carregarListaMenu();
+};
+</script>
+<div id="modalConfirmacao" class="modal-fundo escondido">
+  <div class="modal-caixa">
+    <div class="modal-icone" id="modalIcone">📨</div>
+    <h3 id="modalTitulo"></h3>
+    <p id="modalTexto"></p>
+    <div class="modal-botoes">
+      <button class="modal-cancelar" id="modalBtnCancelar" onclick="fecharModalConfirmacao()">Voltar</button>
+      <button class="modal-confirmar" id="modalBtnConfirmar" onclick="confirmarEnvioFinal()">✅ Enviar</button>
+    </div>
+  </div>
+</div>
+<script>
+let tamanhoFonteQuestoes = Number(localStorage.getItem('fonteQuestoes')) || 18;
+function aplicarFonteQuestoes(){
+  const el = document.getElementById('atividadeAtual');
+  if(el) el.style.fontSize = tamanhoFonteQuestoes + 'px';
+}
+window.mudarFonteQuestoes = function(delta){
+  tamanhoFonteQuestoes = Math.min(28, Math.max(13, tamanhoFonteQuestoes + delta));
+  localStorage.setItem('fonteQuestoes', tamanhoFonteQuestoes);
+  aplicarFonteQuestoes();
+};
+window.alternarModoNoturno = function(){
+  const ligado = document.body.classList.toggle('modo-noturno');
+  localStorage.setItem('modoNoturno', ligado ? '1' : '0');
+  document.getElementById('btnModoNoturno').innerText = ligado ? '☀️' : '🌙';
+};
+if(localStorage.getItem('modoNoturno') === '1'){
+  document.body.classList.add('modo-noturno');
+  document.getElementById('btnModoNoturno').innerText = '☀️';
+}
+aplicarFonteQuestoes();
+</script>
+</body>
+</html>
