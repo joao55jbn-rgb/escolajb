@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professor João Batista - Matemática</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#eef3ff;padding-bottom:30px}
+  .capa{position:relative;overflow:hidden;background:linear-gradient(135deg,#0d47a1,#1877f2 55%,#7c3aed);color:white;padding:30px 15px 24px;text-align:center}
+  .capa .simbolo{position:absolute;font-weight:bold;color:rgba(255,255,255,.22);pointer-events:none;animation:flutuar 5s ease-in-out infinite}
+  @keyframes flutuar{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}}
+  .capa .foto{position:relative;width:96px;height:96px;border-radius:50%;background:white;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:48px;border:4px solid #ffd54f;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+  .capa h1{position:relative;font-size:18px}
+  .capa .materia{position:relative;display:inline-block;background:#ffd54f;color:#5d4037;font-weight:bold;font-size:16px;padding:5px 18px;border-radius:20px;margin-top:8px;letter-spacing:1px}
+  .capa p{position:relative;font-size:14px;opacity:.95;margin-top:8px}
+  .capa .continha{position:relative;font-size:15px;font-weight:bold;opacity:.9;margin-top:10px;letter-spacing:2px}
+  .container{max-width:560px;margin:0 auto;padding:12px}
+  .botoes-grandes{display:flex;gap:8px;margin-bottom:12px}
+  .botao-grande{flex:1;border:none;border-radius:14px;padding:16px 4px;color:white;font-weight:bold;font-size:13px;cursor:pointer;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+  .botao-grande .icone{font-size:30px;display:block;margin-bottom:6px}
+  .botao-grande .icone svg{width:30px;height:30px;vertical-align:top}
+  .bg-azul{background:linear-gradient(135deg,#1877f2,#42a5f5)}
+  .bg-verde{background:linear-gradient(135deg,#42b72a,#66bb6a)}
+  .bg-roxo{background:linear-gradient(135deg,#7c3aed,#ab47bc)}
+  .bg-laranja{background:linear-gradient(135deg,#f59e0b,#fbbf24)}
+  .card{background:white;border-radius:12px;padding:16px;margin-bottom:12px;border-top:4px solid #1877f2}
+  .card h3{font-size:16px;margin-bottom:12px;color:#0d47a1}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{padding:9px 16px;border-radius:20px;border:2px solid transparent;background:#eef3ff;font-weight:bold;font-size:14px;cursor:pointer;color:#333}
+  .chip.ativa{background:#dbeafe;border-color:#1877f2;color:#1877f2}
+  .desafio{text-align:center;border-top-color:#7c3aed}
+  .desafio h3{color:#7c3aed}
+  .desafio .msg{min-height:22px;font-weight:bold;margin-top:8px}
+  .tabuada-wrap{display:flex;justify-content:center;align-items:flex-start;gap:0}
+  .tabuada{display:grid;grid-template-columns:repeat(3,52px);gap:6px}
+  .tabuada button{padding:12px 0;border:none;border-radius:10px;background:#eef3ff;font-weight:bold;font-size:15px;color:#0d47a1;cursor:pointer}
+  .tabuada button.ativa{background:#1877f2;color:white}
+  .tabuada-linhas{margin:0 0 0 14px;font-size:16px;line-height:1.9;text-align:left;font-weight:bold;color:#333}
+  .sudoku{display:grid;grid-template-columns:repeat(9,1fr);gap:0;max-width:360px;margin:12px auto;border:3px solid #7c3aed;border-radius:8px;overflow:hidden}
+  .sudoku .casa{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:bold;background:white;border:1px solid #e0e0e0;cursor:pointer;color:#1877f2}
+  .sudoku .casa.fixa{color:#333;background:#f3e8ff}
+  .sudoku .casa.escolhida{background:#dbeafe;outline:2px solid #1877f2;outline-offset:-2px}
+  .sudoku .casa.errada{color:#c97b5a;background:#f7e8e2}
+  .sudoku .casa:nth-child(3n){border-right:2px solid #7c3aed}
+  .sudoku .casa:nth-child(9n){border-right:none}
+  .numeros{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .numeros button{width:38px;height:44px;border:none;border-radius:10px;background:#7c3aed;color:white;font-size:18px;font-weight:bold;cursor:pointer}
+  .numeros button.apagar{background:#888}
+  .sudoku-botoes{display:flex;gap:8px;margin-top:12px}
+  .sudoku-botoes button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;color:white}
+  .quinze-moldura{background:linear-gradient(135deg,#d9a05b,#b97a35);border:4px solid #8d5a1e;border-radius:12px;padding:10px;max-width:360px;margin:12px auto;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.25)}
+  .quinze{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  .quinze .peca{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;color:#222;background:linear-gradient(180deg,#f4f7fa,#b9c6d4);border:2px solid #7d8fa3;border-radius:6px;cursor:pointer;box-shadow:0 3px 0 #7d8fa3;user-select:none;-webkit-tap-highlight-color:transparent}
+  .quinze .peca:active{transform:translateY(2px);box-shadow:0 1px 0 #7d8fa3}
+  .quinze .peca.certa{background:linear-gradient(180deg,#e8f5e9,#a5d6a7);border-color:#66bb6a;box-shadow:0 3px 0 #66bb6a}
+  .quinze .vazio{background:rgba(0,0,0,.14);border:2px dashed rgba(0,0,0,.2);border-radius:6px;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+  .quinze-info{font-size:14px;color:#666;margin-top:4px}
+  .damas-moldura{background:linear-gradient(135deg,#d9a05b,#b97a35);border:4px solid #8d5a1e;border-radius:12px;padding:8px;max-width:380px;margin:12px auto;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .damas{display:grid;gap:0;border:2px solid #8d5a1e;border-radius:6px;overflow:hidden}
+  .damas .casaD{aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .damas .clara{background:#f0d9b5}
+  .damas .escura{background:#b58863}
+  .damas .destino{box-shadow:inset 0 0 0 3px #42b72a}
+  .pedra{width:82%;height:82%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 5px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.25)}
+  .pedra.voce{background:radial-gradient(circle at 35% 30%,#e8a598,#b5654d)}
+  .pedra.pc{background:radial-gradient(circle at 35% 30%,#616161,#212121)}
+  .pedra.escolhida{outline:3px solid #ffd54f;outline-offset:1px}
+  .pedra.capturada{opacity:.35}
+  .damas-info{font-size:14px;color:#666}
+  .curiosidade{background:linear-gradient(135deg,#fff8e1,#ffecb3);border-radius:12px;padding:16px;margin-bottom:12px;text-align:center;color:#5d4037}
+  .curiosidade h3{color:#b8860b;margin-bottom:8px;font-size:16px}
+  .curiosidade .texto{font-size:20px;line-height:1.6;min-height:48px}
+  .curiosidade button{margin-top:10px;padding:10px 20px;border:none;border-radius:20px;background:#ffb300;color:white;font-weight:bold;font-size:14px;cursor:pointer}
+  .rodape{text-align:center;color:#888;font-size:13px;padding:8px;line-height:1.7}
+  body.modo-noturno{background:#121212}
+  body.modo-noturno .card{background:#1e1e1e;color:#eee}
+  body.modo-noturno .card h3{color:#7db8ff}
+  body.modo-noturno .chip,body.modo-noturno .tabuada button{background:#2a2a2a;color:#eee}
+  body.modo-noturno .chip.ativa,body.modo-noturno .tabuada button.ativa{background:#1d3a5f;color:#7db8ff}
+  body.modo-noturno .tabuada-linhas{color:#eee}
+  body.modo-noturno .sudoku .casa{background:#1e1e1e;border-color:#333}
+  body.modo-noturno .sudoku .casa.fixa{background:#2a2a2a;color:#eee}
+  /* ♟️ damas ocupando a largura toda da tela */
+  .card:has(.damas-moldura){margin-left:-12px;margin-right:-12px;border-radius:0;padding:16px 0}
+  .card:has(.damas-moldura) p,
+  .card:has(.damas-moldura) .msg,
+  .card:has(.damas-moldura) .damas-info{padding:0 12px}
+  .card:has(.damas-moldura) .sudoku-botoes{padding:0 12px}
+  .damas-moldura{max-width:100%;margin:12px 0;border-left:none;border-right:none;border-radius:0;padding:4px}
+  /* ✕○ jogo da velha */
+  .velha{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:12px auto}
+  .velha .casaV{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:bold;background:#eef3ff;border:3px solid #7c3aed;border-radius:14px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+  .velha .casaV.x{color:#d97b4f}
+  .velha .casaV.o{color:#5b93c9}
+  .velha .casaV.ganhou{background:#c8e6c9;border-color:#42b72a}
+  body.modo-noturno .velha .casaV{background:#2a2a2a}
+  /* 🧠 jogo da memória */
+  .memoria{display:grid;gap:8px;max-width:380px;margin:12px auto}
+  .memoria .carta{aspect-ratio:3/4;perspective:600px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .memoria .carta .dentro{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+  .memoria .carta.virada .dentro{transform:rotateY(180deg)}
+  .memoria .frente,.memoria .verso{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:12px;font-weight:bold;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .memoria .frente{background:linear-gradient(135deg,#7c3aed,#ab47bc);color:white;font-size:30px;border:3px solid #5e35b1}
+  .memoria .verso{background:white;color:#0d47a1;font-size:19px;border:3px solid #7c3aed;transform:rotateY(180deg);padding:2px;text-align:center}
+  .memoria .carta.acertou .verso{background:#c8e6c9;border-color:#42b72a;color:#2e7d32}
+  body.modo-noturno .memoria .verso{background:#2a2a2a;color:#7db8ff}
+  /* ❓ quiz de matemática */
+  .quiz-pergunta{font-size:30px;font-weight:bold;color:#0d47a1;text-align:center;margin:8px 0 14px}
+  .quiz-opcoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .quiz-opcoes button{padding:16px 0;border:none;border-radius:12px;background:#eef3ff;font-size:20px;font-weight:bold;color:#0d47a1;cursor:pointer}
+  .quiz-opcoes button.certa{background:#c8e6c9;color:#2e7d32}
+  .quiz-opcoes button.errada{background:#f7e8e2;color:#b5654d}
+  body.modo-noturno .quiz-opcoes button{background:#2a2a2a;color:#7db8ff}
+  body.modo-noturno .quiz-pergunta{color:#7db8ff}
+  /* 🌙 botão modo noturno */
+  .btn-noturno{position:fixed;top:12px;right:12px;z-index:99;width:46px;height:46px;border:none;border-radius:50%;background:rgba(255,255,255,.9);font-size:22px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+  body.modo-noturno .btn-noturno{background:#2a2a2a}
+  /* 🌙 escuro de verdade: tudo dessaturado */
+  body.modo-noturno .capa{background:linear-gradient(135deg,#16233a,#1d2f4d 55%,#2a2340)}
+  body.modo-noturno .capa .materia{background:#8a7a3a;color:#f0e6c8}
+  body.modo-noturno .capa .foto{background:#2a2a2a;border-color:#8a7a3a}
+  body.modo-noturno .botao-grande{filter:saturate(.55) brightness(.85)}
+  body.modo-noturno .card{border-top-color:#33415c}
+  body.modo-noturno .desafio{border-top-color:#453a5e}
+  body.modo-noturno .desafio h3{color:#a48fd0}
+  body.modo-noturno .curiosidade{background:linear-gradient(135deg,#2a2415,#332b18);color:#e8dcc0}
+  body.modo-noturno .curiosidade h3{color:#d4b45a}
+  body.modo-noturno .curiosidade button{background:#8a6d1f}
+  body.modo-noturno .sudoku{border-color:#453a5e}
+  body.modo-noturno .sudoku .casa:nth-child(3n){border-right-color:#453a5e}
+  body.modo-noturno .sudoku .casa.errada{background:#3a2323;color:#e0a3a3}
+  body.modo-noturno .numeros button{background:#453a5e}
+  body.modo-noturno .sudoku-botoes button{filter:saturate(.55) brightness(.9)}
+  body.modo-noturno .quinze-moldura,body.modo-noturno .damas-moldura{background:linear-gradient(135deg,#6b4e2e,#543c22);border-color:#3d2c18}
+  body.modo-noturno .damas .clara{background:#c9b18c}
+  body.modo-noturno .damas .escura{background:#8a6a4a}
+  body.modo-noturno .velha .casaV{border-color:#453a5e}
+  body.modo-noturno .memoria .frente{background:linear-gradient(135deg,#453a5e,#5a4a72);border-color:#332a45}
+  body.modo-noturno .memoria .verso{border-color:#453a5e}
+  body.modo-noturno .quiz-opcoes button.certa{background:#24382a;color:#9ccc9c}
+  body.modo-noturno .quiz-opcoes button.errada{background:#3a2323;color:#e0a3a3}
+  /* ♟️ tabuleiro inclinado pra trás */
+  .damas-moldura{
+    transform:perspective(900px) rotateX(18deg);
+    transform-origin:50% 100%;
+    box-shadow:0 18px 24px rgba(0,0,0,.35);
+    margin-top:-6px;
+    margin-bottom:2px;
+  }
+  .pedra{transform:scaleY(1.12)}
+</style>
+</head>
+<body>
+
+<button class="btn-noturno" id="btnNoturno" onclick="alternarNoturno()">🌙</button>
+
+<div class="capa">
+  <span class="simbolo" style="top:12px;left:6%;font-size:38px">π</span>
+  <span class="simbolo" style="top:70px;left:14%;font-size:26px;animation-delay:.7s">√x</span>
+  <span class="simbolo" style="top:16px;right:7%;font-size:34px;animation-delay:1.2s">∞</span>
+  <span class="simbolo" style="top:86px;right:15%;font-size:28px;animation-delay:.4s">÷</span>
+  <span class="simbolo" style="bottom:14px;left:9%;font-size:30px;animation-delay:1.6s">×</span>
+  <span class="simbolo" style="bottom:20px;right:9%;font-size:30px;animation-delay:.9s">%</span>
+  <span class="simbolo" style="top:44px;left:38%;font-size:22px;animation-delay:2s">Δ</span>
+  <span class="simbolo" style="bottom:44px;right:36%;font-size:24px;animation-delay:1.4s">≠</span>
+  <div class="foto">👨‍🏫</div>
+  <span class="materia">➗ MATEMÁTICA ✖️</span>
+  <h1><span style="font-size: 13px">Prof.</span>João</h1>
+  <p style="display:none">🏫 Escola Municipal Costa e Silva</p>
+  <p style="display:none">👋 Sejam bem-vindos, alunos e responsáveis!</p>
+  <div style="display:none" class="continha">1 + 1 = 2 &nbsp;•&nbsp; 2 × 3 = 6 &nbsp;•&nbsp; 10 ÷ 2 = 5</div>
+</div>
+
+<div class="container">
+  <div class="botoes-grandes">
+    <button class="botao-grande bg-azul" onclick="location.href='historico.html'">
+      <span class="icone">📊</span>Minhas notas
+    </button>
+    <button class="botao-grande bg-verde" onclick="location.href='menu.html'">
+      <span class="icone">📝</span>Atividades atuais
+    </button>
+    <button class="botao-grande bg-laranja" onclick="compartilharLink()">
+      <span class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="3" fill="white" stroke="none"/><circle cx="6" cy="12" r="3" fill="white" stroke="none"/><circle cx="18" cy="19" r="3" fill="white" stroke="none"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg></span>Compartilhar
+    </button>
+    <button class="botao-grande bg-roxo" onclick="document.getElementById('cardDesafio').scrollIntoView({behavior:'smooth'})">
+      <span class="icone">🎮</span>Jogos
+    </button>
+  </div>
+
+  <div class="curiosidade">
+    <h3>💡 Você sabia?</h3>
+    <div class="texto" id="textoCuriosidade"></div>
+    <button onclick="outraCuriosidade()">🔀 Outra curiosidade</button>
+  </div>
+
+  <div class="card desafio">
+    <h3>❓ Quiz de Matemática</h3>
+    <div class="quiz-pergunta" id="perguntaQuiz"></div>
+    <div class="quiz-opcoes" id="opcoesQuiz"></div>
+    <div class="msg" id="msgQuiz"></div>
+    <div class="quinze-info">⭐ Pontos: <b id="pontosQuiz">0</b> • ✅ Acertos: <b id="acertosQuiz">0</b> • ✕ Erros: <b id="errosQuiz">0</b></div>
+  </div>
+
+  <div class="card">
+    <h3>✖️ Tabuada pra estudar</h3>
+    <div class="tabuada-wrap">
+      <div class="tabuada" id="botoesTabuada"></div>
+      <div class="tabuada-linhas" id="linhasTabuada"></div>
+    </div>
+  </div>
+
+  <div class="card desafio" id="cardDesafio">
+    <h3>🧩 Desafio Sudoku</h3>
+    <p style="font-size:13px;color:#888">Complete com números de 1 a 9, sem repetir na linha, na coluna e no quadradinho.</p>
+    <div class="sudoku" id="gradeSudoku"></div>
+    <div class="numeros" id="numerosSudoku"></div>
+    <div class="msg" id="msgSudoku"></div>
+    <div class="sudoku-botoes">
+      <button style="background:#42b72a" onclick="conferirSudoku()">✅ Conferir</button>
+      <button style="background:#ffb300" onclick="dicaSudoku()">💡 Dica</button>
+      <button style="background:#1877f2" onclick="novoSudoku()">🔀 Novo</button>
+    </div>
+  </div>
+
+  <div class="card desafio">
+    <h3>🧩 Jogo dos Quinze</h3>
+    <p style="font-size:13px;color:#888">Toque numa pecinha do lado do espaço vazio pra deslizar. Deixe os números em ordem, de 1 a 15!</p>
+    <div class="quinze-moldura"><div class="quinze" id="gradeQuinze"></div></div>
+    <div class="msg" id="msgQuinze"></div>
+    <div class="quinze-info">👆 Movimentos: <b id="movQuinze">0</b> • ⏱️ Tempo: <b id="tempoQuinze">0:00</b></div>
+    <div class="sudoku-botoes">
+      <button style="background:#42b72a" onclick="embaralharQuinze(60)">🟢 Fácil</button>
+      <button style="background:#ffb300" onclick="embaralharQuinze(150)">🟡 Médio</button>
+      <button style="background:#c97b5a" onclick="embaralharQuinze(400)">🟠 Difícil</button>
+    </div>
+  </div>
+
+  <div class="card desafio">
+    <h3>♟️ Jogo de Damas</h3>
+    <p style="font-size:13px;color:#888">Regra oficial: captura obrigatória, vale capturar pra trás e, se tiver caminho que captura mais, tem que pegar ele (lei da maioria). A dama 👑 voa pela diagonal inteira! Pra jogar com um colega, um cria a sala e manda o código pro outro.</p>
+    <div class="chips" id="chipsDamas" style="justify-content:center;margin-top:10px"></div>
+    <div class="damas-moldura"><div class="damas" id="gradeDamas"></div></div>
+    <div class="msg" id="msgDamas"></div>
+    <div class="damas-info"><span style="color:#c97b5a">●</span> Suas: <b id="qtdVoce">0</b> • <span style="color:#888">●</span> Do adversário: <b id="qtdPc">0</b></div>
+    <div class="sudoku-botoes">
+      <button style="background:#42b72a" onclick="novoDamas()">🤖 Contra o PC</button>
+      <button style="background:#1877f2" onclick="criarSala()">➕ Criar sala</button>
+      <button style="background:#7c3aed" onclick="entrarSala()">🔑 Entrar</button>
+    </div>
+  </div>
+
+  <div class="card desafio">
+    <h3>✕○ Jogo da Velha</h3>
+    <p style="font-size:13px;color:#888">Você é o ✕. Faça uma linha de três antes do adversário! Pra jogar com um colega, um cria a sala e manda o código pro outro.</p>
+    <div class="velha" id="gradeVelha"></div>
+    <div class="msg" id="msgVelha"></div>
+    <div class="damas-info"><span style="color:#d97b4f">✕</span> Vitórias suas: <b id="vitoriasVoce">0</b> • <span style="color:#5b93c9"><br>○</span> Do adversário: <b id="vitoriasAdv">0</b> • 🤝 Empates: <b id="empatesVelha">0</b></div>
+    <div class="sudoku-botoes">
+      <button style="background:#42b72a" onclick="novoVelha()">🤖 Contra o PC</button>
+      <button style="background:#1877f2" onclick="criarSalaVelha()">➕ Criar sala</button>
+      <button style="background:#7c3aed" onclick="entrarSalaVelha()">🔑 Entrar</button>
+    </div>
+  </div>
+
+  <div class="card desafio">
+    <h3>🧠 Jogo da Memória</h3>
+    <p style="font-size:13px;color:#888">Ache os pares: a continha combina com o resultado dela! Tipo 3 × 4 com 12.</p>
+    <div class="memoria" id="gradeMemoria"></div>
+    <div class="msg" id="msgMemoria"></div>
+    <div class="quinze-info">👆 Jogadas: <b id="jogadasMemoria">0</b> • ✅ Pares: <b id="paresMemoria">0</b> • ⏱️ Tempo: <b id="tempoMemoria">0:00</b></div>
+    <div class="sudoku-botoes">
+      <button style="background:#42b72a" onclick="novoMemoria(6)">🟢 6 pares</button>
+      <button style="background:#ffb300" onclick="novoMemoria(8)">🟡 8 pares</button>
+      <button style="background:#c97b5a" onclick="novoMemoria(10)">🟠 10 pares</button>
+    </div>
+  </div>
+
+  <div class="rodape">
+    ➕ ➖ ✖️ ➗<br>
+    Professor João Batista • Matemática<br>
+    "A matemática está em tudo!" π ≈ 3,14
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ♟️ projeto dos jogos online
+const firebaseConfigDamas = {
+  apiKey: "AIzaSyACgl8YD4ldkXmS1udVueeXZ7Y6Gv-ZrwI",
+  authDomain: "banco2-b53d4.firebaseapp.com",
+  projectId: "banco2-b53d4",
+  storageBucket: "banco2-b53d4.firebasestorage.app",
+  messagingSenderId: "418214852162",
+  appId: "1:418214852162:web:e723e64a128504e70a1fdb"
+};
+
+const appDamas = initializeApp(firebaseConfigDamas, 'damas');
+const dbDamas = getFirestore(appDamas);
+
+// 🌙 modo noturno
+if(localStorage.getItem('modoNoturno') === '1') document.body.classList.add('modo-noturno');
+
+function atualizarIconeNoturno(){
+  document.getElementById('btnNoturno').innerText =
+    document.body.classList.contains('modo-noturno') ? '☀️' : '🌙';
+}
+window.alternarNoturno = function(){
+  document.body.classList.toggle('modo-noturno');
+  localStorage.setItem('modoNoturno',
+    document.body.classList.contains('modo-noturno') ? '1' : '0');
+  atualizarIconeNoturno();
+};
+atualizarIconeNoturno();
+
+// 🔗 compartilhar (troca o link aqui depois)
+const LINK_COMPARTILHAR = 'COLE_O_LINK_AQUI';
+
+window.compartilharLink = async function(){
+  if(LINK_COMPARTILHAR === 'COLE_O_LINK_AQUI'){
+    alert('🔗 O link ainda não foi colocado 😅');
+    return;
+  }
+  if(navigator.share){
+    try{
+      await navigator.share({
+        title: 'Profº João - Matemática',
+        text: 'Olha a página do Profº João! Tem jogos, tabuada e quiz de matemática 😊',
+        url: LINK_COMPARTILHAR
+      });
+    }catch(e){ /* a pessoa cancelou, tudo bem */ }
+  } else {
+    try{
+      await navigator.clipboard.writeText(LINK_COMPARTILHAR);
+      alert('🔗 Link copiado! É só colar onde quiser 😊');
+    }catch(e){
+      prompt('Copia o link:', LINK_COMPARTILHAR);
+    }
+  }
+};
+
+// ✖️ tabuada
+function montarTabuada(n){
+  let botoes = '';
+  for(let i = 2; i <= 19; i++){
+    botoes += '<button class="' + (i === n ? 'ativa' : '') + '" onclick="montarTabuada(' + i + ')">× ' + i + '</button>';
+  }
+  document.getElementById('botoesTabuada').innerHTML = botoes;
+  let linhas = '';
+  for(let i = 1; i <= 10; i++){
+    linhas += n + ' × ' + i + ' = <span style="color:#1877f2">' + (n * i) + '</span><br>';
+  }
+  document.getElementById('linhasTabuada').innerHTML = linhas;
+}
+window.montarTabuada = montarTabuada;
+
+// 🧩 sudoku
+let solucao = [], grade = [], fixas = [], casaEscolhida = -1;
+
+function embaralhar(lista){
+  for(let i = lista.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [lista[i], lista[j]] = [lista[j], lista[i]];
+  }
+  return lista;
+}
+
+function gerarSolucao(){
+  const digitos = embaralhar([1,2,3,4,5,6,7,8,9]);
+  const linhas = [], colunas = [];
+  embaralhar([0,1,2]).forEach(b => embaralhar([0,1,2]).forEach(r => linhas.push(b * 3 + r)));
+  embaralhar([0,1,2]).forEach(b => embaralhar([0,1,2]).forEach(c => colunas.push(b * 3 + c)));
+  const sol = [];
+  linhas.forEach(r => colunas.forEach(c => {
+    sol.push(digitos[(r * 3 + Math.floor(r / 3) + c) % 9]);
+  }));
+  return sol;
+}
+
+window.novoSudoku = function(){
+  solucao = gerarSolucao();
+  grade = solucao.slice();
+  fixas = new Array(81).fill(true);
+  embaralhar([...Array(81).keys()]).slice(0, 42).forEach(i => {
+    grade[i] = 0;
+    fixas[i] = false;
+  });
+  casaEscolhida = -1;
+  document.getElementById('msgSudoku').innerText = '';
+  desenharSudoku();
+};
+
+function desenharSudoku(){
+  document.getElementById('gradeSudoku').innerHTML = grade.map((v, i) =>
+    '<div class="casa' + (fixas[i] ? ' fixa' : '') + (i === casaEscolhida ? ' escolhida' : '') +
+    '" onclick="escolherCasa(' + i + ')">' + (v || '') + '</div>'
+  ).join('');
+  let botoes = '';
+  for(let n = 1; n <= 9; n++) botoes += '<button onclick="colocarNumero(' + n + ')">' + n + '</button>';
+  botoes += '<button class="apagar" onclick="colocarNumero(0)">⌫</button>';
+  document.getElementById('numerosSudoku').innerHTML = botoes;
+}
+
+window.escolherCasa = function(i){
+  casaEscolhida = fixas[i] ? -1 : i;
+  desenharSudoku();
+};
+
+window.colocarNumero = function(n){
+  if(casaEscolhida < 0) return;
+  grade[casaEscolhida] = n;
+  desenharSudoku();
+};
+
+window.conferirSudoku = function(){
+  const msg = document.getElementById('msgSudoku');
+  let erradas = 0, vazias = 0;
+  document.querySelectorAll('#gradeSudoku .casa').forEach((casa, i) => {
+    casa.classList.remove('errada');
+    if(!grade[i]) vazias++;
+    else if(grade[i] !== solucao[i]){ erradas++; casa.classList.add('errada'); }
+  });
+  if(!vazias && !erradas){
+    msg.innerText = '🏆 Parabéns! Sudoku completo! Você é fera em matemática!';
+    msg.style.color = '#2e7d32';
+  } else if(erradas){
+    msg.innerText = '✕ Tem ' + erradas + ' número(s) errado(s), marcados em laranja.';
+    msg.style.color = '#c97b5a';
+  } else {
+    msg.innerText = '👍 Tá tudo certo até agora! Faltam ' + vazias + ' casinhas.';
+    msg.style.color = '#1877f2';
+  }
+};
+
+window.dicaSudoku = function(){
+  const vazias = grade.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+  if(!vazias.length) return;
+  const i = vazias[Math.floor(Math.random() * vazias.length)];
+  grade[i] = solucao[i];
+  fixas[i] = true;
+  casaEscolhida = -1;
+  desenharSudoku();
+};
+
+// 🧩 jogo dos quinze
+let pecas = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0];
+let movimentos = 0, segundos = 0, relogio = null;
+
+function vizinhos(i){
+  const lista = [];
+  if(i % 4 > 0) lista.push(i - 1);
+  if(i % 4 < 3) lista.push(i + 1);
+  if(i >= 4) lista.push(i - 4);
+  if(i < 12) lista.push(i + 4);
+  return lista;
+}
+
+function desenharQuinze(){
+  document.getElementById('gradeQuinze').innerHTML = pecas.map((v, i) =>
+    v === 0
+      ? '<div class="vazio"></div>'
+      : '<div class="peca' + (v === i + 1 ? ' certa' : '') + '" onclick="moverPeca(' + i + ')">' + v + '</div>'
+  ).join('');
+  document.getElementById('movQuinze').innerText = movimentos;
+}
+
+window.moverPeca = function(i){
+  const vazio = pecas.indexOf(0);
+  if(!vizinhos(i).includes(vazio)) return;
+  [pecas[i], pecas[vazio]] = [pecas[vazio], pecas[i]];
+  movimentos++;
+  if(!relogio){
+    relogio = setInterval(() => {
+      segundos++;
+      document.getElementById('tempoQuinze').innerText =
+        Math.floor(segundos / 60) + ':' + String(segundos % 60).padStart(2, '0');
+    }, 1000);
+  }
+  desenharQuinze();
+  if(pecas.every((v, idx) => v === (idx + 1) % 16)){
+    clearInterval(relogio);
+    relogio = null;
+    const msg = document.getElementById('msgQuinze');
+    msg.innerText = '🏆 Parabéns! Você montou em ' + movimentos + ' movimentos!';
+    msg.style.color = '#2e7d32';
+  }
+};
+
+window.embaralharQuinze = function(vezes){
+  pecas = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0];
+  let anterior = -1;
+  for(let n = 0; n < vezes; n++){
+    const vazio = pecas.indexOf(0);
+    const opcoes = vizinhos(vazio).filter(i => i !== anterior);
+    const escolhido = opcoes[Math.floor(Math.random() * opcoes.length)];
+    anterior = vazio;
+    [pecas[escolhido], pecas[vazio]] = [pecas[vazio], pecas[escolhido]];
+  }
+  movimentos = 0;
+  segundos = 0;
+  document.getElementById('msgQuinze').innerText = '';
+  document.getElementById('tempoQuinze').innerText = '0:00';
+  clearInterval(relogio);
+  relogio = null;
+  desenharQuinze();
+};
+
+// ♟️ damas, regra oficial brasileira (contra o PC ou online sem login)
+let tamDamas = 8, tabDamas = [], pedraEscolhida = -1, destinos = [], vezDamas = 'voce', capturando = false;
+let modoDamas = 'pc', meuSinal = 1, codigoSala = '', pararEscuta = null;
+let capturadasTurno = []; // pedras já capturadas na sequência, saem só no fim
+
+function linhasDePecas(){
+  return tamDamas === 5 ? 2 : tamDamas / 2 - 1;
+}
+
+function tabuleiroInicial(){
+  const tab = new Array(tamDamas * tamDamas).fill(0);
+  const linhas = linhasDePecas();
+  for(let r = 0; r < tamDamas; r++){
+    for(let c = 0; c < tamDamas; c++){
+      if((r + c) % 2 === 0) continue;
+      if(r < linhas) tab[r * tamDamas + c] = -1;
+      if(r >= tamDamas - linhas) tab[r * tamDamas + c] = 1;
+    }
+  }
+  return tab;
+}
+
+window.novoDamas = function(tam){
+  if(tam) tamDamas = tam;
+  modoDamas = 'pc';
+  meuSinal = 1;
+  if(pararEscuta){ pararEscuta(); pararEscuta = null; }
+  tabDamas = tabuleiroInicial();
+  pedraEscolhida = -1;
+  destinos = [];
+  vezDamas = 'voce';
+  capturando = false;
+  capturadasTurno = [];
+  msgDamas('Sua vez! ●', '#c97b5a');
+  desenharDamas();
+};
+
+function msgDamas(texto, cor){
+  const msg = document.getElementById('msgDamas');
+  msg.innerText = texto;
+  msg.style.color = cor;
+}
+
+function desenharDamas(){
+  document.getElementById('chipsDamas').innerHTML = [5,6,8,10].map(t =>
+    '<button class="chip' + (t === tamDamas ? ' ativa' : '') +
+    '" onclick="novoDamas(' + t + ')">' + t + '×' + t + '</button>').join('');
+
+  const grade = document.getElementById('gradeDamas');
+  grade.style.gridTemplateColumns = 'repeat(' + tamDamas + ',1fr)';
+  grade.innerHTML = tabDamas.map((v, i) => {
+    const r = Math.floor(i / tamDamas), c = i % tamDamas;
+    const escura = (r + c) % 2 === 1;
+    let pedra = '';
+    if(v !== 0){
+      const dama = Math.abs(v) === 2 ? '👑' : '';
+      pedra = '<div class="pedra ' + (v > 0 ? 'voce' : 'pc') +
+        (i === pedraEscolhida ? ' escolhida' : '') +
+        (capturadasTurno.includes(i) ? ' capturada' : '') + '">' + dama + '</div>';
+    }
+    return '<div class="casaD ' + (escura ? 'escura' : 'clara') +
+      (destinos.some(d => d.para === i) ? ' destino' : '') +
+      '" onclick="tocarDamas(' + i + ')">' + pedra + '</div>';
+  }).join('');
+
+  document.getElementById('qtdVoce').innerText =
+    tabDamas.filter((v, i) => v > 0 && !capturadasTurno.includes(i)).length;
+  document.getElementById('qtdPc').innerText =
+    tabDamas.filter((v, i) => v < 0 && !capturadasTurno.includes(i)).length;
+}
+
+// movimentos de uma pedra; capturadas = pedras já tomadas na sequência
+// (continuam no tabuleiro, não podem ser capturadas de novo)
+function movimentosDe(i, tab, capturadas){
+  capturadas = capturadas || [];
+  const v = tab[i];
+  if(!v) return [];
+  const r = Math.floor(i / tamDamas), c = i % tamDamas;
+  const jogador = v > 0 ? 1 : -1;
+  const ehDama = Math.abs(v) === 2;
+  const lista = [];
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([dr, dc]) => {
+    if(ehDama){
+      // 👑 dama voadora: desliza pela diagonal até achar uma pedra
+      let r1 = r + dr, c1 = c + dc;
+      while(r1 >= 0 && r1 < tamDamas && c1 >= 0 && c1 < tamDamas && tab[r1 * tamDamas + c1] === 0){
+        lista.push({ de: i, para: r1 * tamDamas + c1, captura: -1 });
+        r1 += dr; c1 += dc;
+      }
+      // achou pedra inimiga ainda não capturada: pode pousar em qualquer casa vazia depois dela
+      if(r1 >= 0 && r1 < tamDamas && c1 >= 0 && c1 < tamDamas){
+        const meio = r1 * tamDamas + c1;
+        if((tab[meio] > 0) !== (jogador > 0) && !capturadas.includes(meio)){
+          let r2 = r1 + dr, c2 = c1 + dc;
+          while(r2 >= 0 && r2 < tamDamas && c2 >= 0 && c2 < tamDamas && tab[r2 * tamDamas + c2] === 0){
+            lista.push({ de: i, para: r2 * tamDamas + c2, captura: meio });
+            r2 += dr; c2 += dc;
+          }
+        }
+      }
+    } else {
+      const r1 = r + dr, c1 = c + dc;
+      if(r1 < 0 || r1 >= tamDamas || c1 < 0 || c1 >= tamDamas) return;
+      const meio = r1 * tamDamas + c1;
+      const r2 = r + dr * 2, c2 = c + dc * 2;
+      if(tab[meio] !== 0 && (tab[meio] > 0) !== (jogador > 0) && !capturadas.includes(meio) &&
+         r2 >= 0 && r2 < tamDamas && c2 >= 0 && c2 < tamDamas && tab[r2 * tamDamas + c2] === 0){
+        lista.push({ de: i, para: r2 * tamDamas + c2, captura: meio });
+      } else if(tab[meio] === 0 && dr === (jogador > 0 ? -1 : 1)){
+        lista.push({ de: i, para: meio, captura: -1 });
+      }
+    }
+  });
+  return lista;
+}
+
+// só move a pedra; a capturada continua no tabuleiro até o fim da sequência
+function aplicarMovimento(m, tab){
+  tab[m.para] = tab[m.de];
+  tab[m.de] = 0;
+}
+
+// quantas pedras dá pra capturar, no máximo, a partir daqui
+function maxCapturas(i, tab, capturadas){
+  const capturas = movimentosDe(i, tab, capturadas).filter(m => m.captura >= 0);
+  let maior = 0;
+  capturas.forEach(m => {
+    const copia = tab.slice();
+    aplicarMovimento(m, copia);
+    const total = 1 + maxCapturas(m.para, copia, capturadas.concat(m.captura));
+    if(total > maior) maior = total;
+  });
+  return maior;
+}
+
+// capturas que fazem parte do caminho mais longo (lei da maioria)
+function capturasDaMaioria(i, tab, capturadas){
+  const capturas = movimentosDe(i, tab, capturadas).filter(m => m.captura >= 0);
+  if(!capturas.length) return [];
+  let maior = 0;
+  const comTotal = capturas.map(m => {
+    const copia = tab.slice();
+    aplicarMovimento(m, copia);
+    const total = 1 + maxCapturas(m.para, copia, capturadas.concat(m.captura));
+    if(total > maior) maior = total;
+    return { m, total };
+  });
+  return comTotal.filter(x => x.total === maior).map(x => x.m);
+}
+
+function todosMovimentos(jogador, tab){
+  let lista = [];
+  tab.forEach((v, i) => { if(v !== 0 && (v > 0) === (jogador > 0)) lista = lista.concat(movimentosDe(i, tab)); });
+  const temCaptura = lista.some(m => m.captura >= 0);
+  if(!temCaptura) return lista;
+  // lei da maioria: só valem os caminhos que capturam o maior número de pedras
+  let maior = 0;
+  const porPedra = [];
+  tab.forEach((v, i) => {
+    if(v === 0 || (v > 0) !== (jogador > 0)) return;
+    const qtd = maxCapturas(i, tab, []);
+    if(qtd > maior) maior = qtd;
+    if(qtd) porPedra.push({ i, qtd });
+  });
+  let validas = [];
+  porPedra.filter(p => p.qtd === maior).forEach(p => {
+    validas = validas.concat(capturasDaMaioria(p.i, tab, []));
+  });
+  return validas;
+}
+
+// fim da sequência: tira as capturadas e só agora vira dama
+function finalizarTurnoDamas(para){
+  capturadasTurno.forEach(i => tabDamas[i] = 0);
+  capturadasTurno = [];
+  const r = Math.floor(para / tamDamas);
+  if(tabDamas[para] === 1 && r === 0) tabDamas[para] = 2;
+  if(tabDamas[para] === -1 && r === tamDamas - 1) tabDamas[para] = -2;
+}
+
+window.tocarDamas = function(i){
+  if(vezDamas !== 'voce') return;
+  const destino = destinos.find(d => d.para === i);
+  if(destino){
+    aplicarMovimento(destino, tabDamas);
+    if(destino.captura >= 0){
+      capturadasTurno.push(destino.captura);
+      const continuacao = capturasDaMaioria(destino.para, tabDamas, capturadasTurno);
+      if(continuacao.length){
+        pedraEscolhida = destino.para;
+        destinos = continuacao;
+        capturando = true;
+        msgDamas('⚠️ Continua capturando!', '#c97b5a');
+        desenharDamas();
+        return;
+      }
+    }
+    finalizarTurnoDamas(destino.para);
+    pedraEscolhida = -1;
+    destinos = [];
+    capturando = false;
+    desenharDamas();
+    if(fimDamas()){ if(modoDamas === 'online') enviarJogada(); return; }
+    if(modoDamas === 'online'){
+      vezDamas = 'esperando';
+      msgDamas('⏳ Esperando o colega jogar...', '#666');
+      enviarJogada();
+    } else {
+      vezDamas = 'pc';
+      msgDamas('Vez do computador... ●', '#666');
+      setTimeout(jogadaPc, 600);
+    }
+    return;
+  }
+  if(capturando) return;
+  if(tabDamas[i] !== 0 && (tabDamas[i] > 0) === (meuSinal > 0)){
+    pedraEscolhida = i;
+    destinos = todosMovimentos(meuSinal, tabDamas).filter(m => m.de === i);
+    desenharDamas();
+  }
+};
+
+function jogadaPc(){
+  const opcoes = todosMovimentos(-1, tabDamas);
+  if(!opcoes.length){ fimDamas(); return; }
+  let atual = opcoes[Math.floor(Math.random() * opcoes.length)];
+  while(atual){
+    aplicarMovimento(atual, tabDamas);
+    if(atual.captura < 0) break;
+    capturadasTurno.push(atual.captura);
+    const continuacao = capturasDaMaioria(atual.para, tabDamas, capturadasTurno);
+    if(!continuacao.length) break;
+    atual = continuacao[Math.floor(Math.random() * continuacao.length)];
+  }
+  finalizarTurnoDamas(atual.para);
+  desenharDamas();
+  if(fimDamas()) return;
+  vezDamas = 'voce';
+  msgDamas(todosMovimentos(1, tabDamas).some(m => m.captura >= 0)
+    ? '⚠️ Você tem captura obrigatória!' : 'Sua vez! ●', '#c97b5a');
+}
+
+function fimDamas(){
+  const claras = tabDamas.filter(v => v > 0).length;
+  const escuras = tabDamas.filter(v => v < 0).length;
+  const euGanhei = meuSinal > 0
+    ? (escuras === 0 || !todosMovimentos(-1, tabDamas).length)
+    : (claras === 0 || !todosMovimentos(1, tabDamas).length);
+  const euPerdi = meuSinal > 0
+    ? (claras === 0 || !todosMovimentos(1, tabDamas).length)
+    : (escuras === 0 || !todosMovimentos(-1, tabDamas).length);
+  if(euGanhei){
+    msgDamas('🏆 Você venceu! Parabéns, campeão de damas!', '#2e7d32');
+    vezDamas = 'fim';
+    return true;
+  }
+  if(euPerdi){
+    msgDamas(modoDamas === 'online'
+      ? '😅 Seu colega venceu dessa vez. Pede revanche!'
+      : '😅 O computador venceu dessa vez. Tenta de novo!', '#c97b5a');
+    vezDamas = 'fim';
+    return true;
+  }
+  return false;
+}
+
+// 🌐 damas online sem login, só código de sala
+window.criarSala = async function(){
+  try{
+    let codigo, ref, existe = true;
+    while(existe){
+      codigo = String(Math.floor(1000 + Math.random() * 9000));
+      ref = doc(dbDamas, 'salasDamas', codigo);
+      const snap = await getDoc(ref);
+      existe = snap.exists() && (Date.now() - (snap.data().atualizado || 0) < 3600000);
+    }
+    modoDamas = 'online';
+    meuSinal = 1;
+    codigoSala = codigo;
+    tabDamas = tabuleiroInicial();
+    pedraEscolhida = -1;
+    destinos = [];
+    vezDamas = 'esperando';
+    capturadasTurno = [];
+    await setDoc(ref, {
+      tab: tabDamas, tam: tamDamas, vez: 1, jogadores: 1, atualizado: Date.now()
+    });
+    desenharDamas();
+    msgDamas('🔑 Sala ' + codigo + ' criada! Manda esse código pro colega...', '#1877f2');
+    escutarSala();
+  }catch(e){
+    alert('Erro: ' + e.code + '\n' + e.message);
+  }
+};
+
+window.entrarSala = async function(){
+  const codigo = (prompt('Digite o código da sala (4 números):') || '').trim();
+  if(!codigo) return;
+  try{
+    const ref = doc(dbDamas, 'salasDamas', codigo);
+    const snap = await getDoc(ref);
+    if(!snap.exists()){ alert('Sala não encontrada 😅 Confere o código.'); return; }
+    const sala = snap.data();
+    if(sala.jogadores >= 2){ alert('Essa sala já tem 2 jogadores 😅'); return; }
+    modoDamas = 'online';
+    meuSinal = -1;
+    codigoSala = codigo;
+    tamDamas = sala.tam;
+    tabDamas = sala.tab;
+    pedraEscolhida = -1;
+    destinos = [];
+    vezDamas = 'esperando';
+    capturadasTurno = [];
+    await updateDoc(ref, { jogadores: 2, atualizado: Date.now() });
+    desenharDamas();
+    msgDamas('● Você entrou! Suas pedras são as escuras. Esperando o colega...', '#666');
+    escutarSala();
+  }catch(e){
+    alert('Não consegui entrar 😅 Confere a internet e tenta de novo.');
+  }
+};
+
+function escutarSala(){
+  if(pararEscuta) pararEscuta();
+  pararEscuta = onSnapshot(doc(dbDamas, 'salasDamas', codigoSala), snap => {
+    if(!snap.exists() || modoDamas !== 'online') return;
+    const sala = snap.data();
+    if(sala.jogadores < 2) return;
+    tabDamas = sala.tab;
+    tamDamas = sala.tam;
+    pedraEscolhida = -1;
+    destinos = [];
+    capturadasTurno = [];
+    desenharDamas();
+    if(fimDamas()) return;
+    if(sala.vez === meuSinal){
+      vezDamas = 'voce';
+      msgDamas(todosMovimentos(meuSinal, tabDamas).some(m => m.captura >= 0)
+        ? '⚠️ Você tem captura obrigatória!'
+        : 'Sua vez! ●', '#c97b5a');
+    } else {
+      vezDamas = 'esperando';
+      msgDamas('⏳ Esperando o colega jogar...', '#666');
+    }
+  });
+}
+
+async function enviarJogada(){
+  try{
+    await updateDoc(doc(dbDamas, 'salasDamas', codigoSala), {
+      tab: tabDamas, vez: -meuSinal, atualizado: Date.now()
+    });
+  }catch(e){
+    msgDamas('⚠️ A jogada não foi enviada. Confere a internet.', '#c97b5a');
+  }
+}
+
+// ✕○ jogo da velha (contra o PC ou online sem login)
+let tabVelha = [], vezVelha = 'voce', modoVelha = 'pc', meuSimbolo = 'X';
+let codigoVelha = '', pararEscutaVelha = null, linhaGanhadora = [];
+let placarVelha = { voce: 0, adv: 0, empates: 0 };
+const linhasVelha = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function msgVelha(texto, cor){
+  const msg = document.getElementById('msgVelha');
+  msg.innerText = texto;
+  msg.style.color = cor;
+}
+
+window.novoVelha = function(){
+  modoVelha = 'pc';
+  meuSimbolo = 'X';
+  if(pararEscutaVelha){ pararEscutaVelha(); pararEscutaVelha = null; }
+  tabVelha = new Array(9).fill('');
+  linhaGanhadora = [];
+  vezVelha = 'voce';
+  msgVelha('Sua vez! ✕', '#c97b5a');
+  desenharVelha();
+};
+
+function desenharVelha(){
+  document.getElementById('gradeVelha').innerHTML = tabVelha.map((v, i) =>
+    '<div class="casaV ' + v.toLowerCase() + (linhaGanhadora.includes(i) ? ' ganhou' : '') +
+    '" onclick="tocarVelha(' + i + ')">' + (v === 'X' ? '✕' : v === 'O' ? '○' : '') + '</div>'
+  ).join('');
+  document.getElementById('vitoriasVoce').innerText = placarVelha.voce;
+  document.getElementById('vitoriasAdv').innerText = placarVelha.adv;
+  document.getElementById('empatesVelha').innerText = placarVelha.empates;
+}
+
+function vencedorVelha(tab){
+  for(const linha of linhasVelha){
+    const [a, b, c] = linha;
+    if(tab[a] && tab[a] === tab[b] && tab[a] === tab[c]) return { simbolo: tab[a], linha };
+  }
+  return tab.every(v => v) ? { simbolo: 'empate', linha: [] } : null;
+}
+
+function fimVelha(){
+  const resultado = vencedorVelha(tabVelha);
+  if(!resultado) return false;
+  linhaGanhadora = resultado.linha;
+  vezVelha = 'fim';
+  if(resultado.simbolo === 'empate'){
+    placarVelha.empates++;
+    msgVelha('🤝 Deu velha! Empatou!', '#666');
+  } else if(resultado.simbolo === meuSimbolo){
+    placarVelha.voce++;
+    msgVelha('🏆 Você venceu! Parabéns!', '#2e7d32');
+  } else {
+    placarVelha.adv++;
+    msgVelha(modoVelha === 'online'
+      ? '😅 Seu colega venceu dessa vez. Pede revanche!'
+      : '😅 O computador venceu dessa vez. Tenta de novo!', '#c97b5a');
+  }
+  desenharVelha();
+  return true;
+}
+
+window.tocarVelha = function(i){
+  if(vezVelha !== 'voce' || tabVelha[i]) return;
+  tabVelha[i] = meuSimbolo;
+  desenharVelha();
+  if(fimVelha()){ if(modoVelha === 'online') enviarVelha(); return; }
+  if(modoVelha === 'online'){
+    vezVelha = 'esperando';
+    msgVelha('⏳ Esperando o colega jogar...', '#666');
+    enviarVelha();
+  } else {
+    vezVelha = 'pc';
+    msgVelha('Vez do computador... ○', '#666');
+    setTimeout(jogadaPcVelha, 500);
+  }
+};
+
+function jogadaPcVelha(){
+  const livres = tabVelha.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+  if(!livres.length) return;
+  function procurar(simbolo){
+    for(const i of livres){
+      const copia = tabVelha.slice();
+      copia[i] = simbolo;
+      if(vencedorVelha(copia)?.simbolo === simbolo) return i;
+    }
+    return -1;
+  }
+  let escolha = procurar('O');
+  if(escolha < 0) escolha = procurar('X');
+  if(escolha < 0 && !tabVelha[4]) escolha = 4;
+  if(escolha < 0) escolha = livres[Math.floor(Math.random() * livres.length)];
+  tabVelha[escolha] = 'O';
+  desenharVelha();
+  if(fimVelha()) return;
+  vezVelha = 'voce';
+  msgVelha('Sua vez! ✕', '#c97b5a');
+}
+
+// 🌐 velha online sem login, só código de sala
+window.criarSalaVelha = async function(){
+  try{
+    let codigo, ref, existe = true;
+    while(existe){
+      codigo = String(Math.floor(1000 + Math.random() * 9000));
+      ref = doc(dbDamas, 'salasVelha', codigo);
+      const snap = await getDoc(ref);
+      existe = snap.exists() && (Date.now() - (snap.data().atualizado || 0) < 3600000);
+    }
+    modoVelha = 'online';
+    meuSimbolo = 'X';
+    codigoVelha = codigo;
+    tabVelha = new Array(9).fill('');
+    linhaGanhadora = [];
+    vezVelha = 'esperando';
+    await setDoc(ref, { tab: tabVelha, vez: 'X', jogadores: 1, atualizado: Date.now() });
+    desenharVelha();
+    msgVelha('🔑 Sala ' + codigo + ' criada! Manda esse código pro colega...', '#1877f2');
+    escutarVelha();
+  }catch(e){
+    alert('Erro: ' + e.code + '\n' + e.message);
+  }
+};
+
+window.entrarSalaVelha = async function(){
+  const codigo = (prompt('Digite o código da sala (4 números):') || '').trim();
+  if(!codigo) return;
+  try{
+    const ref = doc(dbDamas, 'salasVelha', codigo);
+    const snap = await getDoc(ref);
+    if(!snap.exists()){ alert('Sala não encontrada 😅 Confere o código.'); return; }
+    const sala = snap.data();
+    if(sala.jogadores >= 2){ alert('Essa sala já tem 2 jogadores 😅'); return; }
+    modoVelha = 'online';
+    meuSimbolo = 'O';
+    codigoVelha = codigo;
+    tabVelha = sala.tab;
+    linhaGanhadora = [];
+    vezVelha = 'esperando';
+    await updateDoc(ref, { jogadores: 2, atualizado: Date.now() });
+    desenharVelha();
+    msgVelha('○ Você entrou! Você é o ○. Esperando o ✕...', '#666');
+    escutarVelha();
+  }catch(e){
+    alert('Não consegui entrar 😅 Confere a internet e tenta de novo.');
+  }
+};
+
+function escutarVelha(){
+  if(pararEscutaVelha) pararEscutaVelha();
+  pararEscutaVelha = onSnapshot(doc(dbDamas, 'salasVelha', codigoVelha), snap => {
+    if(!snap.exists() || modoVelha !== 'online') return;
+    const sala = snap.data();
+    if(sala.jogadores < 2) return;
+    const mudou = JSON.stringify(sala.tab) !== JSON.stringify(tabVelha);
+    tabVelha = sala.tab;
+    desenharVelha();
+    if(vencedorVelha(tabVelha)){
+      if(mudou && vezVelha !== 'fim') fimVelha();
+      return;
+    }
+    linhaGanhadora = [];
+    if(sala.vez === meuSimbolo){
+      vezVelha = 'voce';
+      msgVelha('Sua vez! ' + (meuSimbolo === 'X' ? '✕' : '○'), '#c97b5a');
+    } else {
+      vezVelha = 'esperando';
+      msgVelha('⏳ Esperando o colega jogar...', '#666');
+    }
+    desenharVelha();
+  });
+}
+
+async function enviarVelha(){
+  try{
+    await updateDoc(doc(dbDamas, 'salasVelha', codigoVelha), {
+      tab: tabVelha,
+      vez: meuSimbolo === 'X' ? 'O' : 'X',
+      atualizado: Date.now()
+    });
+  }catch(e){
+    msgVelha('⚠️ A jogada não foi enviada. Confere a internet.', '#c97b5a');
+  }
+}
+
+// 🧠 jogo da memória (continha × resultado)
+let cartasMemoria = [], viradasMemoria = [], travadoMemoria = false;
+let jogadasMemoria = 0, paresMemoria = 0, totalParesMemoria = 6;
+let segundosMemoria = 0, relogioMemoria = null;
+
+window.novoMemoria = function(pares){
+  totalParesMemoria = pares || totalParesMemoria;
+  const contas = [];
+  const usadas = new Set();
+  const resultadosUsados = new Set();
+  while(contas.length < totalParesMemoria){
+    const a = 2 + Math.floor(Math.random() * 8); // 2 a 9
+    const b = 2 + Math.floor(Math.random() * 8);
+    const chave = Math.min(a, b) + 'x' + Math.max(a, b);
+    if(usadas.has(chave) || resultadosUsados.has(a * b)) continue;
+    usadas.add(chave);
+    resultadosUsados.add(a * b);
+    contas.push({ conta: a + ' × ' + b, resultado: String(a * b) });
+  }
+  cartasMemoria = [];
+  contas.forEach((c, i) => {
+    cartasMemoria.push({ texto: c.conta, par: i });
+    cartasMemoria.push({ texto: c.resultado, par: i });
+  });
+  embaralhar(cartasMemoria);
+  viradasMemoria = [];
+  travadoMemoria = false;
+  jogadasMemoria = 0;
+  paresMemoria = 0;
+  segundosMemoria = 0;
+  document.getElementById('msgMemoria').innerText = '';
+  document.getElementById('tempoMemoria').innerText = '0:00';
+  clearInterval(relogioMemoria);
+  relogioMemoria = null;
+  desenharMemoria();
+};
+
+function desenharMemoria(){
+  const colunas = totalParesMemoria === 6 ? 4 : totalParesMemoria === 8 ? 4 : 5;
+  const grade = document.getElementById('gradeMemoria');
+  grade.style.gridTemplateColumns = 'repeat(' + colunas + ',1fr)';
+  grade.innerHTML = cartasMemoria.map((c, i) =>
+    '<div class="carta' + (c.virada ? ' virada' : '') + (c.acertou ? ' acertou' : '') +
+    '" onclick="virarCarta(' + i + ')"><div class="dentro">' +
+    '<div class="frente">?</div><div class="verso">' + c.texto + '</div>' +
+    '</div></div>'
+  ).join('');
+  document.getElementById('jogadasMemoria').innerText = jogadasMemoria;
+  document.getElementById('paresMemoria').innerText = paresMemoria + '/' + totalParesMemoria;
+}
+
+window.virarCarta = function(i){
+  const carta = cartasMemoria[i];
+  if(travadoMemoria || carta.virada || carta.acertou) return;
+  carta.virada = true;
+  if(!relogioMemoria){
+    relogioMemoria = setInterval(() => {
+      segundosMemoria++;
+      document.getElementById('tempoMemoria').innerText =
+        Math.floor(segundosMemoria / 60) + ':' + String(segundosMemoria % 60).padStart(2, '0');
+    }, 1000);
+  }
+  viradasMemoria.push(i);
+  desenharMemoria();
+  if(viradasMemoria.length < 2) return;
+  jogadasMemoria++;
+  const [a, b] = viradasMemoria;
+  if(cartasMemoria[a].par === cartasMemoria[b].par){
+    cartasMemoria[a].acertou = true;
+    cartasMemoria[b].acertou = true;
+    viradasMemoria = [];
+    paresMemoria++;
+    desenharMemoria();
+    if(paresMemoria === totalParesMemoria){
+      clearInterval(relogioMemoria);
+      relogioMemoria = null;
+      const msg = document.getElementById('msgMemoria');
+      msg.innerText = '🏆 Parabéns! Você achou todos os pares em ' + jogadasMemoria + ' jogadas!';
+      msg.style.color = '#2e7d32';
+    }
+  } else {
+    travadoMemoria = true;
+    desenharMemoria();
+    setTimeout(() => {
+      cartasMemoria[a].virada = false;
+      cartasMemoria[b].virada = false;
+      viradasMemoria = [];
+      travadoMemoria = false;
+      desenharMemoria();
+    }, 900);
+  }
+};
+
+// ❓ quiz de matemática
+let respostaQuiz = 0, pontosQuiz = 0, acertosQuiz = 0, errosQuiz = 0, travadoQuiz = false;
+
+window.novoQuiz = function(){
+  travadoQuiz = false;
+  const tipo = Math.floor(Math.random() * 4);
+  let pergunta;
+  if(tipo === 0){
+    const a = 2 + Math.floor(Math.random() * 50), b = 2 + Math.floor(Math.random() * 50);
+    pergunta = a + ' + ' + b + ' = ?';
+    respostaQuiz = a + b;
+  } else if(tipo === 1){
+    const a = 10 + Math.floor(Math.random() * 60), b = 2 + Math.floor(Math.random() * (a - 1));
+    pergunta = a + ' − ' + b + ' = ?';
+    respostaQuiz = a - b;
+  } else if(tipo === 2){
+    const a = 2 + Math.floor(Math.random() * 9), b = 2 + Math.floor(Math.random() * 9);
+    pergunta = a + ' × ' + b + ' = ?';
+    respostaQuiz = a * b;
+  } else {
+    const b = 2 + Math.floor(Math.random() * 9), r = 2 + Math.floor(Math.random() * 9);
+    pergunta = (b * r) + ' ÷ ' + b + ' = ?';
+    respostaQuiz = r;
+  }
+  const opcoes = new Set([respostaQuiz]);
+  while(opcoes.size < 4){
+    const perto = respostaQuiz + [1, -1, 2, -2, 10, -10][Math.floor(Math.random() * 6)];
+    if(perto >= 0) opcoes.add(perto);
+  }
+  document.getElementById('perguntaQuiz').innerText = pergunta;
+  document.getElementById('msgQuiz').innerText = '';
+  document.getElementById('opcoesQuiz').innerHTML = embaralhar([...opcoes]).map(v =>
+    '<button onclick="responderQuiz(this,' + v + ')">' + v + '</button>').join('');
+  desenharPlacarQuiz();
+};
+
+function desenharPlacarQuiz(){
+  document.getElementById('pontosQuiz').innerText = pontosQuiz;
+  document.getElementById('acertosQuiz').innerText = acertosQuiz;
+  document.getElementById('errosQuiz').innerText = errosQuiz;
+}
+
+window.responderQuiz = function(botao, valor){
+  if(travadoQuiz) return;
+  travadoQuiz = true;
+  const msg = document.getElementById('msgQuiz');
+  document.querySelectorAll('#opcoesQuiz button').forEach(b => {
+    if(Number(b.innerText) === respostaQuiz) b.classList.add('certa');
+  });
+  if(valor === respostaQuiz){
+    acertosQuiz++;
+    pontosQuiz += 10;
+    msg.innerText = '🎉 Acertou! +10 pontos!';
+    msg.style.color = '#2e7d32';
+  } else {
+    errosQuiz++;
+    botao.classList.add('errada');
+    msg.innerText = '😅 Quase! A resposta certa é ' + respostaQuiz + '.';
+    msg.style.color = '#c97b5a';
+  }
+  desenharPlacarQuiz();
+  setTimeout(novoQuiz, 1600);
+};
+
+// 💡 curiosidades (as 100 vão pro txt depois)
+const curiosidades = [
+  'O número π (pi) vale aproximadamente 3,14 e nunca termina: 3,1415926535...',
+  'Zero é o único número que não pode ser representado em algarismos romanos!',
+  'Um triângulo tem 3 lados e a soma dos ângulos dele é sempre 180°.',
+  '111.111.111 × 111.111.111 = 12.345.678.987.654.321. Bonito, né?',
+  'Se você dobrar um papel 42 vezes, ele chegaria até a Lua!',
+  'Os números pares são 2, 4, 6, 8... e o zero também é par!',
+  'Um cubo tem 6 faces, 12 arestas e 8 vértices. Confere aí: 6 + 8 - 12 = 2.',
+  'A tabuada do 9 tem truque: 9 × 3 = 27, e 2 + 7 = 9. Sempre soma 9!',
+  'Existem infinitos números primos: 2, 3, 5, 7, 11, 13...'
+];
+let ultimaCuriosidade = -1;
+window.outraCuriosidade = function(){
+  let i;
+  do{ i = Math.floor(Math.random() * curiosidades.length); }while(i === ultimaCuriosidade);
+  ultimaCuriosidade = i;
+  document.getElementById('textoCuriosidade').innerText = curiosidades[i];
+};
+
+// ▶️ começa tudo, agora que as funções já existem
+montarTabuada(7);
+outraCuriosidade();
+novoSudoku();
+embaralharQuinze(60);
+novoDamas(8);
+novoVelha();
+novoMemoria(6);
+novoQuiz();
+</script>
+</body>
+</html>
